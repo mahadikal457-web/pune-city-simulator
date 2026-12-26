@@ -59,7 +59,7 @@ function assignPose(t,q,p,offset,h){
 function spawnCar(t,p,initial=false){
  let q=roadPose(t,p),h=hull(q,t.type);
  if(!initial&&t.r.crossings.some(j=>Math.abs(j.p-p)<j.radius+h.l))return false;
- if(contact(h,t,.48)||dist(q,player)<(initial?3.8:9)||(!vehicle&&intersects(h,hull(player))))return false;
+ if(contact(h,t,.48)||hitsCrowd(h)||dist(q,player)<(initial?3.8:9)||(!vehicle&&intersects(h,hull(player))))return false;
  t.stuck=0;t.speedNow=initial?t.speed*.72:3;t.cooldown=0;assignPose(t,q,p,0,h);return true
 }
 function resetFleet(){
@@ -154,7 +154,7 @@ function stepOne(t,dt){
   for(let candidate of [offset-clamp(offset,-step*.18,step*.18),offset,offset+step*.72,offset-step*.72]){
    if(Math.abs(t.lane+candidate)>limit+.01)continue;
    let q=roadPose(t,p,candidate),h=hull(q,t.type);
-   if(contact(h,t)||(!vehicle&&intersects(h,hull(player),.17)))continue;
+   if(contact(h,t)||hitsCrowd(h)||(!vehicle&&intersects(h,hull(player),.17)))continue;
    assignPose(t,q,p,candidate,h);escaped=true;break
   }
   if(!escaped){t.speedNow=0;break}
@@ -172,11 +172,11 @@ function stepOne(t,dt){
 function stepTraffic(fleet,walkers,dt){
  flowTime=(flowTime+dt)%15;
  for(const t of fleet)stepOne(t,dt);
- for(const p of walkers)p.p=((p.p+dt*p.dir*p.speed)%p.r.length+p.r.length)%p.r.length;
+ stepPeople(dt);
  if(requested&&((stopTime-=dt)<=0||dist(requested.pose,player)>46))releaseRide();
  for(let i=leaving.length-1;i>=0;i--){
-  let d=leaving[i];d.time+=dt;d.x-=Math.sin(d.a)*dt*1.24;d.z-=Math.cos(d.a)*dt*1.24;
-  if(d.time>5)leaving.splice(i,1)
+  let d=leaving[i];d.time+=dt;let x=d.x-Math.sin(d.a)*dt*1.24,z=d.z-Math.cos(d.a)*dt*1.24;if(footClear(x,z,d))moveBody(d,x,z,d);else d.a+=1.5;
+  if(d.time>5){crowdCells.get(d.cell)?.delete(d);leaving.splice(i,1)}
  }
 }
 function movePlayer(dt,turn){
@@ -185,7 +185,7 @@ function movePlayer(dt,turn){
  let step=player.speed*dt/n;
  for(let i=0;i<n;i++){
   let a=player.a+rotation/n,x=player.x-Math.sin(a)*step,z=player.z-Math.cos(a)*step;
-  const clear=q=>!collision(q.x,q.z,vehicle?1.07:.4)&&!contact(hull(q,vehicle?.type),vehicle,.04);
+  const clear=q=>vehicle?driveClear(q):footClear(q.x,q.z,null,true);
   let q={x,z,a};
   if(!clear(q)){
    if(vehicle){
@@ -202,7 +202,7 @@ function movePlayer(dt,turn){
 }
 function releaseRide(){requested=null;stopTime=0;$('flag').hidden=true}
 function hail(kind='',pick=null){
- if(!playing||paused()||metro||vehicle)return;
+ if(!playing||paused()||metro||vehicle||room||life.meal||life.sitting)return;
  if(requested&&!pick&&(!kind||requested.type===kind)){releaseRide();toast('Vehicle released');return}
  let best=Infinity;
  if(!pick)for(const t of traffic){
@@ -231,8 +231,8 @@ function collectRide(){
  let w=extents[q.type][0]+.53;
  for(let k of [side,-side]){
   const x=q.x+k*Math.cos(q.a)*w,z=q.z-k*Math.sin(q.a)*w;
-  if(!contact(hull({x,z,a:0}),null)&&!collision(x,z,.37)){
-   leaving.push({x,z,a:q.a-k*Math.PI/2,time:0,c:q.rider||'b68450'});break
+  if(footClear(x,z,null,true)){
+   leaving.push({x,z,a:q.a-k*Math.PI/2,time:0,c:q.rider||'b68450'});moveBody(leaving.at(-1),x,z);break
   }
  }
  releaseRide();vehicle=v;Object.assign(player,{x:v.x,z:v.z,a:v.a,speed:0});cam=0;keysReset();toast('Driving '+v.type+' · E to park and exit')
@@ -245,7 +245,7 @@ function leaveVehicle(){
   const a=player.a+(i%2?1:-1)*Math.PI*.5+Math.floor(i/2)*Math.PI*.25;
   const d=i<16?w:extents[v.type][1]+1.25;
   let p={x:v.x+Math.sin(a)*d,z:v.z+Math.cos(a)*d,a:v.a};
-  if(!collision(p.x,p.z,.45)&&!contact(hull(p),null)){q=p;break}
+  if(footClear(p.x,p.z,null,true)){q=p;break}
  }
  if(!q){toast('No room to exit · Move to the kerb');return}
  vehicle=null;Object.assign(player,q,{speed:0});keysReset();toast('Parked · E to get back in')
@@ -266,7 +266,7 @@ function rideMarker(m){
 }
 function configureRides(){
  canvas.addEventListener('click',e=>{
-  if(vehicle||metro||!playing||paused())return;
+  if(vehicle||metro||room||!playing||paused()||life.dragged)return;
   let candidate=null,d=Infinity;
   for(let u of selectable){
    let score=Math.hypot(u.x-e.clientX,u.y-e.clientY)/u.r;

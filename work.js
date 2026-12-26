@@ -109,18 +109,24 @@ function drawWork(){
  }
 }
 function buy(p){
+ if(p.kind==='food')return buyFood(p);
+ if(p.kind==='club')return enterClub(p);
+ if(p.kind==='shop'&&money>=p.price){life.shopBag=60;life.phone=false}
  if(p.price&&money<p.price){toast('Insufficient funds · Complete a job to earn more');return}
  if(p.price)money-=p.price;
- if(p.kind==='food')energy=Math.min(100,energy+25);
+
  if(p.id==='park')energy=Math.min(100,energy+15);
  if(!completion.has(p.id)){rep++;completion.add(p.id)}
  if(waypoint===p)waypoint=null;
- toast(p.kind==='food'?'Snack enjoyed · ₹'+p.price:p.action+' · Done');updateHUD()
+ toast(p.action+' · Done');updateHUD()
 }
 function interact(){
  if(!playing||paused())return;
+ if(life.meal||life.height)return;
+ if(room)return player.x>4?buyFood(room):clubActions();
+ if(life.sitting)return sitStreet();
  if(metro){metroInteract();return}
- let p=nearPlace();if(!p){toast('Move closer to a marker');return}
+ let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
  if(p.kind==='metro'){enterMetro(p.station);return}
  if(takeTask(p))return;
  if(['police','municipal'].includes(p.kind)){toast('Follow the highlighted task first');return}

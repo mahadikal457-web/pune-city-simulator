@@ -15,8 +15,8 @@ const GEO = {
   source:"https://www.openstreetmap.org/copyright",
   metroSource:"https://punemetrorail.org/project-profile?lang=en-US",
   stations:[
-    ["vanaz","Vanaz",-525,130],["anand","Anand Nagar",-450,105],["ideal","Ideal Colony",-385,92],["nalstop","Nal Stop",-315,65],["garware","Garware College",-250,50],["deccan","Deccan Gymkhana",-180,25],["sambhaji","Chhatrapati Sambhaji Udyan",-105,-20],["pmc","PMC",-40,-54],["civil","Civil Court / District Court",30,-93],["mangalwar","Mangalwar Peth",105,-72],["pune","Pune Railway Station",170,-92],["ruby","Ruby Hall Clinic",240,-125],["bund","Bund Garden",310,-160],["yerawada","Yerawada",380,-250],["kalyani","Kalyani Nagar",475,-305],["ramwadi","Ramwadi",570,-420],
-    ["pcmc","PCMC",-530,-1170],["tukaram","Sant Tukaram Nagar",-470,-1040],["bhosari","Bhosari (Nashik Phata)",-400,-940],["kasarwadi","Kasarwadi",-360,-825],["phugewadi","Phugewadi",-300,-710],["dapodi","Dapodi",-230,-600],["bopodi","Bopodi",-170,-485],["khadki","Khadki",-110,-370],["range","Range Hill",-60,-280],["shivaji","Shivajinagar",-50,-180],["kasba","Kasba Peth / Budhwar Peth",20,-10],["mandai","Mahatma Phule Mandai",10,80],["swargate","Swargate",50,180]
+    ["vanaz","Vanaz",-525,130],["anand","Anand Nagar",-450,105],["ideal","Ideal Colony",-385,92],["nalstop","Nal Stop",-315,65],["garware","Garware College",-250,50],["deccan","Deccan Gymkhana",-180,25],["sambhaji","Chhatrapati Sambhaji Udyan",-105,-20],["pmc","PMC",-40,-54],["civil","Civil Court / District Court",30,-133],["mangalwar","Mangalwar Peth",105,-72],["pune","Pune Railway Station",170,-92],["ruby","Ruby Hall Clinic",240,-125],["bund","Bund Garden",310,-160],["yerawada","Yerawada",380,-250],["kalyani","Kalyani Nagar",475,-305],["ramwadi","Ramwadi",570,-420],
+    ["pcmc","PCMC",-530,-1170],["tukaram","Sant Tukaram Nagar",-470,-1040],["bhosari","Bhosari (Nashik Phata)",-400,-940],["kasarwadi","Kasarwadi",-360,-825],["phugewadi","Phugewadi",-300,-710],["dapodi","Dapodi",-230,-600],["bopodi","Bopodi",-170,-485],["khadki","Khadki",-110,-370],["range","Range Hill",-60,-280],["shivaji","Shivajinagar",-50,-180],["kasba","Kasba Peth / Budhwar Peth",20,-10],["mandai","Mahatma Phule Mandai",10,91],["swargate","Swargate",50,180]
   ].map(([id,name,x,z])=>({id,name,x,z})),
   lines:{
     aqua:{name:"Aqua Line",color:"#46c5d3",ids:["vanaz","anand","ideal","nalstop","garware","deccan","sambhaji","pmc","civil","mangalwar","pune","ruby","bund","yerawada","kalyani","ramwadi"],underground:[]},
@@ -29,11 +29,11 @@ const GEO = {
     {name:"Jangli Maharaj Road",district:"Shivajinagar",width:15,walk:4.3,busy:.85,oneway:true,p:[[-88,65],[-90,0],[-92,-36],[-90,-85],[-70,-126],[-50,-180]]},
     {name:"Goodluck Chowk / Bhandarkar Road",district:"Deccan",width:13,walk:3.2,busy:.85,p:[[-315,65],[-250,50],[-190,65],[-88,65],[0,80],[10,80],[100,80],[210,80],[260,72]]},
     {name:"Apte Road",district:"Deccan",width:9,walk:2.7,busy:.4,p:[[-218,-105],[-188,-112],[-140,-112],[-132,-70],[-125,-32],[-171,0]]},
-    {name:"Ghole Road",district:"Shivajinagar",width:10,walk:3,busy:.5,p:[[-240,-85],[-180,-85],[-90,-85],[-40,-54],[30,-93],[105,-72],[170,-92]]},
+    {name:"Ghole Road",district:"Shivajinagar",width:10,walk:3,busy:.5,p:[[-240,-85],[-180,-85],[-90,-85],[-40,-54],[30,-133],[105,-72],[170,-92]]},
     {name:"Senapati Bapat Road",district:"Deccan",width:13,walk:3.5,busy:.52,p:[[-250,50],[-246,-14],[-240,-85],[-218,-105],[-192,-150],[-130,-210],[-60,-280]]},
     {name:"Karve Road",district:"Deccan / Kothrud",width:15,walk:3.5,busy:.7,p:[[-525,130],[-450,105],[-385,92],[-315,65],[-250,50],[-180,25],[-105,-20],[-90,0]]},
     {name:"Laxmi Road",district:"Old City",width:10,walk:2.1,busy:.8,p:[[-180,25],[-90,0],[-31,15],[0,38],[20,42],[100,40],[210,32],[260,24]]},
-    {name:"Shivaji Road",district:"Shaniwar Peth",width:11,walk:2.5,busy:.8,p:[[30,-93],[20,-10],[0,-26],[0,38],[0,80],[10,80],[22,120],[50,180]]},
+    {name:"Shivaji Road",district:"Shaniwar Peth",width:11,walk:2.5,busy:.8,p:[[30,-133],[20,-10],[0,-26],[0,38],[0,80],[10,80],[22,120],[50,180]]},
     {name:"Bajirao Road",district:"Shukrawar Peth",width:10,walk:2.2,busy:.55,p:[[-40,-54],[-31,15],[-28,65],[-15,116],[50,180]]},
     {name:"Tilak Road",district:"Shukrawar Peth",width:13,walk:3,busy:.65,p:[[-190,65],[-108,110],[-15,116],[22,120],[100,160],[210,118],[270,125]]},
     {name:"Mahatma Phule Mandai Road",district:"Mandai",width:9,walk:2.5,busy:.75,p:[[-28,65],[0,80],[10,80],[36,90],[100,80]]},
@@ -42,8 +42,9 @@ const GEO = {
     {name:"Mahatma Gandhi Road",district:"Camp",width:13,walk:3.7,busy:.86,p:[[240,-125],[219,-46],[210,32],[210,80],[210,118],[196,190]]},
     {name:"East Street",district:"Camp",width:11,walk:3.4,busy:.65,p:[[270,-105],[260,24],[260,72],[270,125],[266,210]]},
     {name:"Moledina Road",district:"Camp",width:13,walk:3,busy:.7,p:[[100,0],[155,-35],[219,-46],[260,24]]},
-    {name:"Station Road",district:"Pune Station",width:14,walk:3.2,busy:.8,p:[[30,-93],[105,-72],[170,-92],[240,-125],[310,-160],[380,-250],[475,-305],[570,-420]]},
-    {name:"Old Mumbai–Pune Road",district:"Pimpri–Chinchwad",width:16,walk:3,busy:.65,p:[[-530,-1170],[-470,-1040],[-400,-940],[-360,-825],[-300,-710],[-230,-600],[-170,-485],[-110,-370],[-60,-280],[-50,-180],[-70,-126],[30,-93]]},
-    {name:"Swargate / Satara Road",district:"Swargate",width:16,walk:3,busy:.65,p:[[10,80],[22,120],[50,180],[115,220],[196,190],[266,210]]}
+    {name:"Kalyani Nagar Link",district:"Kalyani Nagar",width:11,walk:4,busy:.76,p:[[475,-305],[475,-260],[505,-260],[541,-260],[578,-260],[570,-420]]},
+    {name:"Station Road",district:"Pune Station",width:14,walk:3.2,busy:.8,p:[[30,-133],[105,-72],[170,-92],[240,-125],[310,-160],[380,-250],[475,-305],[570,-420]]},
+    {name:"Old Mumbai–Pune Road",district:"Pimpri–Chinchwad",width:16,walk:3,busy:.65,p:[[-530,-1170],[-470,-1040],[-400,-940],[-360,-825],[-300,-710],[-230,-600],[-170,-485],[-110,-370],[-60,-280],[-50,-180],[-70,-126],[30,-133]]},
+    {name:"Swargate / Satara Road",district:"Swargate",width:16,walk:3,busy:.65,p:[[10,80],[10,91],[22,120],[50,180],[115,220],[196,190],[266,210]]}
   ]
 };

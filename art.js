@@ -35,7 +35,7 @@ function initArt(){
  });
  panel(14,()=>{rect(0,0,512,512,'#9f4224');for(let i=0;i<16;i++){let q=g.createLinearGradient(i*32,0,i*32+32,0);q.addColorStop(0,'#712e21');q.addColorStop(.5,'#db7748');q.addColorStop(1,'#934332');rect(i*32,0,32,512,q)}for(let y=0;y<512;y+=64)rect(0,y,512,3,'#703320');grain(.2)});
  panel(15,()=>{rect(0,0,512,512,'#8a7a4e');grain(.52,85000)});
- upload();
+ panel(13,()=>paintBoards(g));upload();
  let img=new Image;
  img.onload=()=>{
   for(let n=0;n<4;n++)panel(n,()=>g.drawImage(img,n%2?632:3,n>1?607:3,n%2?617:621,n>1?644:596,0,0,512,512));
@@ -234,7 +234,6 @@ function metroCoach(x,z,a,blue,end){
 function marketDay(){
  for(let [x,z,t,c] of [[-6,-35,0,'cf7833'],[-12,-34,1,'4b8993'],[-1,-38,2,'ca634b']]){
   staticStall(x,z,-.26,t);
-  person(x+.68,z+1.8,2.8,c,0);
-  person(x-.65,z+2.03,-.16,t?'ab4332':'e8bb75',0)
+
  }
 }

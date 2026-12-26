@@ -1,0 +1,90 @@
+html,body{overscroll-behavior:none;height:100dvh;-webkit-text-size-adjust:100%}
+body,*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea{-webkit-user-select:text;user-select:text}
+button,select{touch-action:manipulation}
+#game,#stick,#gas,#brake,#pad{touch-action:none}
+#game{filter:saturate(1.12) contrast(1.03) brightness(calc(1 - var(--darkness,0)*.43))}
+#panorama{filter:brightness(calc(1 - var(--darkness,0)*.8))}
+#labels:after{content:"";position:absolute;inset:0;background:rgba(15,20,85,calc(.30 * var(--darkness,0)))}
+.touch,#phonebar,#pad,.scenic #desk,.inside .right,.inside #hail,.inside #mapBtn,.inside #metroMapBtn,.rail #lifeAction,.inside #mMap,.inside #mTask,.rail #mTask,.rail #mMap,.rail #prompt,.rail #metroSign{display:none!important}
+#desk{position:absolute;left:16px;top:155px;display:flex;gap:5px}
+#lifeAction{position:absolute;left:16px;top:204px;background:#fbc964;color:#162831;font-weight:bold}
+#mealStatus{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);background:#142634ed;color:#fff2be;padding:9px 15px;border-radius:22px}
+#mealStatus:empty,.dining #prompt,.dining #pad,.dining .right,.dining #hail,.dining #lifeAction,.dining .bottom{display:none!important}
+.center{align-items:safe center;z-index:12;padding:14px}
+.center .dialog{max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}
+#start{z-index:15}#workDialog{z-index:16}
+#bigMap{z-index:15}#helpOverlay,#metroChooser{z-index:17}
+#workClose{width:100%;margin-top:9px}
+#metroPanel button{min-height:40px}#metroPanel #metroExit{background:#206f62}
+#metroPanel .rowbuttons{flex-wrap:wrap}
+#metroPanel [hidden],#pad [hidden],#lifeAction[hidden]{display:none!important}
+.compact .top,.compact .bottom,.compact #desk,.compact .mission,.compact .mapbox,.compact #hail,.compact .world-label:not(.target){display:none!important}
+.compact{--edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--floor:max(12px,env(safe-area-inset-bottom));--button:clamp(44px,13dvh,56px)}
+.compact:not(.scenic) #phonebar{position:absolute;top:max(7px,env(safe-area-inset-top));left:var(--edge);right:var(--edge);display:flex!important;gap:6px;align-items:center}
+#phonebar button,#pad button,.compact #lifeAction{background:#0b202bed;border:1px solid #efffff47;box-shadow:0 2px 5px #07131c22;color:#f4f6f4;padding:0 11px;font-size:13px;font-weight:650;border-radius:16px;height:42px;white-space:nowrap}
+#phonebar button:active,#pad button:active{background:#346062}
+#mTask{min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;max-width:42vw}
+#mTask span{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis}
+#mInfo{color:#ffcd73}
+#cash{margin-right:auto;padding:8px;color:#ffda8a;font-size:14px;font-weight:bold;text-shadow:1px 1px 4px #09171b;background:#102431cb;border-radius:12px}
+.compact:not(.scenic):not(.dining) #pad{display:flex!important;position:absolute;bottom:var(--floor);left:var(--edge);right:var(--edge);align-items:end;justify-content:space-between;pointer-events:none}
+#stick{width:clamp(94px,30dvh,132px);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(#182e39aa,#0f233683);border:2px solid #ffffff69;border-radius:50%;pointer-events:auto;position:relative}
+#stick:before,#stick:after{content:"";position:absolute;background:#ffffff43;width:86%;height:1px}
+#stick:after{transform:rotate(90deg)}
+#knob{width:40%;aspect-ratio:1;border:2px solid #ffffff82;background:#e3ebecc2;border-radius:50%;z-index:1}
+#buttons{display:grid;grid-template-columns:auto auto;gap:6px}
+#pad button{height:var(--button);min-width:var(--button);border-radius:20px;font-size:13px}
+#pad #jump,#pad #gas,#pad #touchE{color:#17252b;background:#ffcc71ea;border-color:#ffe6ad}
+#pad #touchE{grid-column:2}
+#pad #gas,#pad #brake,.driving #pad #jump,.rail #buttons,.inside #pad #jump{display:none}
+.driving #pad #gas,.driving #pad #brake{display:block}
+.compact #lifeAction{left:auto;right:var(--edge);top:auto;bottom:calc(var(--floor) + 2 * var(--button) + 14px);background:#276461}
+.compact #prompt{bottom:calc(var(--floor) + 8px);max-width:calc(100vw - 322px);white-space:normal;font-size:12px;padding:9px 12px;min-height:40px}
+.compact #toast{top:58px;max-width:58%;padding:6px 10px;font-size:12px}
+.compact.rail #toast{top:auto;bottom:12px;max-width:48%}
+.compact .right{inset:55px auto auto 50%;transform:translateX(-50%);width:max-content;max-width:94vw;max-height:none;overflow:visible}
+.compact #metroPanel{padding:7px 9px;max-width:94vw;display:flex;align-items:center;gap:8px;border-radius:12px}
+.compact #metroPanel .steps,.compact #metroInfo,.compact #metroLineName{display:none}
+.compact #metroPanel h3{max-width:33vw;font-size:13px;margin:0}
+.compact #metroPanel .rowbuttons{margin:0;gap:4px}
+.compact #metroPanel button{padding:6px 9px;font-size:12px;min-height:38px}
+.compact .world-label{font-size:11px}
+.compact #bigMap{inset:5px;gap:6px;padding:8px;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 190px}
+.compact #bigMap .maplegend{display:none}.compact #bigMap .maphead{font-size:13px}
+.compact #bigMap button{font-size:12px;padding:7px}.compact #bigMap #placeSearch{font-size:16px}
+.compact .dialog{padding:17px;font-size:14px}.compact .dialog h2{font-size:20px}
+.compact .dialog button{min-height:42px}
+.compact #start{padding:0;align-items:safe center}
+@media(max-width:570px){
+ .compact #phonebar{gap:4px}.compact #phonebar button{padding:0 8px;font-size:12px}
+ .compact #cash{font-size:12px;padding:6px}
+ .compact #prompt{bottom:calc(var(--floor) + 155px);max-width:75vw}
+ .compact #lifeAction{bottom:calc(var(--floor) + 213px)}
+ .compact #metroPanel{flex-direction:column;gap:4px}.compact #metroPanel h3{max-width:82vw}
+ .compact #bigMap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 39%}
+ .compact #bigMap aside{grid-column:1;grid-row:3}.compact #bigMap .maphead{flex-wrap:wrap}
+ .compact #bigMap .view-toggle{gap:4px}.compact #stick{width:110px}
+}
+@media(max-height:540px){
+ .compact #start .launch{width:min(58vw,420px);padding:12px 0 12px 5vw}
+ .compact .launch h1{font-size:47px}.compact .subtitle{margin:2px 0 8px;font-size:12px}
+ .compact .launch h2,.compact #start .rolebtn span{display:none}
+ .compact #start .rolebtn{padding:5px 10px;min-height:41px;grid-template-columns:30px auto}
+ .compact #start .rolebtn b{font-size:14px}.compact .rolebtn canvas{width:30px;height:30px}
+ .compact #start .roles{gap:5px}.compact .spawn{margin-top:7px;font-size:12px}.compact #spawnAt{font-size:16px;padding:6px}
+ .compact #start .credit{position:absolute;right:10px;bottom:8px;font-size:12px}
+}
+
+.compact.dining #phonebar,.dining #toast{display:none!important}
+.compact .world-label.target{display:block!important}
+.compact #labels .world-label{top:60px}
+.compact #mealStatus{bottom:6%;font-size:13px}
+.compact #buttons #touchF:last-child{grid-column:2}
+.compact #pad #touchF{grid-column:2}
+.compact.driving #buttons #touchF{grid-row:1;grid-column:1}
+.compact.driving #buttons #touchE{grid-row:1}
+.compact #stick{margin:0 4px 0 3px}
+.compact .hud #pad button{pointer-events:auto}
+.compact .right #metroPanel.hidden{display:none!important}
+

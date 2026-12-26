@@ -4,9 +4,9 @@ let portraitsReady=false;
 const wardrobe=['135675','953846','c26b31','146b61','d49049','327b90','6a477e','658656','c4c0a9','72402f','d19939','3b4876'];
 const skins=['b67550','b97954','905636','be8058'];
 function identity(c){return (parseInt(c,16)^(parseInt(c,16)>>>9))%12}
-function actor(x,z,a,scale,quality){
+function actor(x,z,a,scale,quality,up=0){
  const cs=Math.cos(a)*scale,sn=Math.sin(a)*scale;
- const P=(u,y,v)=>[x+u*cs+v*sn,y*scale,z-u*sn+v*cs];
+ const P=(u,y,v)=>[x+u*cs+v*sn,y*scale+up,z-u*sn+v*cs];
  const n=[5,7,10][quality];
  // Sweep a sequence of changing elliptical sections, with softer shading on rounded surfaces.
  function form(c,levels,sides=n){
@@ -133,33 +133,40 @@ function upperBody(r,root,v,look,id,hero,tilt){
  head(r,f,h+.084,front-.027,style);
  return {shoulder:s+.458,w,front}
 }
-function person(x,z,a,c,stride,hero=false,id=identity(c)){
+function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
+ if(hero&&!metro)pose=poseForPlayer();
+ const seated=hero&&life.sitting&&!metro,dancing=pose?.dance,beat=life.clock*4*Math.PI+id*1.2;
+ if(dancing){a+=.34*Math.sin(beat*.5);x+=.11*Math.sin(beat*.5)}
  let d=metro?Math.abs(z-metro.walk.z):Math.hypot(player.x-x,player.z-z);
- let quality=hero||d<8?2:d<18?1:0;
+ let quality=hero||d<(cap<850?4:6)?2:d<(cap<850?10:16)?1:0;
  let look=outfit(c,hero,id),{f,style,shirt,skin,pants}=look;
  let scale=hero?1:(f%2?.91:.96)+.018*(id%5);
- let r=actor(x,z,a,scale,quality),{limb,oval,form}=r;
+ let r=actor(x,z,a,scale,quality,hero&&!metro?life.height:0),{limb,oval,form}=r;
  let walk=!!stride,phaseStep=hero?walkPhase:stride*3.72+id;
  let move=walk?Math.sin(phaseStep):0,run=hero&&Math.abs(player.speed)>5;
  let bounce=walk?.038*Math.abs(move):.004*Math.sin(performance.now()*.002+id);
- let base=.878+bounce,tilt=run?.114:walk?.049:.014;
+ let base=seated?.65:.878+bounce-(dancing?.096*Math.abs(Math.sin(beat)):0),tilt=pose?.bite?.04+.034*Math.sin(pose.bite*2*Math.PI):run?.114:walk?.049:.014;
  if(!metro)strip(x-.11,z-.046,x+.94,z+.45,.32,.079,'36323a');
  let {shoulder,w,front}=upperBody(r,base,0,look,id,hero,tilt);
  form(pants,[[base-.105,0,.024,.171,.112],[base+.035,0,0,.167,.116]]);
  for(let s of [-1,1]){
   let sw=s*move,k=sw*(run?.414:.29),lift=walk?Math.max(0,s*Math.cos(phaseStep))*(run?.29:.154):0;
   let ankle=[s*.102,.114+lift,-k+lift*.37],knee=[s*.099,.473+bounce+lift*.23,-.037-k*.5-lift*.7],hip=[s*.093,base-.012,.01];
+  if(seated){knee=[s*.113,.59,-.43];ankle=[s*.136,.113,-.516]}
+  if(dancing||pose?.jump){knee[2]-=.11;ankle[0]+=.066*s;ankle[1]+=pose.jump?.19:.056*Math.max(0,s*Math.sin(beat))}
   limb(pants,hip,knee,.098,.073,1.1);
   limb(pants,knee,ankle,.075,.052,1.1);
   if(quality)oval(pants,...knee,.075,.082,.078,7);
   oval(style?'211e1c':'3c3433',ankle[0],ankle[1]-.031,ankle[2]-.05,.067,.064,.135,7);
   if(quality)oval(style?'1c1916':'e2dbc8',ankle[0],ankle[1]-.073,ankle[2]-.052,.069,.017,.136,7);
+  if(pose)continue;
   let cap=[s*w,shoulder,front],elbow=[s*(w+.053),shoulder-.268,front+.046+k*.49],wrist=[s*(w+.038),shoulder-(run?.384:.51)+Math.abs(k)*.148,front-(run?.221:.067)+k*.85];
   if(quality)oval(shirt,...cap,.078,.082,.086,8);
   limb(shirt,cap,elbow,.075,.052);
   limb(skin,elbow,wrist,.054,.032);
   oval(skin,wrist[0],wrist[1]-.056,wrist[2]-.006,.035,.075,.047,7)
  }
+ if(pose)poseArms(r,look,pose,base,w,shoulder,front,id);
  if(f%2&&!hero)form(shirt,[[base-.293,0,0,.222,.17+Math.abs(move)*.062],[base-.13,0,0,.191,.149],[base+.065,0,0,.162,.116]])
 }
 function human(x,z,a,c,stride=0,id=identity(c)){

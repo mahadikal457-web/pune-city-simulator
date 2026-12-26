@@ -1,0 +1,148 @@
+const foodList={
+ vada:['Vada pav',25,30,0],burger:['Camp burger',120,48,0],chai:['Cutting chai',15,4,24],
+ misal:['Misal pav',65,40,0],mastani:['Mango Mastani',80,15,30],ice:['Ice cream',30,14,7],
+ lime:['Lime soda',35,0,38],juice:['Kokum cooler',65,0,40]
+};
+const life={clock:0},touchInput={forward:0,turn:0,gas:false,brake:false};
+let room=null,quality='Auto',cap=1000,musicOn=true;
+function resetLife(){
+ room=null;document.body.classList.remove('inside');stopMusic();
+ Object.assign(life,{clock:0,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false});
+ $('lifeAction').hidden=true;
+}
+function buyFood(p){
+ if(vehicle||metro){toast('Park and step out to order');return}
+ if(life.meal){toast('Finish your snack first');return}
+ const options=p.id==='burger'?['burger','lime','ice']:p.id==='garden'?['vada','chai','lime']:p.kind==='club'?['juice','lime']:['misal','chai','mastani','ice','vada'];
+ workPanel(p.name,'Wallet ₹'+money+' · Choose a single serving.',options.map(id=>[foodList[id][0]+'  ·  ₹'+foodList[id][1],()=>{
+  const [name,price]=foodList[id];
+  if(money<price)return toast('Insufficient funds');
+  if(life.bag.length>=8)return toast('Bag full · use an item first');
+  money-=price;life.bag.push(id);life.shopBag=0;life.phone=false;
+  if(waypoint===p)waypoint=null;
+  if(!completion.has(p.id)){rep++;completion.add(p.id)}
+  let drink=['lime','chai','juice','mastani'].includes(id);
+  workPanel(name,'Collected from the counter · ₹'+money+' left',[[drink?'Drink now':'Eat now',()=>consume(life.bag.length-1)],['Keep in bag',()=>toast('Packed · Open Bag to use it')]])
+ }]))
+}
+function consume(i){
+ if(vehicle||metro||life.meal||life.height>0)return toast('Use food while on foot');
+ const item=life.bag.splice(i,1)[0];if(!item)return;
+ toastTimer=0;$('toast').style.opacity=0;life.meal={item,t:0,bite:0,amount:1};life.dance=life.phone=false;life.shopBag=0;player.speed=0;portraitMode=false;
+}
+function bagMenu(){
+ if(!playing||paused())return;
+ const actions=life.bag.map((k,i)=>['Use '+foodList[k][0],()=>consume(i)]);
+ if(!vehicle&&!metro){
+  actions.push([life.phone?'Put phone away':'Hold phone',()=>{life.phone=!life.phone;life.shopBag=0}]);
+  if(life.trash)actions.push(['Discard waste ('+life.trash+')',()=>discard()]);
+ }
+ workPanel('Your bag · '+life.bag.length+'/8','Fullness '+Math.round(life.hunger)+'% · Hydration '+Math.round(life.water)+'% · Energy '+Math.round(energy)+'% · ₹'+money,actions)
+}
+function discard(){
+ const bin=bins.find(b=>dist(player,b)<3);
+ if(!bin&&!room)return toast('Use a green bin next to a bench');
+ life.trash=0;toast('Waste disposed')
+}
+const bins=[];
+function createBins(){
+ for(let s of stops){let x=s.x+1.58,z=s.z;bins.push({x,z});
+ box(x,0,z,.56,.91,.54,'147451');box(x,.88,z,.61,.1,.58,'224335');box(x,.62,z-.28,.31,.12,.02,'f6eee0');insertBlock({x,z,w:.56,d:.56})}
+}
+function nearbyBench(){return stops.find(s=>dist(s,player)<2.8)}
+function sitStreet(){
+ if(life.sitting){const p=findSpace({x:life.sitting.x,z:life.sitting.z-.93},true);if(p){Object.assign(player,p);life.sitting=null}return}
+ let bench=nearbyBench();if(!bench||vehicle||metro||room||life.meal)return;
+ if(crowdNear(bench.x,bench.z-.5,.76)||contact(hull({...bench,a:0}),null))return toast('Seat occupied');
+ life.sitting=bench;Object.assign(player,{...bench,a:0,speed:0})
+}
+function jump(){
+ if(paused()||!playing||vehicle||metro||life.meal)return;
+ if(life.sitting)return sitStreet();
+ if(life.height===0){life.vy=4.95;life.dance=false}
+}
+function stepLife(dt){
+ life.clock+=dt;life.shopBag=Math.max(0,life.shopBag-dt);
+ life.hunger=Math.max(0,life.hunger-dt*(Math.abs(player.speed)>5&&!vehicle?.22:.082));
+ life.water=Math.max(0,life.water-dt*(life.dance?.29:.12));
+ if(!life.hunger||!life.water)energy=Math.max(5,energy-dt*.28);
+ if(life.sitting)energy=Math.min(100,energy+dt*1.8);
+ if(life.vy||life.height){
+  life.vy-=dt*11;life.height=Math.max(0,life.height+life.vy*dt);
+  if(!life.height){life.vy=0;if(!room&&obstacle(player.x,player.z,.325)){let pos=findSpace(player,true);if(pos)Object.assign(player,pos)}}
+ }
+ let m=life.meal;
+ if(m){
+  let prev=Math.floor(m.t/1.52);m.t+=dt;let k=Math.floor(m.t/1.52);
+  m.bite=(m.t/1.52)%1;
+  if(k>prev){const f=foodList[m.item];life.hunger=Math.min(100,life.hunger+f[2]/3);life.water=Math.min(100,life.water+f[3]/3);energy=Math.min(100,energy+8);m.amount=1-k*.24}
+  if(k>=3){life.meal=null;life.trash++;toast('Finished '+foodList[m.item][0]+' · Waste stored in bag')}
+ }
+}
+function actionNear(){
+ if(vehicle||metro||life.meal)return '';
+ if(room)return life.dance?'Stop dancing':'Dance';
+ if(life.sitting)return 'Stand up';
+ if(nearbyBench())return 'Sit down';
+ if(life.trash&&bins.some(b=>dist(b,player)<3))return 'Use bin';
+ return ''
+}
+function useLifeAction(){
+ if(room){life.dance=!life.dance;life.phone=false;return}
+ if(nearbyBench()||life.sitting)sitStreet();else if(life.trash)discard()
+}
+function poseForPlayer(){
+ if(life.meal)return life.meal;
+ if(life.dance)return {dance:true};
+ if(life.sitting)return {rest:true};
+ if(life.phone)return {item:'phone'};
+ if(life.shopBag>0)return {item:'bag'};
+ if(life.height)return {jump:true};
+ return null
+}
+// Local hand targets in metres. Model each food in the same coordinate system as the actor.
+function poseArms(r,look,pose,root,w,shoulder,front,id){
+ const {limb,oval,form}=r,{shirt,skin}=look;
+ const k=pose.item,phase=pose.bite||0,bite=Math.pow(Math.sin(phase*Math.PI),2),amount=pose.amount||1;
+ const dance=pose.dance,beat=life.clock*Math.PI*4+id*1.2;
+ let y=root+.24+bite*.402,z=-.392+bite*.19,x=k==='burger'?0:.117*(1-bite);
+ if(k==='mastani'||k==='ice')y-=.115;
+ if(k==='phone'){y=root+.29;z=-.37}
+ if(k==='bag'){y=root-.116;z=-.08;x=.318}
+ let grip=[x,y,z];
+ const cup=['chai','lime','juice','mastani'].includes(k);
+ for(let s of [-1,1]){
+  let cap=[s*w,shoulder,front],elbow=[s*.284,root+.19,-.104],hand=[s*.255,root-.118,-.085];
+  if(dance){let h=Math.sin(beat+s*1.5);elbow=[s*.39,shoulder+.097*h,-.079];hand=[s*(.24+.116*h),shoulder+.29+.13*h,-.17]}
+  else if(pose.jump){elbow=[s*.36,root+.36,.08];hand=[s*.53,root+.48,-.14]}
+  else if(k==='burger')hand=[s*.098,y,z];
+  else if(k==='misal')hand=s===1?[.13-.1*bite,y,z+.076]:[-.097,root+.226,-.382];
+  else if(k&&s===1)hand=[x+.025,y,z+.025];
+  else if(life.sitting&&pose===life.meal||pose.rest)hand=[s*.14,root+.114,-.34];
+  if(hand[1]>root+.32&&!dance&&!pose.jump)elbow=[s*.236,root+.27+.102*bite,-.208];
+  oval(shirt,...cap,.079,.082,.087);limb(shirt,cap,elbow,.077,.052);limb(skin,elbow,hand,.054,.034);oval(skin,...hand,.046,.05,.054);
+ }
+ if(!k)return;
+ let a=.105*amount;
+ if(k==='burger'||k==='vada'){
+  let radius=k==='burger'?a*1.23:a;
+  for(let [dy,c,h] of [[-.035,'dd8839',.03],[-.008,'763e26',.026],[.012,'78a234',.012],[.023,'ffbf40',.01],[.045,'eda342',.038]])
+   oval(c,x,y+dy,z-.031,radius,h*amount,radius*.86,10)
+ }else if(cup){
+  let depth=k==='chai'?.111:.178;
+  form(k==='chai'?'be7d43':k==='juice'?'ae3257':'ffd081',[[y-.057,x,z,.045,.046],[y+depth-.06,x,z,.061,.061]]);
+  oval('fff3d1',x,y+depth-.056,z,.061,.009,.06);
+  if(k==='mastani')limb('ff5c86',[x,y+.107,z],[x,y+.209,z+.045],.007,.007);
+ }else if(k==='misal'){
+  form('d6dadd',[[root+.18,-.072,-.385,.073,.074],[root+.273,-.072,-.385,.129,.129]]);
+  oval('d06122',-.072,root+.279,-.385,.113,.02*amount,.113);
+  limb('bfcadb',[.13-.1*bite,y,z+.08],[0,y+.042,z],.013,.013);oval('e39036',0,y+.046,z,.029,.016,.041)
+ }else if(k==='ice'){
+  form('df9946',[[y-.058,x,z,.018,.018],[y+.09,x,z,.058,.058]]);oval('ffb6b5',x,y+.12,z,.07*amount,.068*amount,.07*amount)
+ }else if(k==='phone'){
+  form('182836',[[y-.071,x,z,.058,.014],[y+.096,x,z-.04,.058,.014]]);oval('85d5e5',x,y+.022,z,.046,.06,.009)
+ }else if(k==='bag'){
+  form('c39250',[[y-.39,x,z,.104,.13],[y-.13,x,z,.111,.146]]);
+  for(let s of [-1,1])limb('744026',[x,y,z],[x,y-.14,z+.1*s],.009,.009)
+ }
+}
