@@ -7,7 +7,7 @@ const life={clock:0},touchInput={forward:0,turn:0,gas:false,brake:false};
 let room=null,quality='Auto',cap=1000,musicOn=true;
 function resetLife(){
  room=null;document.body.classList.remove('inside');cityAudio.reset();walkPhase=0;strideBlend=0;
- Object.assign(life,{clock:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
+ Object.assign(life,{clock:0,boost:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
  $('lifeAction').hidden=true;
 }
 function isDrink(k){return ['chai','lime','juice','mastani','wine','vodka','beer','coffee'].includes(k)}
@@ -66,7 +66,7 @@ function jump(){
  if(life.height===0&&!life.vy){cityAudio.jump();life.vy=4.95;life.dance=false}
 }
 function stepLife(dt){
- life.clock+=dt;life.alcohol=Math.max(0,life.alcohol-dt*.16);life.shopBag=Math.max(0,life.shopBag-dt);
+ life.clock+=dt;life.boost=Math.max(0,life.boost-dt);life.alcohol=Math.max(0,life.alcohol-dt*.16);life.shopBag=Math.max(0,life.shopBag-dt);
  life.hunger=Math.max(0,life.hunger-dt*(Math.abs(player.speed)>5&&!vehicle?.22:.082));
  life.water=Math.max(0,life.water-dt*(life.dance?.29:.12));
  if(!life.hunger||!life.water)energy=Math.max(5,energy-dt*.28);
@@ -80,7 +80,7 @@ function stepLife(dt){
   let prev=Math.floor(m.t/1.52);m.t+=dt;let k=Math.floor(m.t/1.52);
   m.bite=(m.t/1.52)%1;
   if(k>prev){const f=foodList[m.item];life.hunger=Math.min(100,life.hunger+f[2]/3);life.water=Math.min(100,life.water+f[3]/3);if(!['wine','vodka','beer'].includes(m.item))energy=Math.min(100,energy+8);m.amount=1-k*.24}
-  if(k>=3){if(['wine','vodka','beer'].includes(m.item))life.alcohol=Math.min(100,life.alcohol+18);life.meal=null;life.trash++;toast('Finished '+foodList[m.item][0]+' · Waste stored in bag')}
+  if(k>=3){if(['wine','vodka','beer'].includes(m.item))life.alcohol=Math.min(100,life.alcohol+18);if(foodList[m.item][2]>0&&m.item!=='beer')life.boost=32;life.meal=null;life.trash++;toast('Finished '+foodList[m.item][0]+(life.boost?' · Energy boost 32s':' · Waste stored in bag'))}
  }
 }
 function actionNear(){

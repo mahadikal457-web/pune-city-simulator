@@ -114,7 +114,7 @@ const cityAudio=(()=>{
    return
   }
   if(!engine)engine=buildMotor();
-  let m=engine,type=vehicle.type,bike=type==='scooter',auto=type==='auto',speed=Math.abs(player.speed);
+  let m=engine,type=ride?"bus":vehicle.type,bike=type==='scooter',auto=type==='auto',speed=Math.abs(player.speed);
   const push=touchInput.gas||keys.w||keys.arrowup,gear=bike?0:Math.min(4,Math.floor(speed/6.8));
   const rpm=(bike?78:auto?59:type==='jcb'?32:46)+speed*(bike?5:4.3)-gear*17+(push?19:0);
   if(!m.idle&&clips.idle){
@@ -133,17 +133,47 @@ const cityAudio=(()=>{
   if(!track)return;
   const old=track;track=null;slide(old.g.gain,0,.08);old.s.stop(ctx.currentTime+.46);old.s.onended=()=>old.g.disconnect()
  }
+ let bed,wind,siren,loopTime=0;
+ function ring(){
+  if(!ctx||!active||!prefs.effects)return;
+  for(let i of [0,1]){
+   let s=ctx.createOscillator(),g=gain(fx),t=ctx.currentTime+i*.139;
+   s.frequency.value=i?932:698;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.071,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+   s.connect(g);s.start(t);s.stop(t+.51);s.onended=()=>g.disconnect()
+  }
+ }
+ function streetSound(){
+  let outdoors=active&&!room&&!metro&&!paused()&&prefs.effects;
+  if(!outdoors){
+   if(bed){slide(bed.level.gain,0);slide(wind.gain,0);slide(siren.level.gain,0)}
+   return
+  }
+  loadClip('street');
+  if(!bed&&clips.street){
+   let s=ctx.createBufferSource(),level=gain(fx);s.buffer=clips.street;s.loop=true;s.connect(level);s.start();bed={s,level};
+   const airS=ctx.createBufferSource(),low=ctx.createBiquadFilter();wind=gain(fx);
+   low.type='lowpass';low.frequency.value=640;airS.buffer=air();airS.loop=true;airS.connect(low);low.connect(wind);airS.start();
+   let o=ctx.createOscillator(),g=gain(fx);o.connect(g);o.start();siren={o,level:g}
+  }
+  if(!bed)return;
+  let high=(ride?.view||vehicle&&!driverView)?1:0;
+  slide(bed.level.gain,(busyHour()?.218:.143)*(ride?.41:driverView&&vehicle?.52:1)*(1-high*.24),.5);
+  slide(wind.gain,.009+high*.035+(weather==='Rain'?.092:0),.28);
+  slide(siren.level.gain,Math.max(0,1-nearestAmbulance/58)*.032,.165);
+  if(nearestAmbulance<60)slide(siren.o.frequency,715+237*Math.sin(life.clock*5.6),.04);
+  if(life.clock>loopTime&&workNoise>.02){loopTime=life.clock+.18+Math.random()*.31;thump(211,.16*workNoise,.18);sample('crash',.17,.13,1.7,.22*workNoise)}
+ }
  function sync(){
   if(!ctx||block)return;
   active=playing&&!document.hidden;
   slide(out.gain,active?.82:0,.028);
   slide(fx.gain,active&&!paused()?prefs.effects:0,.045);
-  motor(!!(active&&vehicle&&!paused()&&prefs.effects));
+  streetSound();motor(!!(active&&(vehicle||ride)&&!paused()&&prefs.effects));
   let name='',level=0;
   if(active&&musicOn&&prefs.music){
    if(room?.kind==='club'){name=room.theme%2?'pulse':'dance';level=name==='dance'?.63:.54}
    else if(room?.kind==='mall'){name='lobby';level=room.film>0?.065:.205}
-   else if(!room&&!metro&&!vehicle&&life.clock-lastWalk<4){name='lobby';level=life.clock-lastWalk<1.1?.095:0}
+   else if(!ride&&!room&&!metro&&!vehicle&&life.clock-lastWalk<4){name='lobby';level=life.clock-lastWalk<1.1?.095:0}
   }
   if(track&&track.name!==name)silence();
   if(!name)return;
@@ -164,5 +194,5 @@ const cityAudio=(()=>{
  // The two club loops share a 120 bpm pulse. Read the playback clock once
  // per scene so menu pauses and slow graphics never shift the dance beat.
  function clubClock(){return track&&track.name!=='lobby'?ctx.currentTime-track.epoch:life.clock}
- return {clubClock,sync,reset,options,toggleMusic,foot,jump,land,crash,walking,unlock}
+ return {ring,clubClock,sync,reset,options,toggleMusic,foot,jump,land,crash,walking,unlock}
 })();

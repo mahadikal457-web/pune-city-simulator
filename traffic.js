@@ -55,7 +55,10 @@ function roadPose(t,p,offset=0){
 }
 function trafficPose(t){return t.pose}
 function assignPose(t,q,p,offset,h){
- t.p=p;t.offset=offset;t.pose={...q,type:t.type,c:t.type==='auto'?'303432':t.c,rider:t.rider,damage:t.damage||0,damageEnd:t.damageEnd};placeBody(t,h)
+ let bend=t.pose?Math.sin(q.a-t.pose.a):0;
+ t.roll=(t.roll||0)+(t.pose?(p-t.p)*t.dir/.34:0);
+ t.signal=Math.abs(offset-t.offset)>.017?Math.sign(t.offset-offset):Math.abs(bend)>.035?-Math.sign(bend):0;
+ t.p=p;t.offset=offset;t.pose={...q,roll:t.roll,signal:t.signal,pace:t.speedNow,service:t.service,lean:clamp(-bend*2,-.22,.22),type:t.type,c:t.type==='auto'?'303432':t.c,rider:t.rider,damage:t.damage||0,damageEnd:t.damageEnd};placeBody(t,h)
 }
 function spawnCar(t,p,initial=false){
  let q=roadPose(t,p),h=hull(q,t.type);
@@ -67,7 +70,7 @@ function resetFleet(){
  flowTime=0;cells.clear();footprints.clear();requested=null;leaving.length=0;selectable=[];
  for(const p of parked)placeBody(p);
  if(role==='police')placeBody(dutyScooter);
- traffic=newTraffic();
+ traffic=newTraffic();assignService(traffic);
  for(const t of traffic){
   t.pose=null;t.cooldown=1;
   for(let n=0;n<7&&!t.pose;n++)spawnCar(t,n===0?t.p:rnd()*t.r.length,true)
@@ -122,13 +125,13 @@ function trafficLight(t,q){
 }
 function stepOne(t,dt){
  if(!t.pose){
-  if((t.cooldown-=dt)>0)return;
+  if(t.offShift||(t.cooldown-=dt)>0)return;
   const p=t.dir>0?.1:t.r.length-.1;
   if(!spawnCar(t,p)&&!spawnCar(t,rnd()*t.r.length))t.cooldown=.42;
   return
  }
  const current=t.pose,here=footprints.get(t),waiting=trafficLight(t,current),stop=t===requested;
- const line=redApproach(t);
+ const line=redApproach(t);let desired=responsiveLane(t);
  if(t.hitPause>0){t.hitPause-=dt;t.speedNow=0;return}
  // A blocked driver can back up a little, but never into another vehicle or pedestrian.
  if(t.recovery>0&&!stop&&!waiting&&line>.25){
@@ -145,6 +148,7 @@ function stepOne(t,dt){
   let front={...here,x:here.x-here.s*reach*.5,z:here.z-here.c*reach*.5,l:here.l+reach*.5};
   let other=contact(front,t,.08);
   if(other){
+   desired=responsiveLane(t,other);
    let b=footprints.get(other);
    let space=(here.x-b.x)*here.s+(here.z-b.z)*here.c-here.l-b.l*Math.abs(here.c*b.c+here.s*b.s)-b.w*Math.abs(here.s*b.c-here.c*b.s);
    const aligned=here.c*b.c+here.s*b.s;
@@ -152,6 +156,7 @@ function stepOne(t,dt){
    target=Math.min(target,Math.max(.48,pace*.92+(space-.38)*2.25))
   }
  }
+ if(t.yielding)target=Math.min(target,3.4);if(t.pose)t.pose.pace=t.speedNow;
  t.braking=target<t.speedNow-.4;
  t.speedNow=Math.max(0,t.speedNow+clamp(target-t.speedNow,-dt*(stop?27:15),dt*4.6));
  if((waiting||stop)&&t.speedNow<.1){
@@ -169,7 +174,7 @@ function stepOne(t,dt){
   let step=Math.min(remaining,.36),p=t.p+step*t.dir;
   if(p<0||p>t.r.length){if(stop){t.speedNow=0;return}retire(t);return}
   let offset=t.offset,escaped=false;
-  for(let candidate of [offset-clamp(offset,-step*.18,step*.18),offset,offset+step*.72,offset-step*.72]){
+  for(let candidate of [offset+clamp(desired-offset,-step*.45,step*.45),offset,offset+step*.72,offset-step*.72]){
    if(Math.abs(t.lane+candidate)>limit+.01)continue;
    let q=roadPose(t,p,candidate),h=hull(q,t.type);
    if(contact(h,t)||hitsCrowd(h)||(!vehicle&&intersects(h,hull(player),.17)))continue;
@@ -193,18 +198,19 @@ function stepTraffic(fleet,walkers,dt){
  for(const t of fleet){
   // The distant fleet uses a lower update rate. Near traffic always uses the full timestep.
   t.pendingDt=(t.pendingDt||0)+dt;
-  const local=t===requested||!t.pose||Math.abs(t.pose.x-player.x)<120&&Math.abs(t.pose.z-player.z)<120;
-  if(local||t.pendingDt>=.14){let elapsed=t.pendingDt;t.pendingDt=0;stepOne(t,elapsed)}
+  const local=t===requested||!t.pose||Math.abs(t.pose.x-player.x)<90&&Math.abs(t.pose.z-player.z)<90;
+  if(local||t.pendingDt>=.23){let elapsed=t.pendingDt;t.pendingDt=0;stepOne(t,elapsed)}
  }
  stepPeople(dt);
  if(requested&&((stopTime-=dt)<=0||dist(requested.pose,player)>46))releaseRide();
  for(let i=leaving.length-1;i>=0;i--){
-  let d=leaving[i];d.time+=dt;let x=d.x-Math.sin(d.a)*dt*1.24,z=d.z-Math.cos(d.a)*dt*1.24;if(footClear(x,z,d))moveBody(d,x,z,d);else d.a+=1.5;
+  let d=leaving[i];if(d.fall)continue;d.time+=dt;let x=d.x-Math.sin(d.a)*dt*1.24,z=d.z-Math.cos(d.a)*dt*1.24;if(footClear(x,z,d))moveBody(d,x,z,d);else d.a+=1.5;
   if(d.time>5){crowdCells.get(d.cell)?.delete(d);leaving.splice(i,1)}
  }
 }
 function impact(q,step){
  const speed=Math.abs(player.speed),h=hull(q,vehicle.type),other=contact(h,vehicle,.04),pedestrian=hitsCrowd(h);
+ if(pedestrian&&!other&&speed>=1.2&&impactLock<=0&&vehicle.type!=='jcb'){pedestrianImpact(h);return}
  if(speed<2.2||impactLock>0||pedestrian){player.speed=0;return}
  const severity=clamp((speed-2.2)/25,.035,1);
  vehicle.damage=clamp((vehicle.damage||0)+severity*.27,0,1);vehicle.braking=true;
@@ -265,11 +271,11 @@ function movePlayer(dt,turn){
 }
 function releaseRide(){requested=null;stopTime=0;$('flag').hidden=true}
 function hail(kind='',pick=null){
- if(!playing||paused()||metro||vehicle||room||life.meal||life.sitting)return;
+ if(ride||!playing||paused()||metro||vehicle||room||life.meal||life.sitting)return;
  if(requested&&!pick&&(!kind||requested.type===kind)){releaseRide();toast('Vehicle released');return}
  let best=Infinity;
  if(!pick)for(const t of traffic){
-  if(!t.pose||(!rideNames[t.type]&&role!=='police')||(kind&&t.type!==kind))continue;
+  if(!t.pose||t.service&&role!=='police'||(!rideNames[t.type]&&role!=='police'&&!(kind==='bus'&&t.type==='bus'))||(kind&&t.type!==kind))continue;
   let q=t.pose,d=dist(q,player);if(d>32)continue;
   let forward=(player.x-q.x)*Math.sin(player.a+cam)+(player.z-q.z)*Math.cos(player.a+cam);
   let score=d+(forward<0?4:0)+t.speedNow*.11+(d>7?6:0);
@@ -283,11 +289,11 @@ function hail(kind='',pick=null){
 function stopPrompt(){
  let d=dist(player,requested.pose),ready=requested.speedNow<.1;
  if(!ready)return 'Stopping '+requested.type+'…';
- return d<=7?(role==='police'?'E · Check documents':'E · Drive stopped '+requested.type):'Walk to '+requested.type+' · '+Math.round(d)+' m'
+ return d<=7?(role==='police'?'E · Check documents':requested.type==='bus'?'E · Board bus':'E · Drive stopped '+requested.type):'Walk to '+requested.type+' · '+Math.round(d)+' m'
 }
 function collectRide(){
  if(requested.speedNow>.1||dist(player,requested.pose)>7){toast(stopPrompt());return}
- const t=requested,q=t.pose;
+ const t=requested,q=t.pose;if(t.type==='bus')return timetable(null,t);
  let v={type:t.type,x:q.x,z:q.z,a:q.a,c:q.c,damage:q.damage||0,damageEnd:q.damageEnd};
  dropBody(t);traffic.splice(traffic.indexOf(t),1);parked.push(v);placeBody(v);
  let side=(Math.sin(q.a)*q.z-Math.cos(q.a)*q.x)>0?-1:1;
@@ -329,7 +335,7 @@ function rideMarker(m){
 }
 function configureRides(){
  canvas.addEventListener('click',e=>{
-  if(vehicle||metro||room||!playing||paused()||life.dragged)return;
+  if(ride||vehicle||metro||room||!playing||paused()||life.dragged)return;
   let candidate=null,d=Infinity;
   for(let u of selectable){
    let score=Math.hypot(u.x-e.clientX,u.y-e.clientY)/u.r;

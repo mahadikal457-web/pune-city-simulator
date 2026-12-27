@@ -18,7 +18,16 @@ function initArt(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
  }
  rect(0,0,2048,512,'#cfa875');
- panel(4,()=>{rect(0,0,512,512,'#565661');grain(.19,58000);for(let x of [93,201,301,420]){let p=g.createLinearGradient(x-28,0,x+28,0);p.addColorStop(0,'#10162300');p.addColorStop(.5,'#10162330');p.addColorStop(1,'#10162300');rect(x-28,0,56,512,p)}});
+ panel(4,()=>{rect(0,0,512,512,'#565661');grain(.31,82000);
+  for(let i=0;i<14;i++){
+   g.beginPath();let x=rand()*512,y=rand()*512;g.moveTo(x,y);
+   for(let j=0;j<11;j++){x+=rand()*16-6;y+=rand()*10-3;g.lineTo(x,y)}
+   g.strokeStyle='#2220266e';g.lineWidth=.4+rand()*.89;g.stroke()
+  }
+  for(let i=0;i<31;i++){
+   let x=rand()*512,y=rand()*512,k=g.createRadialGradient(x,y,1,x,y,41);k.addColorStop(0,'#1a20222b');k.addColorStop(1,'#2e383800');rect(x-42,y-42,84,84,k)
+  }
+  for(let x of [93,201,301,420]){let p=g.createLinearGradient(x-28,0,x+28,0);p.addColorStop(0,'#10162300');p.addColorStop(.5,'#10162330');p.addColorStop(1,'#10162300');rect(x-28,0,56,512,p)}});
  for(let n of [5,6,7,8])panel(n,()=>{
   let cols=n===5?['#bb9880','#c19d80','#cba789','#b6947d']:n===6?['#96583a','#70422f','#be7044','#8f563d']:n===7?['#675347','#846954','#6d5b50','#867064']:['#a4aab0','#bdb8ae','#979c9e','#c2beb8'];
   let w=n===5?64:128,h=n===5?32:64;
@@ -69,7 +78,7 @@ function foliage(eye){
  for(let o of trees){
   let dx=eye[0]-o.x,dz=eye[2]-o.z,d=Math.hypot(dx,dz);
   if(d>168||d<2.4)continue;
-  wall(o.x,0,o.z,Math.atan2(dx,dz),o.size*10.5,o.size*11.6,3,o.hue)
+  wall(o.x,0,o.z,Math.atan2(dx,dz),o.size*(8.9+o.hue*1.4),o.size*(10.9+Math.sin(o.x)*1.4),3,o.hue)
  }
 }
 function pavement(s,off,w,y,t){
@@ -139,13 +148,14 @@ function streetVehicle(v){
  let {B,pt,loft}=model(x,z,a),gold='ffb20e',dark='191e2a',glass='415c70',metal='c4ced0';
  function wheel(u,h,w,r,th){
   let count=near?12:7;
-  const disc=(pos,r)=>Array.from({length:count},(_,k)=>{let t=2*Math.PI*k/count;return pt(pos,h+r*Math.sin(t),w+r*Math.cos(t))});
+  const disc=(pos,r)=>Array.from({length:count},(_,k)=>{let t=2*Math.PI*k/count+(v.roll||0);return pt(pos,h+r*Math.sin(t),w+r*Math.cos(t))});
   let l=disc(u-th,r),q=disc(u+th,r);
   for(let i=0;i<count;i++){let j=(i+1)%count;quad(l[i],l[j],q[j],q[i],color(i>count/2?'11151c':'252932'))}
   for(let s of [-1,1]){
    if(u*s<0)continue;
    let D=s<0?l:q,H=disc(u+s*(th+.008),r*.56);
    for(let j=1;j<count-1;j++){tri(D[0],D[j],D[j+1],color('171b20'));tri(H[0],H[j],H[j+1],color('9a9995'))}
+   if(near){for(let i=0;i<count;i+=3){let c=pt(u+s*(th+.014),h,w);tri(c,H[i],H[(i+1)%count],color('354049'))}}
    if(near)B(u+s*(th+.012),h-.055,w,.025,.11,.11,'424450')
   }
  }

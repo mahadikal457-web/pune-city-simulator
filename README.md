@@ -1,8 +1,18 @@
-# Pune City Simulator V10
+# Pune City Simulator V11
 
 ## Play
 
 Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Choose Male or Female, select a start location and then choose a role. Each new run starts with ₹500. Use Resume in the role menu to keep your current run. Refreshing or selecting a role starts over. There is no cloud save.
+
+## First five minutes in V11
+
+1. Choose Citizen at the default starting point. The orange marker at Wada Chai offers a ₹95 delivery to Dagdusheth. Press F or tap Use for a delivery or a snack. The bell repeats when you stay nearby without an active job.
+2. For a street comparison start in Rasta Peth or Kasba Peth. Swipe left to look left. On foot your character turns with the view. In a vehicle you can look around without steering. Try Menu on mobile or Options on desktop, then Weather & light for golden hour, night, rain and seasonal colours. The clock also changes lighting as you play.
+3. For the bus choose Shaniwar Wada · Bus as your start. On foot press F or tap Use. Choose one of the other 17 stops for ₹15. Try Outside or V to switch views, drag to look around and use F or Skip to stop to complete the trip early. At other locations press U or select Bus routes in Menu or Options. Follow the marker to the closest shelter or flag a passing green bus, approach when stopped and press E or Board. Traffic officers can board at shelters and inspect vehicles on the street.
+4. Try Neighbourhood to see the fictional local indicators. Complete work to improve the condition of nearby shopfronts. Visit the utility yard or take a bus to River tram for the experimental tram promenade. Only buses and metro trains carry the player.
+5. Auto adjusts drawing resolution and can drop live shadows during slow frames. Use Low for maximum headroom or Medium or High for live shadows on WebGL. The software renderer has reduced detail.
+
+The new street renderer uses the existing WebGL engine with 3 × 3 filtered shadow sampling at 512, 768 or 1024 pixels. The rain effect approximates reflected light on asphalt. The transport map is compressed. Bus routes are direct scripted connections with simplified interactions with traffic. Stops, fares, the tram, utility locations, district indicators, jobs and daily routines are game inventions. This is a stylised prototype. The numbers for noise, education, land value and crime do not describe real neighbourhoods.
 
 ## Sound and characters
 
@@ -27,7 +37,7 @@ Every role begins in free roam. Use Jobs (J on desktop, tap the location panel o
 
 - **Citizen**. Enter marked shops or restaurants, purchase items, eat, drink, use your bag, or accept delivery jobs. Choose a pickup, collect the parcel and follow the small arrows to the customer. Complete the handoff for payment. The backpack is optional and is hidden indoors.
 - **Traffic Police**. Flag any simulated moving car, scooter, auto or bus using T, a screen tap or Stop. Approach the stopped vehicle within 7 m and press E or Check. Request documents, review each result, issue a fictional challan for missing papers or clear the driver. Fines go to the city and duty pay goes to your wallet. Jobs also offers the original Deccan traffic shift.
-- **Municipal Officer**. Walk near any of the 51 carts, then Use or F. Record a compliant permit or serve a notice for a fictional obstruction, wait for the vendor to move, then use the loader to clear the empty stall. Request a loader nearby when needed. A compliant stall cannot be bulldozed.
+- **Municipal Officer**. Walk near any of the 68 carts, then Use or F. Record a compliant permit or serve a notice for a fictional obstruction, wait for the vendor to move, then use the loader to clear the empty stall. Request a loader nearby when needed. A compliant stall cannot be bulldozed.
 
 ## Quick start on a phone
 
@@ -43,8 +53,8 @@ Rotate to landscape for more space. Drag the larger left stick to walk and turn.
 
 - W/S or up/down to move, A/D or left/right to turn. Hold Shift to run or accelerate. Q/R orbit the street camera. Press B on foot to switch to a front close-up. Press B again or walk to return.
 - H toggles the interface and guidance markers for a clear view. Escape restores them.
-- On foot, click a passing scooter, car or auto or press T to flag one within 32 game metres. Keys 1, 2 and 3 select a scooter, car and auto respectively. A turquoise marker tracks it. Walk within 7 m and press E once it stops. T releases it, and the driver will also leave if you wait 35 seconds or walk too far away. Buses can be stopped and inspected by Traffic Police but cannot be collected by citizens.
-- NPC vehicles brake before contact, queue at junctions and attempt a safe short reverse when blocked. Player impacts cause recoil, camera shake, bumper scuffs and damage that reduces top speed; stronger impacts temporarily stop the other driver. Vehicle condition appears next to speed or vehicle type after damage. Damage is simplified, with no injury or full-body deformation simulation. Reversing and steering around an obstruction can get you moving again. Pedestrians attempt to give way, slide past each other and clear traffic lanes. Long queues can still form. Distant vehicles recycle.
+- On foot, click a passing scooter, car or auto or press T to flag one within 32 game metres. Keys 1, 2 and 3 select a scooter, car and auto respectively. A turquoise marker tracks it. Walk within 7 m and press E once it stops. T releases it, and the driver will also leave if you wait 35 seconds or walk too far away. Officers can inspect passing buses. Citizens can ride as passengers.
+- NPC vehicles brake before contact, queue at junctions and attempt a safe short reverse when blocked. Player impacts cause recoil, camera shake, bumper scuffs and damage that reduces top speed; stronger impacts temporarily stop the other driver. Vehicle condition appears next to speed or vehicle type after damage. Damage is simplified, with no injury or full-body deformation simulation. Reversing and steering around an obstruction can get you moving again. A moving player-controlled car, auto or scooter can knock a pedestrian aside. They fall and recover. Pedestrians attempt to give way, slide past each other and clear traffic lanes. Long queues can still form. Distant vehicles recycle.
 - E enters or leaves a parked vehicle. F or the action prompt interacts. Escape dismisses dialogs.
 - M opens the street map. Search, drag, zoom and click a destination. Choose Clear route / follow job to clear a manual waypoint or resume an accepted mission. N opens the Metro diagram. Distances are game units shown in metres.
 - To try a ride immediately, select Civil Court interchange as the start location and choose a role. Press F to enter and F again to choose a train. Choose a line and destination, then buy a ₹10 game ticket.
@@ -57,11 +67,11 @@ For an existing Vercel deployment linked to GitHub, extract the ZIP and upload t
 
 - For GitHub Pages, publish from the main branch and root folder.
 - For Vercel, import the repository as a static project with the Other preset, leave build and install commands empty and use the repository root as the output.
-- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V10 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
+- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V11 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
 
 ## Geography and credits
 
-This is a compressed, hand-built 3D interpretation of Pune. The launch art is an illustration. The playable scene uses original generated texture art, simple geometry, simulated shadows and camera-facing trees. Characters use articulated limbs, role-specific clothing and a shared set of nine AI-generated face textures. Distant traffic and pedestrians use simpler models. Some overlaps and transitions between levels of detail can still be visible. Real names and selected geographic reference points anchor the street layout. Roads, distances, buildings, station interiors, timing and traffic are approximate. The game does not import Google Maps imagery or provide street directions for travel. All assignments, document statuses, inspections, business interiors, menus, prices and fares are fictional. The named nightlife venues are game interpretations, not exact real premises or live business listings. No real business or individual is accused of wrongdoing.
+This is a compressed, hand-built 3D interpretation of Pune. The launch art is an illustration. The playable scene uses original generated texture art, simple geometry, real-time filtered shadows on supported devices and camera-facing trees. Characters use articulated limbs, role-specific clothing and a shared set of nine AI-generated face textures. Distant traffic and pedestrians use simpler models. Some overlaps and transitions between levels of detail can still be visible. Real names and selected geographic reference points anchor the street layout. Roads, distances, buildings, station interiors, timing and traffic are approximate. The game does not import Google Maps imagery or provide street directions for travel. All assignments, document statuses, inspections, business interiors, menus, prices and fares are fictional. The named nightlife venues are game interpretations, not exact real premises or live business listings. No real business or individual is accused of wrongdoing.
 
 Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an underground section from Shivajinagar through Swargate. Both lines share Civil Court (District Court). Kasba Peth lies between Civil Court and Mandai in the game. The diagram includes Range Hill as a simulated stop. It does not track live service.
 
@@ -81,6 +91,11 @@ Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an unde
 - Vanaz and Ramwadi coordinate references: https://en.wikipedia.org/wiki/Vanaz_metro_station and https://en.wikipedia.org/wiki/Ramwadi_metro_station
 
 ## Project files
+
+- transit.js handles bus shelters, fares, route interpolation and the seat camera.
+- urban.js builds the new street frontages and utilities. streetlife.js supplies time-sensitive traffic, signals, service vehicles, crowd goals and the fictional tram.
+- light.js contains the WebGL lighting shaders, shadows and instanced street props. motion.js handles camera smoothing, the delivery offer, street labels and pedestrian reactions.
+- Street ambience includes a bundled original Sound recording, wind, sirens and a pickup bell.
 
 - pad.js and phone.css handle mobile controls and layout.
 - life.js and city.js handle street activities, meals, pedestrian movement and obstacles.

@@ -63,6 +63,8 @@ function resetCrowds(){
  crowdCells.clear();staff.length=0;
  const place=(q,p)=>{let r=nearestStreet(q.x,q.z);if(r.dd<r.r.width/2+.65){let k=Math.sign((q.x-r.px)*r.nx+(q.z-r.pz)*r.nz)||1;let d=r.r.width/2+1.5;q={x:r.px+r.nx*k*d,z:r.pz+r.nz*k*d}}let pos=findSpace(q);if(!pos||roadEscape(pos))return;moveBody(p,pos.x,pos.z);staff.push(p)};
  for(let v of vendorSpots){
+  if(v.site&&Math.abs(v.x)<160&&Math.abs(v.z)<125&&v.i%4===1)
+   for(let j of [-1,1])place({x:v.x+1.95*j,z:v.z+1.85},{a:Math.atan2(1.95*j,1.85),site:v.site,id:(v.i+j+6)%12,snack:'chai'});
   place({x:v.x+Math.cos(v.a)*1.85,z:v.z-Math.sin(v.a)*1.85},{a:v.a+Math.PI/2,site:v.site,id:(v.i+3)%12});
  }
  for(let [x,z,a,id] of [[216.95,32,1.57,4],[216.95,118,1.57,5],[-6,-33.2,3,2],[-12,-32.2,3,5],[-1,-36.2,3,8],[-193.9,-60,-1.57,7]]){
@@ -114,8 +116,8 @@ function footYieldClear(x,z,p){
 function stepPeople(dt){
  for(let p of staff)if(p.site?.vacated)crowdCells.get(p.cell)?.delete(p);
  for(let p of people){
-  if(!p.live||Math.abs(p.x-player.x)>115||Math.abs(p.z-player.z)>115)continue;
-  p.walk=false;
+  if(p.fall||!p.live||Math.abs(p.x-player.x)>115||Math.abs(p.z-player.z)>115)continue;
+  p.walk=false;routine(p,dt);
   let dHero=dist(p,player);p.roadCheck-=dt;let road=p.escape;if(!road&&p.roadCheck<=0){road=roadEscape(p);p.roadCheck=.45}
   if(road&&dist(p,road)<.5){
    let n=nearestStreet(p.x,p.z);
@@ -153,7 +155,7 @@ function stepPeople(dt){
 }
 function drawStaff(inView){
  for(let o of staff){
-  if(o.site?.vacated||!inView(o)||dist(player,o)>42)continue;
+  if(o.fall||o.site?.vacated||!inView(o)||dist(player,o)>42)continue;
   let t=life.clock*.74+o.id;
   person(o.x,o.z,o.a+.18*Math.sin(t),'968c65',0,false,o.id,o.snack?{item:o.snack,bite:(t/3)%1}:null)
  }

@@ -57,7 +57,7 @@ function positionLoader(site){
  Object.assign(loader,old);return false
 }
 function shiftPay(amt,msg){
- earned+=amt;money+=amt;rep+=10;workCount++;
+ civicAction();earned+=amt;money+=amt;rep+=10;workCount++;
  if(role==='municipal'&&vehicle){enter()}
  if(role==='citizen')life.carryBag=false;if(role==='citizen')gigIndex=(gigIndex+1)%gigs.length;guidedWork=false;nextWork();toast(msg+' · +₹'+amt);updateHUD();
 }
@@ -102,7 +102,7 @@ function changeLight(dir){
 function stepWork(dt){
  if(role!=='municipal')return;
  for(let stall of allStalls)if(stall.waitNotice>0){stall.waitNotice=Math.max(0,stall.waitNotice-dt);if(!stall.waitNotice){stall.vacated=true;stall.action='Remove empty stall';toast('Vendor has moved clear')}}
- if(streetInspection&&removal>0){removal=Math.max(0,removal-dt);if(!removal){streetInspection.gone=true;if(waypoint===streetInspection)waypoint=null;streetInspection=null;earned+=210;money+=210;inspectionCount++;rep+=5;toast('Footpath reopened · +₹210')}return}
+ if(streetInspection&&removal>0){removal=Math.max(0,removal-dt);if(!removal){streetInspection.gone=true;if(waypoint===streetInspection)waypoint=null;streetInspection=null;civicAction();earned+=210;money+=210;inspectionCount++;rep+=5;toast('Footpath reopened · +₹210')}return}
  let s=guidedWork?sites[workCount]:null;if(!s)return;
  if(noticeTime>0){noticeTime=Math.max(0,noticeTime-dt);if(!noticeTime){s.vacated=true;s.action='Remove empty stall';phase=2;toast('Vendor clear · Use E to enter the loader')}}
  if(removal>0){removal=Math.max(0,removal-dt);if(!removal){s.gone=true;shiftPay(210,'Footpath reopened')}}
@@ -125,7 +125,7 @@ function drawWork(){
   if(role==='municipal'&&activeTask()?.[0]===p.id){for(let a of [-1,1])plane(p.x+a*1.8,p.z,.22,4,'ffb231',.127)}
  }
 }
-function buy(p){
+function buy(p){if(p.kind==="bus")return timetable(p);if(p.id==="gateChai")return gateMenu(p);
  if(p.kind==='mall'||p.kind==='airport')return enterHall(p);
  if(p.kind==='food')return p.id==='streetFood'?buyFood(p):enterBusiness({...p,kind:'restaurant'});
  if(p.kind==='restaurant'||p.kind==='shop')return enterBusiness(p);
@@ -145,7 +145,7 @@ function buy(p){
  if(waypoint===p)waypoint=null;
  toast(p.action+' · Done');updateHUD()
 }
-function interact(){
+function interact(){if(ride)return;
  if(deal||!playing||paused())return;
  if(life.meal||life.height)return;
  if(hall())return hallMenu();
@@ -195,7 +195,7 @@ function inspectStall(p){
  }
  if(vehicle)return toast('Exit the loader before inspecting');
  workPanel(p.name,'Fictional permit inspection · '+(p.legal?'Valid permit. Within designated space.':'No valid pitch permit. Obstruction recorded.'),p.legal?
- [['Record compliant stall',()=>{if(!p.checked){p.checked=true;earned+=35;money+=35;rep++;}if(waypoint===p)waypoint=null;toast('Compliant stall · No removal')}]]:
+ [['Record compliant stall',()=>{if(!p.checked){p.checked=true;civicAction(.4);earned+=35;money+=35;rep++;}if(waypoint===p)waypoint=null;toast('Compliant stall · No removal')}]]:
  [['Serve notice',()=>{p.checked=true;p.waitNotice=3.2;p.action='Wait for vendor';guidedWork=false;toast('Notice served · Wait for vendor')}],['Leave stall',()=>{}]])
 }
 function inspectDriver(){
@@ -207,8 +207,8 @@ function inspectDriver(){
  const d=t.documents,missing=Object.keys(d).filter(k=>!d[k]),done=()=>{t.checked=true;releaseRide()};
  function review(){
   let text=Object.keys(labels).map(k=>labels[k]+': '+(d[k]?'Presented':'Missing')).join('\n');
-  let actions=missing.map(k=>['Issue simulated challan · '+labels[k],()=>{if(t.checked)return;publicFines+=500;money+=65;earned+=65;rep+=2;done();toast('Challan issued · ₹500 to city · Duty pay ₹65')}]);
-  actions.push([missing.length?'Release without challan':'Clear compliant driver',()=>{if(!missing.length){earned+=30;money+=30;rep++}done();toast('Driver released')}]);
+  let actions=missing.map(k=>['Issue simulated challan · '+labels[k],()=>{if(t.checked)return;civicAction();publicFines+=500;money+=65;earned+=65;rep+=2;done();toast('Challan issued · ₹500 to city · Duty pay ₹65')}]);
+  actions.push([missing.length?'Release without challan':'Clear compliant driver',()=>{if(!missing.length){civicAction(.4);earned+=30;money+=30;rep++}done();toast('Driver released')}]);
   workPanel('Vehicle documents',text+'\nFictional game fines and licence status.',actions)
  }
  workPanel('Stop '+t.type,'Driver has stopped. Ask for their documents.',[['Request licence and documents',review],['Release vehicle',releaseRide]])

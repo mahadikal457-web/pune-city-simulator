@@ -15,7 +15,7 @@ function syncControls(){
  $('camera9').hidden=!vehicle;$('camera9').textContent=driverView?'Chase view':'Driver view';
  $('bag').textContent='Bag'+(life.bag.length?' · '+life.bag.length:'');
  $('jump').textContent=life.sitting?'Stand':'Jump';
- $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?(role==='police'?'Check':'Drive'):(role==='police'?'Stop':'Ride');
+ $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?(role==='police'?'Check':requested.type==='bus'?'Board':'Drive'):(role==='police'?'Stop':'Ride');
  $('touchF').textContent=room?'Menu':requested?'Release':'Use';
  $('touchF').hidden=!!vehicle&&!nearPlace();
  $('touchE').hidden=!!metro;
@@ -42,7 +42,7 @@ function setupPad(){
   let actions=[['Scooter',()=>hail('scooter')],['Car',()=>hail('car')],['Auto',()=>hail('auto')]];
   if(role==='police'){actions.unshift(['Nearest vehicle',()=>hail()],['Bus',()=>hail('bus')]);return workPanel('Traffic stop','Flag any passing vehicle. Approach it and tap Check.',actions)}
   let v=nearCar();if(v)actions.unshift(['Enter parked '+v.type,enter]);
-  workPanel('Choose a vehicle','Stop a ride within 32 m. Approach it and tap Drive.',actions)
+  actions.push(['Bus routes',busGuide]);workPanel('Choose a vehicle','Stop a ride within 32 m. Approach it and tap Drive.',actions)
  });
  button('touchF',()=>requested?releaseRide():interact());
  button('mTask',openJobs);button('jobs',openJobs);
@@ -51,6 +51,7 @@ function setupPad(){
    ['Metro map',()=>showMap(true)],['Controls',()=>$('helpOverlay').classList.remove('hidden')],['Choose role or restart',()=>$('roleBtn').click()]];
   if(vehicle)opts.unshift(['Face forward',()=>cam=0]);if(!metro&&!room)opts.unshift(['Jobs',openJobs]);if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time=time%1440<1100?1260:480}],['Front camera',()=>portraitMode=!portraitMode]);
   opts.unshift(['Sound',cityAudio.options]);
+  if(!room&&!metro)opts.unshift(['Bus routes',busGuide],['Weather & light',skyMenu],['Neighbourhood',districtPanel]);
   workPanel('Pune · '+roles[role].name,'₹'+money+' · Energy '+Math.round(energy)+'% · Reputation '+rep,opts)
  }
  const joy=$('stick'),knob=$('knob');
@@ -73,9 +74,9 @@ function setupPad(){
   let diff=e.clientX-d.x;
   if(!life.dragged&&Math.abs(diff)<5)return;
   life.dragged=true;d.x=e.clientX;
-  let amount=diff*(vehicle?6.29:3.85)/Math.max(innerWidth,360);
+  let amount=-diff*(vehicle?6.29:3.85)/Math.max(innerWidth,360);
   if(metro){if(!metro.seated)metro.walk.a+=amount}
-  else if(vehicle||portraitMode)cam+=amount;else player.a+=amount
+  else if(vehicle||ride||portraitMode)cam+=amount;else player.a+=amount
  });
  canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>life.drag=null;
  window.addEventListener('blur',resetTouch);
