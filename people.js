@@ -80,6 +80,7 @@ function head(r,id,bottom,v=0,style=''){
  }
  form(hair,[[y+.049,0,v+.078,.066,.043],[y+.112,0,v+.067,.096,.062],[y+.197,0,v+.036,.108,.094],[y+.25,0,v+.013,.09,.09]],12);
  oval(hair,0,y+.22,v+.01,.109,.069,.125,12);
+ if(woman&&style&&style!=='helmet')oval(hair,0,y+.085,v+.14,.082,.079,.07);
  if(style==='helmet'){
   oval('1a2934',0,y+.205,v+.01,.139,.127,.151,12);
   form('536776',[[y+.15,0,v,.138,.154],[y+.17,0,v,.14,.156]],12)
@@ -96,8 +97,8 @@ function head(r,id,bottom,v=0,style=''){
  }
 }
 function outfit(c,hero,id){
- let club=room?.kind==='club',style=hero&&role!=='citizen'&&!club?role:'',f=hero?0:id%4;
- let shirt=style==='police'?'eee9de':style==='municipal'?'fa932f':hero?'32799a':wardrobe[id];
+ let club=room?.kind==='club',style=hero&&role!=='citizen'&&!club?role:'',f=hero?(avatar==='female'?1:0):id%4;
+ let shirt=style==='police'?'eee9de':style==='municipal'?'fa932f':hero?(f?'ac4260':'32799a'):wardrobe[id];
  let pants=style==='police'?'816044':hero?'233753':['303547','34323c','45403a','e3c895'][id%4];
  if(club){shirt=['171a28','f3e8db','b22f75','254e74','6d47a1','f4bb8c','374e3f','d3c6f4','41495b','bb475f','2e2f32','d19c34'][hero?0:id%12];pants=['292d37','171923','313141','d7d3ce'][id%4]}
  return {style,shirt,pants,f,skin:skins[f],club}

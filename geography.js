@@ -1,7 +1,7 @@
 // Original compressed Pune-inspired schematic; not a survey or copied Google Maps.
 // Selected reference coordinates from OSM/Mapcarta and public station information.
 const GEO = {
-  bounds:{minX:-615,maxX:650,minZ:-1240,maxZ:260},
+  bounds:{minX:-615,maxX:760,minZ:-1240,maxZ:260},
   // Verified anchor coordinates, provided for reference and future map alignment.
   anchors:[
     {name:"Fergusson College",lat:18.52407,lon:73.83883,x:-180,z:-60},
@@ -42,6 +42,8 @@ const GEO = {
     {name:"Mahatma Gandhi Road",district:"Camp",width:13,walk:3.7,busy:.86,p:[[240,-125],[219,-46],[210,32],[210,80],[210,118],[196,190]]},
     {name:"East Street",district:"Camp",width:11,walk:3.4,busy:.65,p:[[270,-105],[260,24],[260,72],[270,125],[266,210]]},
     {name:"Moledina Road",district:"Camp",width:13,walk:3,busy:.7,p:[[100,0],[155,-35],[219,-46],[260,24]]},
+    {name:"Nagar Road",district:"Viman Nagar",width:16,walk:5,busy:.86,p:[[570,-420],[610,-420],[705,-420],[747,-420]]},
+    {name:"Airport Road",district:"Lohegaon",width:14,walk:4,busy:.8,p:[[610,-420],[576,-495],[570,-565],[560,-630],[560,-671],[628,-671],[701,-671],[701,-636],[560,-630]]},
     {name:"Kalyani Nagar Link",district:"Kalyani Nagar",width:11,walk:4,busy:.76,p:[[475,-305],[475,-260],[505,-260],[541,-260],[578,-260],[570,-420]]},
     {name:"Station Road",district:"Pune Station",width:14,walk:3.2,busy:.8,p:[[30,-133],[105,-72],[170,-92],[240,-125],[310,-160],[380,-250],[475,-305],[570,-420]]},
     {name:"Old Mumbai–Pune Road",district:"Pimpri–Chinchwad",width:16,walk:3,busy:.65,p:[[-530,-1170],[-470,-1040],[-400,-940],[-360,-825],[-300,-710],[-230,-600],[-170,-485],[-110,-370],[-60,-280],[-50,-180],[-70,-126],[30,-133]]},

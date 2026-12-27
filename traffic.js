@@ -311,7 +311,7 @@ function leaveVehicle(){
   if(footClear(p.x,p.z,null,true)){q=p;break}
  }
  if(!q){toast('No room to exit · Move to the kerb');return}
- vehicle=null;Object.assign(player,q,{speed:0});keysReset();toast('Parked · E to get back in')
+ vehicle=null;cam=0;driverView=false;Object.assign(player,q,{speed:0});keysReset();toast('Parked · E to get back in')
 }
 function rideMarker(m){
  let tag=$('flag');

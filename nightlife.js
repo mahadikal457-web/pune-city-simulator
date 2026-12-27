@@ -37,7 +37,7 @@ function enterClub(c){
  document.body.classList.add('inside');keysReset();music();toast(c.name+' · Walk to the bar on the right')
 }
 function exitClub(){
- Object.assign(player,room.returnPoint,{speed:0});room=null;life.dance=false;cam=0;portraitMode=false;stopMusic();
+ $('prompt').onclick=interact;$('prompt').style.display='none';promptClock=0;Object.assign(player,room.returnPoint,{speed:0});room=null;life.dance=false;cam=0;portraitMode=false;stopMusic();
  document.body.classList.remove('inside');keysReset();toast('Back outside')
 }
 function clubActions(){
@@ -125,7 +125,7 @@ function businessMenu(){
  if(p.id==='mandaiMarket')inventory=[['Fruit basket',75],['Vegetables',55],['Flowers',35]];
  workPanel(p.name,'Browse stock · Wallet ₹'+money,[...inventory.map(([name,price])=>[name+' · ₹'+price,()=>{
   if(money<price)return toast('Insufficient funds');
-  money-=price;life.goods.push(name);life.shopBag=75;toast('Purchased '+name);
+  checkout(p.name,name,price,()=>{life.goods.push(name);life.shopBag=75;toast('Purchased '+name)});
  }]),...(role==='citizen'?[['Delivery jobs',()=>interiorJobs(p)]]:[]),['Leave',exitClub]])
 }
 function interiorJobs(p){
@@ -182,7 +182,7 @@ function drawBusiness(w,h){
    for(let end of [-1,1]){box(side*5.25,.38,z+end*.92,.68,.1,.68,'855845');box(side*5.25,.44,z+end*1.15,.68,.6,.09,'855845')}
    for(let k of [-1,1])box(side*5.25+k*.23,.91,z,.17,.12,.16,'e7e2c9');
   }
-  sign(0,2.8,-8.65,7,1.1,0,3);
+  if(room.id==='burger'||room.id==='garden')board9(room.id==='burger'?54:53,0,2.8,-8.65,8,1.15);else sign(0,2.8,-8.65,7,1.1,0,3);
  }
  person(0,-6.85,Math.PI,'6c8589',0,false,4);
  for(let c of room.crowd)person(c.x,c.z,c.a,'b28642',0,false,c.id,shop?null:{item:'coffee',bite:(life.clock*.2+c.id*.2)%1});

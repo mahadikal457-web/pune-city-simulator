@@ -14,7 +14,7 @@ function exitMetro(){if(!metro)return;if(metro.mode==='train'){toast('Wait for t
  metro=null;cam=0;
  const street=nearestStreet(player.x,player.z);
  player.a+=Math.PI+Math.sign(Math.cos(player.a)*(street.px-player.x)-Math.sin(player.a)*(street.pz-player.z))*.36;
- document.body.classList.remove('rail');$('metroSign').classList.add('hidden');$('metroPanel').classList.add('hidden');$('metroChooser').classList.add('hidden');keysReset();updateHUD();toast('Street level · '+s.name);}
+ document.body.classList.remove('rail');$('metroSign').classList.add('hidden');$('metroPanel').classList.add('hidden');$('metroChooser').classList.add('hidden');keysReset();updateHUD();toast(s.name+' · Nearby · '+localStops[s.id][0]);}
 function metroInteract(){if(!metro)return;if(metro.mode==='train'){if(metro.state==='open'){metroAlight();return;}metro.leaveNext=!metro.leaveNext;
  if(metro.leaveNext){metro.seated=false;metro.doorView=false;metro.walk={x:0,z:0,a:-Math.PI/2,speed:0}}
  toast(metro.leaveNext?'Getting off when doors open':'Staying on board');updateMetroHUD();return;}openMetroChooser();}
@@ -213,6 +213,7 @@ function updateMetroHUD(){
  $('speed').textContent=train?Math.round(68*4*m.ride*(1-m.ride)):Math.round(Math.abs(m.walk.speed)*3.6);
  $('mode').textContent=train?'METRO':'ON FOOT';$('metroLineName').textContent=l.name+' · '+level;$('metroLineName').style.color=l.color;
  $('metroNow').textContent=status;$('metroInfo').textContent=train?(m.index===m.destination?'Destination reached · Exit when doors open.':'To '+stById[l.ids[m.destination]].name+' · '+Math.abs(m.destination-m.index)+(Math.abs(m.destination-m.index)===1?' stop left':' stops left')):s.id==='civil'?'Interchange · Aqua above, Purple below':'Choose a platform and destination.';
+ $('nearby9').hidden=train;$('nearby9').onclick=()=>localMenu(s);
  $('metroAction').textContent=train?(stop?'Get off here':m.leaveNext?'Cancel exit':'Get off next'):'Choose train';$('metroAction').disabled=false;$('metroAction').onclick=metroInteract;
  $('metroExit').classList.toggle('hidden',train);$('metroExit').onclick=exitMetro;$('seat').hidden=!train;$('seat').textContent=m.seated?'Stand':'Sit';$('seat').onclick=toggleSeat;
  $('viewDoor').hidden=!train;$('viewDoor').onclick=toggleView;$('viewDoor').textContent=m.doorView?'Aisle':'Doors';

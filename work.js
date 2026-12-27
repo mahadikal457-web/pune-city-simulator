@@ -126,9 +126,15 @@ function drawWork(){
  }
 }
 function buy(p){
+ if(p.kind==='mall'||p.kind==='airport')return enterHall(p);
  if(p.kind==='food')return p.id==='streetFood'?buyFood(p):enterBusiness({...p,kind:'restaurant'});
  if(p.kind==='restaurant'||p.kind==='shop')return enterBusiness(p);
- if(p.kind==='municipal')return role==='municipal'?inspectStall(p):buyFood({...p,kind:'food'});
+ if(p.kind==='municipal'){
+  if(role==='municipal')return inspectStall(p);
+  if(vehicle)return toast('Park and step out to order');
+  if(/^(Clothing|Market) stall/.test(p.name))return visitUnit({name:p.name,kind:p.name.startsWith('Clothing')?0:4});
+  return buyFood({...p,kind:'food'})
+ }
  if(p.kind==='club')return enterClub(p);
  if(p.kind==='shop'&&money>=p.price){life.shopBag=60;life.phone=false}
  if(p.price&&money<p.price){toast('Insufficient funds · Complete a job to earn more');return}
@@ -140,8 +146,9 @@ function buy(p){
  toast(p.action+' · Done');updateHUD()
 }
 function interact(){
- if(!playing||paused())return;
+ if(deal||!playing||paused())return;
  if(life.meal||life.height)return;
+ if(hall())return hallMenu();
  if(room)return room.kind==='club'?(player.x>4?buyFood(room):clubActions()):businessMenu();
  if(life.sitting)return sitStreet();
  if(metro){metroInteract();return}

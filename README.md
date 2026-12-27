@@ -1,8 +1,18 @@
-# Pune City Simulator V8
+# Pune City Simulator V9
 
 ## Play
 
-Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Choose a role to start. Each new run starts with ₹500. Use Resume in the role menu to keep your current run. Refreshing or selecting a role starts over. There is no cloud save.
+Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Choose Male or Female, select a start location and then choose a role. Each new run starts with ₹500. Use Resume in the role menu to keep your current run. Refreshing or selecting a role starts over. There is no cloud save.
+
+## New places and controls
+
+- At the entrance or inside any of the 29 simulated stations, use Nearby to choose a local destination or another station. On foot, press X when Nearby is shown. Choosing a route inside a concourse takes you outside. Follow the markers. Ramwadi offers Phoenix Marketcity and the airport. Mandai offers Dagdusheth Ganpati and the market. Kasarwadi has a playground. Landmarks use simplified models. Most local reference buildings are exterior visits.
+- Select Phoenix Marketcity on the start screen, then press F or Use to enter. Open the directory with F or Menu between shops. Select a shop and walk to its turquoise marker. Use the lift at the far end for food, cinema and arcade. Walk back through the main doors or press E or Leave.
+- Select Pune Airport for the Lohegaon terminal. Walk to Check-in, Security and Departure gate in order. The boarding sequence ends in a short aircraft scene. Visit baggage claim or take the taxi back to Ramwadi. This is a fictional terminal and boarding activity. Neither the airport nor the two mall floors reproduce real floor plans.
+- Buy from a counter or street vendor. Confirm Cash or UPI using fictional wallet funds. After the handover, eat or drink now or keep the item in your bag. There is no connection to any payment service.
+- While driving, use V or the view button to switch between driver and chase views. Drag horizontally or use Q and R to look around independently of steering. C or Options → Face forward recentres the view. On phones the upper pedal accelerates and the lower pedal brakes or reverses. City buses are green.
+
+## Roles
 
 Every role begins in free roam. Use Jobs (J on desktop, tap the location panel on mobile) to accept an assignment or clear the route.
 
@@ -38,7 +48,7 @@ For an existing Vercel deployment linked to GitHub, extract the ZIP and upload t
 
 - For GitHub Pages, publish from the main branch and root folder.
 - For Vercel, import the repository as a static project with the Other preset, leave build and install commands empty and use the repository root as the output.
-- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V8 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
+- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V9 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
 
 ## Geography and credits
 
@@ -51,6 +61,10 @@ Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an unde
 - Shaniwar Wada geographic point: https://mapcarta.com/W1145089204
 - Garden Vada Pav geographic reference: https://indiarestros.com/r/garden-vadapav-center-pune-tavc6rzj17
 - Mandai geographic point: https://mapcarta.com/W65486228
+- Station surroundings and local landmarks from the Pune Metro commuter guide https://www.punemetrorail.org/download/commuters_guide/Pune-Metro-Commuter-Guide.pdf
+- Pune Metro station reference https://punemetrorail.org/know-your-metro-stations?lang=en-US
+- Ramwadi and Phoenix Marketcity https://mymetro.in/pune-metro/near/phoenix-avenue-of-stars/
+- Viman Nagar and airport connection https://www.hindustantimes.com/cities/pune-news/pmpml-to-review-feeder-service-from-ramwadi-metro-station-to-pune-airport-101711909218750.html
 - Official Pune Metro project profile/station list: https://punemetrorail.org/project-profile?lang=en-US
 - Official route map reference: https://www.punemetrorail.org/route-map.aspx
 - FC Road street-design and shaded pedestrian/cycling reference: https://prana.cpcb.gov.in/assets/pdf/importantDocuments/Minutes_of_5th.pdf#page=150

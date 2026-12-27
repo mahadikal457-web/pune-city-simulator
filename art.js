@@ -35,10 +35,10 @@ function initArt(){
  });
  panel(14,()=>{rect(0,0,512,512,'#9f4224');for(let i=0;i<16;i++){let q=g.createLinearGradient(i*32,0,i*32+32,0);q.addColorStop(0,'#712e21');q.addColorStop(.5,'#db7748');q.addColorStop(1,'#934332');rect(i*32,0,32,512,q)}for(let y=0;y<512;y+=64)rect(0,y,512,3,'#703320');grain(.2)});
  panel(15,()=>{rect(0,0,512,512,'#8a7a4e');grain(.52,85000)});
- panel(13,()=>paintBoards(g));upload();
+ panel(14,()=>printSigns(g));panel(13,()=>paintBoards(g));upload();
  let img=new Image;
  img.onload=()=>{
-  for(let n=0;n<4;n++)panel(n,()=>g.drawImage(img,n%2?632:3,n>1?607:3,n%2?617:621,n>1?644:596,0,0,512,512));
+  for(let n=0;n<4;n++)panel(n,()=>g.drawImage(img,n%2?632:3,n>1?607:3,n%2?617:621,n>1?644:399,0,0,512,512));
   const leaf=g.getImageData(1536,0,512,512),d=leaf.data;
   for(let i=0;i<d.length;i+=4){
    if(Math.min(d[i],d[i+1],d[i+2])>185||d[i+2]>158&&d[i+1]>174)d[i+3]=0
@@ -117,7 +117,7 @@ function fort(){
  }
  box(9,0,-28,7,11.1,14,'944929');wall(5.44,.03,-28,-Math.PI/2,14,11.14,2,1.11);
  box(9,7.13,-28,7.8,.22,14.6,'77391d');box(9,10.93,-28,8.9,.25,15.9,'62341f');
- for(let s of [-1,1])surface([9+4.6*s,11.16,-36.2],[9+4.6*s,11.16,-19.8],[9,13.2,-22.5],[9,13.2,-33.5],14,1);
+ for(let s of [-1,1])surface([9+4.6*s,11.16,-36.2],[9+4.6*s,11.16,-19.8],[9,13.2,-22.5],[9,13.2,-33.5],6,1);
  for(let s of [-1,1])tri([4.4,11.16,-28+8.2*s],[13.6,11.16,-28+8.2*s],[9,13.2,-28+5.5*s],color('ab4927'));
  box(9,13,-28,.37,.34,11.5,'a9502c');box(9,13,-28,.10,3.5,.10,'4c3426');
  tri([9,16.45,-28],[9,14.5,-28],[9,15.97,-24.65],color('ff731b'));

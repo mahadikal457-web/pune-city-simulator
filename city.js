@@ -158,7 +158,7 @@ function drawStaff(inView){
   person(o.x,o.z,o.a+.18*Math.sin(t),'968c65',0,false,o.id,o.snack?{item:o.snack,bite:(t/3)%1}:null)
  }
 }
-const boards=['सह्याद्री बुक्स','Deccan Vinyl','रंगोली साडीज','Katha Café','पुणेरी चहा','Monsoon Studio','तुळशी फुले','Peth Optics','Sundar Cycles','Camp Bakery','मोरया मिसळ','Jade Salon','माती कला','Kite & Loom','श्री स्वीट्स','East St. Shoes','वसंत भेळ','Copper Coffee','नवीन वस्त्र','City Camera','Asha Jewels','Lime Laundry','Tara Books','नक्षी','PUBLIQ','L-7 CLUB','EXIT   ↑','BAR  •  पेय','BALLR','GILT','HER HIGHNESS','METRO   →'];
+const boards=['सह्याद्री बुक्स','Vinyl House','रंगोली साडीज','Katha Café','पुणेरी चहा','Monsoon Studio','तुळशी फुले','Clear Optics','Sundar Cycles','Corner Bakery','मोरया मिसळ','Jade Salon','माती कला','Kite & Loom','श्री स्वीट्स','City Shoes','वसंत भेळ','Copper Coffee','नवीन वस्त्र','City Camera','Asha Jewels','Lime Laundry','Tara Books','नक्षी','PUBLIQ','L-7 CLUB','EXIT   ↑','BAR  •  पेय','BALLR','GILT','HER HIGHNESS','METRO   →'];
 function paintBoards(g){
  for(let [i,name] of boards.entries()){
   let x=3+(i%2)*252,y=3+Math.floor(i/2)*31.5;
@@ -194,7 +194,7 @@ function dressShop(x,z,w,d,h,t){
   let F=model(xx,zz,angle).B;
   F(0,.1,0,width,3.78,.12,color);F(0,.22,.075,width*.86,2.33,.09,'243641');
   for(let j of [-.31,-.12,.12,.31])F(j*width,.18,.14,.1,2.4,.08,'b89e77');
-  sign(xx+.19*Math.sin(angle),2.58,zz+.19*Math.cos(angle),width*.87,1.22,angle,(idx+i*5)%24)
+  sign(xx+.19*Math.sin(angle),2.58,zz+.19*Math.cos(angle),width*.87,1.22,angle,Math.cos(angle-a)>.99?idx:(idx+i*5)%24)
  }
  B(0,2.38,.38,width*.94,.13,1.08,['a54f31','286455','b38542','42657e'][i%4]);
  if(i%2===0)for(let k=4;k<h-1;k+=3){B(0,k,.34,width*.9,.23,.86,color);B(0,k+.71,.67,width*.89,.07,.07,'3b3534')}

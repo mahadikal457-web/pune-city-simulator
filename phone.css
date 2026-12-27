@@ -97,3 +97,25 @@ button,select{touch-action:manipulation}
 #workText{white-space:pre-line}
 .compact #stick{width:clamp(118px,35dvh,158px)}
 @media(max-width:570px){.compact #stick{width:138px}}
+#avatars{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:15px}
+#avatars span{margin-right:6px}
+#avatars label{position:relative;cursor:pointer}
+#avatars input{position:absolute;opacity:0}
+#avatars b{display:block;padding:8px 19px;border-radius:8px;color:#eef5fa;background:#102b3beb;border:1px solid #acc5cf69;font-weight:600}
+#avatars input:checked+b{background:#ffd175;color:#172431;border-color:#ffc458}
+#avatars input:focus-visible+b{outline:2px solid white}
+#start{overflow:auto;overscroll-behavior:contain}
+#camera9{position:absolute;bottom:100px;right:18px;pointer-events:auto;color:#effaff;background:#113447ec;border:1px solid #fff6;padding:10px 16px;border-radius:16px}
+#camera9[hidden],#receipt,.scenic #camera9{display:none}
+.compact #camera9{right:var(--edge);bottom:calc(var(--floor) + 2 * var(--button) + 20px);font-size:13px;height:42px}
+.compact.driving #buttons{grid-template-columns:auto auto;grid-template-rows:var(--button) var(--button);gap:8px}
+.compact.driving #pad #buttons #gas{grid-column:2;grid-row:1}
+.compact.driving #pad #buttons #brake{grid-column:2;grid-row:2}
+.compact.driving #pad #buttons #touchE{grid-column:1;grid-row:2}
+.compact.driving #pad #buttons #touchF{grid-column:1;grid-row:1}
+.compact.driving #pad #brake{background:#803934e8;color:white}
+.paying #receipt{display:block;position:absolute;bottom:10%;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;padding:12px 18px;border-radius:18px;background:#10292ef5;color:#ffdf9e;font-weight:650;z-index:10}
+.paying #pad,.paying #phonebar,.paying .top,.paying .right,.paying .bottom,.paying #desk,.paying #lifeAction,.paying #prompt,.paying #labels,.paying #toast,.paying #hail,.paying #flag{display:none!important}
+.paying.compact:not(.scenic):not(.dining) #pad,.paying.compact:not(.scenic) #phonebar{display:none!important}
+#desk button,#camera9,#nearby9{pointer-events:auto}
+@media(max-height:540px){#avatars{margin:0 0 7px;font-size:13px}#avatars b{padding:5px 15px}.compact #start .launch{padding-block:6px}.compact #start .roles{gap:4px}.compact #start .spawn{margin-top:4px;padding:3px}.compact #start .launch h1{font-size:40px}}

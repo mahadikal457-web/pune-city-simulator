@@ -12,6 +12,7 @@ function syncControls(){
  document.body.classList.toggle('dining',!!life.meal);
  let act=actionNear();
  $('lifeAction').hidden=!act;$('lifeAction').textContent=act;
+ $('camera9').hidden=!vehicle;$('camera9').textContent=driverView?'Chase view':'Driver view';
  $('bag').textContent='Bag'+(life.bag.length?' · '+life.bag.length:'');
  $('jump').textContent=life.sitting?'Stand':'Jump';
  $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?(role==='police'?'Check':'Drive'):(role==='police'?'Stop':'Ride');
@@ -31,6 +32,7 @@ function resetTouch(){
  $('knob').style.transform='';life.stick=null;life.drag=null
 }
 function setupPad(){
+ $('camera9').onclick=cameraMode;
  const small=compact();cap=small?790:1200;
  document.body.classList.toggle('compact',!!small);
  const button=(id,f)=>$(id).onclick=f;
@@ -47,7 +49,7 @@ function setupPad(){
  function optionsMenu(){
   let opts=[['Graphics · '+quality,()=>workPanel('Graphics','Lower resolution can improve frame rate.',[['Low · 600',()=>{cap=600;quality='Low'}],['Medium · 900',()=>{cap=900;quality='Medium'}],['High · 1280',()=>{cap=1280;quality='High'}],['Auto',()=>{cap=compact()?790:1200;quality='Auto'}]])],
    ['Metro map',()=>showMap(true)],['Controls',()=>$('helpOverlay').classList.remove('hidden')],['Choose role or restart',()=>$('roleBtn').click()]];
-  if(!metro&&!room)opts.unshift(['Jobs',openJobs]);if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time=time%1440<1100?1260:480}],['Front camera',()=>portraitMode=!portraitMode]);
+  if(vehicle)opts.unshift(['Face forward',()=>cam=0]);if(!metro&&!room)opts.unshift(['Jobs',openJobs]);if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time=time%1440<1100?1260:480}],['Front camera',()=>portraitMode=!portraitMode]);
   if(room?.kind==='club')opts.unshift(['Music '+(musicOn?'off':'on'),()=>{musicOn=!musicOn;music()}]);
   workPanel('Pune · '+roles[role].name,'₹'+money+' · Energy '+Math.round(energy)+'% · Reputation '+rep,opts)
  }
@@ -71,7 +73,7 @@ function setupPad(){
   let diff=e.clientX-d.x;
   if(!life.dragged&&Math.abs(diff)<5)return;
   life.dragged=true;d.x=e.clientX;
-  let amount=diff*3.85/Math.max(innerWidth,450);
+  let amount=diff*(vehicle?6.29:3.85)/Math.max(innerWidth,360);
   if(metro){if(!metro.seated)metro.walk.a+=amount}
   else if(vehicle||portraitMode)cam+=amount;else player.a+=amount
  });

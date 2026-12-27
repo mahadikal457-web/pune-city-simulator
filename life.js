@@ -1,5 +1,5 @@
 const foodList={
- vada:['Vada pav',25,30,0],burger:['Camp burger',120,48,0],chai:['Cutting chai',15,4,24],
+ fruit:['Fresh fruit cup',35,18,12],vada:['Vada pav',25,30,0],burger:['Camp burger',120,48,0],chai:['Cutting chai',15,4,24],
  misal:['Misal pav',65,40,0],mastani:['Mango Mastani',80,15,30],ice:['Ice cream',30,14,7],
  lime:['Lime soda',35,0,38],juice:['Kokum cooler',65,0,40],wine:['Wine (glass)',240,0,6],vodka:['Vodka (small serve)',210,0,0],beer:['Beer',180,4,8],pizza:['Pizza slice',95,32,0],sandwich:['Grilled sandwich',80,30,0],coffee:['Coffee',65,3,18]
 };
@@ -7,23 +7,24 @@ const life={clock:0},touchInput={forward:0,turn:0,gas:false,brake:false};
 let room=null,quality='Auto',cap=1000,musicOn=true;
 function resetLife(){
  room=null;document.body.classList.remove('inside');stopMusic();
- Object.assign(life,{clock:0,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
+ Object.assign(life,{clock:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
  $('lifeAction').hidden=true;
 }
 function isDrink(k){return ['chai','lime','juice','mastani','wine','vodka','beer','coffee'].includes(k)}
 function buyFood(p){
  if(vehicle||metro){toast('Park and step out to order');return}
  if(life.meal){toast('Finish your snack first');return}
- const options=p.id==='burger'?['burger','lime','ice']:p.id==='garden'?['vada','chai','lime']:p.kind==='club'?['wine','vodka','beer','juice','lime']:p.kind==='restaurant'?['pizza','sandwich','coffee','lime','ice']:['misal','chai','mastani','ice','vada'];
+ const options=p.name.startsWith('Fruit cart')?['fruit','juice','lime']:p.name.startsWith('Tea stall')?['chai','coffee','vada']:p.id==='dine-60'?['ice','mastani']:p.id==='dine-59'?['coffee','sandwich']:p.id==='burger'?['burger','lime','ice']:p.id==='garden'?['vada','chai','lime']:p.kind==='club'?['wine','vodka','beer','juice','lime']:p.kind==='restaurant'?['pizza','sandwich','coffee','lime','ice']:['misal','chai','mastani','ice','vada'];
  workPanel(p.name,'Wallet ₹'+money+' · Choose a single serving.',options.map(id=>[foodList[id][0]+'  ·  ₹'+foodList[id][1],()=>{
   const [name,price]=foodList[id];
   if(money<price)return toast('Insufficient funds');
   if(life.bag.length>=8)return toast('Bag full · use an item first');
-  money-=price;life.bag.push(id);life.shopBag=0;life.phone=false;
+  checkout(p.name,name,price,()=>{life.bag.push(id);life.shopBag=0;life.phone=false;
   if(waypoint===p)waypoint=null;
   if(!completion.has(p.id)){rep++;completion.add(p.id)}
   let drink=isDrink(id);
   workPanel(name,'Collected from the counter · ₹'+money+' left',[[drink?'Drink now':'Eat now',()=>consume(life.bag.length-1)],['Keep in bag',()=>toast('Packed · Open Bag to use it')]])
+  })
  }]))
 }
 function consume(i){
@@ -32,7 +33,7 @@ function consume(i){
  toastTimer=0;$('toast').style.opacity=0;life.meal={item,t:0,bite:0,amount:1};life.dance=life.phone=false;life.shopBag=0;player.speed=0;portraitMode=false;
 }
 function bagMenu(){
- if(!playing||paused())return;
+ if(deal||!playing||paused())return;
  const actions=life.bag.map((k,i)=>['Use '+foodList[k][0],()=>consume(i)]);
  if(!vehicle&&!metro){
   actions.push([life.carryBag?'Remove backpack':'Wear backpack',()=>{life.carryBag=!life.carryBag}]);
@@ -87,11 +88,13 @@ function actionNear(){
  if(room?.kind==='club')return life.dance?'Stop dancing':'Dance';
  if(room)return '';
  if(life.sitting)return 'Stand up';
+ if(stationContext&&!waypoint&&dist(player,get(stationContext))<10)return 'Nearby';
  if(nearbyBench())return 'Sit down';
  if(life.trash&&bins.some(b=>dist(b,player)<3))return 'Use bin';
  return ''
 }
 function useLifeAction(){
+ if(actionNear()==='Nearby')return localMenu(get(stationContext).station);
  if(room?.kind==='club'){life.dance=!life.dance;life.phone=false;return}
  if(nearbyBench()||life.sitting)sitStreet();else if(life.trash)discard()
 }
@@ -132,6 +135,9 @@ function poseArms(r,look,pose,root,w,shoulder,front,id){
   let radius=k==='burger'?a*1.23:a;
   for(let [dy,c,h] of [[-.035,'dd8839',.03],[-.008,'763e26',.026],[.012,'78a234',.012],[.023,'ffbf40',.01],[.045,'eda342',.038]])
    oval(c,x,y+dy,z-.031,radius,h*amount,radius*.86,10)
+ }else if(k==='fruit'){
+  form('e9d6b8',[[y-.055,x,z,.057,.057],[y+.027,x,z,.084,.084]]);
+  for(let j=0;j<6;j++)oval(['df5649','ebad4e','8cb656'][j%3],x+.044*Math.sin(j),y+.027*amount,z+.044*Math.cos(j),.034,.036*amount,.034)
  }else if(cup){
   if(k==='wine'){
    form('c4d7dc',[[y-.07,x,z,.055,.055],[y-.056,x,z,.055,.055],[y-.045,x,z,.01,.01],[y+.013,x,z,.01,.01],[y+.028,x,z,.04,.04]]);

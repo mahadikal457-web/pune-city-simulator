@@ -17,7 +17,7 @@ function staticStall(x,z,a,i){let c=['b24845','e0ad3d','4a9d83','456c9b','ca7844
  }}
 const vendorSpots=[];
 function buildRoads(){
- plane(15,-490,1540,1730,'ae9664',-.06);
+ plane(15,-490,1600,1730,'ae9664',-.06);
  for(let x=-415;x<365;x+=19)for(let z=-247;z<238;z+=19)surface([x,-.052,z],[x+19,-.052,z],[x+19,-.052,z+19],[x,-.052,z+19],15,1.17);
  for(const river of GEO.rivers)for(let i=1;i<river.length;i++){let [ax,az]=river[i-1],[bx,bz]=river[i];strip(ax,az,bx,bz,24,-.025,'638c92');strip(ax,az,bx,bz,30,-.04,'839a7a')}
  // Sidewalk band first, then asphalt and painted details; junctions have rounded corners.
@@ -36,7 +36,7 @@ function roadBuildings(special){
  function valid(x,z,w,d){return !special.some(a=>Math.hypot(x-a.x,z-a.z)<a.r+Math.max(w,d)/2)&&!GEO.stations.some(a=>Math.hypot(x-a.x,z-a.z)<17||Math.hypot(x-a.entryX,z-a.entryZ)<16)&&!lots.some(a=>Math.abs(x-a.x)<(w+a.w)/2+1.2&&Math.abs(z-a.z)<(d+a.d)/2+1.2)&&nearestStreet(x,z).dd>nearestStreet(x,z).r.width/2+nearestStreet(x,z).r.walk+Math.max(w,d)*.58}
  for(const r of roads){
   let central=r.length<500&&r.district!=='Pimpri–Chinchwad';let spacing=central?17:24;
-  for(let t=spacing*.6;t<r.length-spacing*.45;t+=spacing)for(let side of [-1,1]){let p=roadPoint(r,t,side*(r.width*.5+r.walk+(central?10:11)));let w=central?12+rnd()*3:11+rnd()*5,d=central?12+rnd()*3:13+rnd()*5;if(!valid(p.x,p.z,w,d))continue;lots.push({x:p.x,z:p.z,w,d});if(rnd()<.12)tree(p.x,p.z,1.3);else building(p.x,p.z,w,d,central?6+Math.floor(rnd()*4)*3:5+Math.floor(rnd()*3)*3)}
+  for(let t=spacing*.6;t<r.length-spacing*.45;t+=spacing)for(let side of [-1,1]){let p=roadPoint(r,t,side*(r.width*.5+r.walk+(central?10:11)));let w=central?12+rnd()*3:11+rnd()*5,d=central?12+rnd()*3:13+rnd()*5;if(p.x>450&&p.z< -480||p.z< -340&&p.x<0&&Math.floor(t/spacing)%3!==0||!valid(p.x,p.z,w,d))continue;lots.push({x:p.x,z:p.z,w,d});if(rnd()<.12)tree(p.x,p.z,1.3);else building(p.x,p.z,w,d,central?6+Math.floor(rnd()*4)*3:5+Math.floor(rnd()*3)*3)}
  }
  const fc=roads[0];
  for(let d=17,i=0;d<fc.length-12;d+=8.5,i++){let side=i%3===0?1:-1,p=roadPoint(fc,d,side*(fc.width/2+3.6));if(GEO.stations.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<8))continue;vendorSpots.push({...p,i});}
