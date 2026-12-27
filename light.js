@@ -36,8 +36,19 @@ void main(){
   float depth=gl_FragCoord.z;
   gl_FragColor=vec4(floor(depth*255.)/255.,fract(depth*255.),0.,1.);return;
  }
- if(street<.5){gl_FragColor=vec4(ink*daylight,1.);return;}
+ if(street<.5){
+  float rim=smoothstep(.02,1.65,world.y);
+  float parquet=hash(floor(world.xz*49.));
+  float grade=.935+.065*rim;
+  if(world.y<.08)grade+=(parquet-.5)*.06;
+  gl_FragColor=vec4(ink*daylight*grade,1.);return;
+ }
  float wet=climate.z;
+ // Fine aggregate and tyre stains in world space, fading out before subpixel shimmer.
+ if(world.y>.041&&world.y<.05&&col.r<0.){
+  float wear=hash(floor(world.xz*38.));
+  ink*=1.+(wear-.5)*.14*(1.-smoothstep(3.,22.,distance(eye,world)));
+ }
  float lit=shade(lightCoord(world));
  float glow=max(0.,1.-abs(daylight-.6)*2.);
  vec3 indirect=mix(vec3(.21,.27,.42),vec3(.65,.71,.82),daylight);
@@ -57,6 +68,9 @@ void main(){
   ink*=.975+.038*hash(floor(world.xz*4.+world.y*3.));
  }
  vec3 result=ink*(indirect+direct);
+ if(world.y>.1&&world.y<1.5)result*=.86+.14*smoothstep(.1,1.5,world.y);
+ result+=.026*max(ink-.53,vec3(0.))*lit;
+ result=mix(vec3(dot(result,vec3(.2126,.7152,.0722))),result,1.04);
  if(col.r>1.3){
   float enabled=step(1.34,col.r);
   result=mix(vec3(.17,.25,.31)+.04*col.g,vec3(1.,.71,.36)*col.g,enabled*(1.-smoothstep(.25,.65,daylight)));
@@ -117,12 +131,12 @@ function outsideFrame(eye,m,w,h){
  if(soft){softwareRender(m,eye,w,h);return}
  bind(db);gl.bufferData(gl.ARRAY_BUFFER,dynamic.view(),gl.DYNAMIC_DRAW);
  gl.uniform1f(sunlight.street,1);gl.uniform4f(sunlight.climate,sx,sz,wet,spring);
- let size=cap<760?512:cap<1120?768:1024;
+ let size=quality==='Ultra'?Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)):cap<760?512:cap<1120?768:1024;
  let pixel=shadowsEnabled&&(quality!=='Auto'||autoShadow)&&quality!=='Low'&&dayState>.18?shadowPass(eye,sx,sz,size):0;
  gl.uniform1f(sunlight.stepPCF,pixel);
  gl.viewport(0,0,w,h);gl.uniformMatrix4fv(uVP,false,m);gl.uniform3fv(uEye,eye);gl.uniform3fv(uSky,sky);gl.uniform1f(uDay,dayState);
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- bind(sb);for(const tile of visibleChunks(eye,cap<850?138:195))gl.drawArrays(gl.TRIANGLES,tile.first,tile.count);
+ bind(sb);for(const tile of visibleChunks(eye,quality==='Ultra'?247:cap<850?138:195))gl.drawArrays(gl.TRIANGLES,tile.first,tile.count);
  drawInstances(eye);bind(db);gl.drawArrays(gl.TRIANGLES,0,dynamic.length/6);gl.uniform1f(sunlight.street,0)
 }
 // Draw one shared vertex buffer for each repeated streetside object.

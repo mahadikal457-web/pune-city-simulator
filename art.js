@@ -15,7 +15,9 @@ function initArt(){
   if(!tex)tex=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,paper);
   gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  let aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+  if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
  }
  rect(0,0,2048,512,'#cfa875');
  panel(4,()=>{rect(0,0,512,512,'#565661');grain(.31,82000);
@@ -147,7 +149,7 @@ function streetVehicle(v){
  let {x,z,a,type,c}=v,near=dist(player,v)<18,tail=v.braking?'ff4223':'a32029';
  let {B,pt,loft}=model(x,z,a),gold='ffb20e',dark='191e2a',glass='415c70',metal='c4ced0';
  function wheel(u,h,w,r,th){
-  let count=near?12:7;
+  let count=near?(cap>1500?24:14):7;
   const disc=(pos,r)=>Array.from({length:count},(_,k)=>{let t=2*Math.PI*k/count+(v.roll||0);return pt(pos,h+r*Math.sin(t),w+r*Math.cos(t))});
   let l=disc(u-th,r),q=disc(u+th,r);
   for(let i=0;i<count;i++){let j=(i+1)%count;quad(l[i],l[j],q[j],q[i],color(i>count/2?'11151c':'252932'))}
@@ -157,6 +159,12 @@ function streetVehicle(v){
    for(let j=1;j<count-1;j++){tri(D[0],D[j],D[j+1],color('171b20'));tri(H[0],H[j],H[j+1],color('9a9995'))}
    if(near){for(let i=0;i<count;i+=3){let c=pt(u+s*(th+.014),h,w);tri(c,H[i],H[(i+1)%count],color('354049'))}}
    if(near)B(u+s*(th+.012),h-.055,w,.025,.11,.11,'424450')
+  }
+ }
+ if(v===vehicle&&v.dirt>.04){
+  for(let i=0;i<Math.ceil(v.dirt*21);i++){
+   let bike=type==='scooter',px=bike?.31:type==='auto'?.81:.98;
+   B(i%2?px:-px,.52+.12*Math.cos(i*27),bike?.39+.29*Math.sin(i):1.15*Math.sin(i*31),.059,.036+.032*Math.sin(i),.122,'96775a')
   }
  }
  // Cut-corner cross-sections form the cowl, windshield and roof.
@@ -188,7 +196,7 @@ function streetVehicle(v){
    B(s*.766,.59,.87,.052,.072,1.12,gold);
    B(s*.78,.33,.09,.135,.085,1.15,'9f9a88')
   }
-  if(v.rider||vehicle===v)seatedDriver(v,false);
+  if(!servicing&&vehicle===v||v.rider)seatedDriver(v,false);
   shell([1.88,.83,1.34,.23,.09],[2.084,.75,1.225,.31,.1],gold);
   shell([2.08,.76,1.23,.31,.10],[2.17,.60,1.09,.27,.1],'ffca43');
   quad(pt(-.6,1.24,-1.398),pt(-.53,1.24,-1.398),pt(.02,1.82,-1.245),pt(-.17,1.82,-1.245),color('668698'));
@@ -216,7 +224,7 @@ function streetVehicle(v){
   B(0,.275,-.25,.53,.116,.76,'242a34');
   loft([0,.48,-.677,.19,.154],[0,1.23,-.60,.317,.157],c);
   B(0,1.19,-.6,.91,.069,.072,dark);B(0,1.182,-.76,.299,.158,.105,'fff2ce');B(0,.665,.984,.316,.128,.051,tail);B(0,.47,.99,.274,.118,.053,'faf2d9');
-  if(v.rider||vehicle===v)seatedDriver(v,true)
+  if(!servicing&&vehicle===v||v.rider)seatedDriver(v,true)
  }
 }
 const navyCol='283349';
@@ -240,10 +248,4 @@ function metroCoach(x,z,a,blue,end){
   if(end)B(side*1.28,10.3,end*4.41,.35,.19,.08,'ffefb3')
  }
  if(end)B(0,10.8,end*4.42,3.24,1.25,.06,'263040')
-}
-function marketDay(){
- for(let [x,z,t,c] of [[-6,-35,0,'cf7833'],[-12,-34,1,'4b8993'],[-1,-38,2,'ca634b']]){
-  staticStall(x,z,-.26,t);
-
- }
 }

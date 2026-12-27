@@ -62,7 +62,7 @@ function assignPose(t,q,p,offset,h){
 }
 function spawnCar(t,p,initial=false){
  let q=roadPose(t,p),h=hull(q,t.type);
- if(!initial&&t.r.crossings.some(j=>Math.abs(j.p-p)<j.radius+h.l))return false;
+ if(t.r.crossings.some(j=>Math.abs(j.p-p)<j.radius+h.l))return false;
  if(contact(h,t,.48)||hitsCrowd(h)||dist(q,player)<(initial?3.8:9)||(!vehicle&&intersects(h,hull(player))))return false;
  t.checked=false;t.documents=null;t.stuck=0;t.recovery=0;t.hitPause=0;t.damage=0;t.damageEnd=0;t.speedNow=initial?t.speed*.72:3;t.cooldown=0;assignPose(t,q,p,0,h);return true
 }
@@ -70,7 +70,7 @@ function resetFleet(){
  flowTime=0;cells.clear();footprints.clear();requested=null;leaving.length=0;selectable=[];
  for(const p of parked)placeBody(p);
  if(role==='police')placeBody(dutyScooter);
- traffic=newTraffic();assignService(traffic);
+ traffic=newTraffic();prepareLanes(traffic);assignService(traffic);
  for(const t of traffic){
   t.pose=null;t.cooldown=1;
   for(let n=0;n<7&&!t.pose;n++)spawnCar(t,n===0?t.p:rnd()*t.r.length,true)
@@ -112,7 +112,7 @@ function redApproach(t){
   let left=(j.p-t.p)*t.dir-j.radius-extents[t.type][1];
   if(left<-.28||left>5.8)continue;
   const green=j.ns?flowTime<7.5:flowTime>=9&&flowTime<13.5;
-  if(!green)return Math.max(0,left)
+  if(!green||left<1.6&&!clearExit(t,j))return Math.max(0,left)
  }
  return Infinity
 }
@@ -175,8 +175,9 @@ function stepOne(t,dt){
   if(p<0||p>t.r.length){if(stop){t.speedNow=0;return}retire(t);return}
   let offset=t.offset,escaped=false;
   for(let candidate of [offset+clamp(desired-offset,-step*.45,step*.45),offset,offset+step*.72,offset-step*.72]){
-   if(Math.abs(t.lane+candidate)>limit+.01)continue;
+   if(Math.abs(t.lane+candidate)>limit+.01||(!t.r.oneway&&(t.lane+candidate)*t.dir<extents[t.type][0]+.075))continue;
    let q=roadPose(t,p,candidate),h=hull(q,t.type);
+   if(candidate!==offset&&t.r.width<9&&Math.abs(candidate)>.37)continue;
    if(contact(h,t)||hitsCrowd(h)||(!vehicle&&intersects(h,hull(player),.17)))continue;
    assignPose(t,q,p,candidate,h);escaped=true;break
   }
@@ -184,12 +185,13 @@ function stepOne(t,dt){
   travelled+=step;remaining-=step
  }
  if(!stop&&!waiting&&line>.25){
-  t.stuck=travelled<dt*.18?t.stuck+dt:0;
+  t.stuck=travelled<dt*.18?t.stuck+dt:Math.max(0,t.stuck-dt*3);
   if(t.stuck>4.5){
+   if(t.stuck>10&&!onScreenQueue(t)){retire(t);return}
    const d=dist(current,player),a=player.a+cam;
    const behind=(current.x-player.x)*Math.sin(a)+(current.z-player.z)*Math.cos(a)>14;
    if(d>95||(!portraitMode&&behind&&d>27))retire(t);
-   else if(t.stuck>6+(t.dir<0?1.5:0)){t.recovery=.9;t.stuck=0}
+   else if(t.stuck>6+(t.dir<0?1.5:0)){t.recovery=.75;t.stuck=3.5}
   }
  }
 }
@@ -204,7 +206,7 @@ function stepTraffic(fleet,walkers,dt){
  stepPeople(dt);
  if(requested&&((stopTime-=dt)<=0||dist(requested.pose,player)>46))releaseRide();
  for(let i=leaving.length-1;i>=0;i--){
-  let d=leaving[i];if(d.fall)continue;d.time+=dt;let x=d.x-Math.sin(d.a)*dt*1.24,z=d.z-Math.cos(d.a)*dt*1.24;if(footClear(x,z,d))moveBody(d,x,z,d);else d.a+=1.5;
+  let d=leaving[i];if(d.fall)continue;d.time+=dt;let x=d.x-Math.sin(d.a)*dt*1.24,z=d.z-Math.cos(d.a)*dt*1.24;if(footClear(x,z,d)&&pavementGap(x,z)>Math.min(.48,pavementGap(d.x,d.z)))moveBody(d,x,z,d);else d.a+=1.5;
   if(d.time>5){crowdCells.get(d.cell)?.delete(d);leaving.splice(i,1)}
  }
 }

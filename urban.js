@@ -23,7 +23,7 @@ function cityDetail(special){
    if(!clear)continue;
    let h=3.6+3*Math.floor(1+urbanRand(uid+5)*(peth?3:central?5:2)),col=pal[uid%pal.length],front=d/2;
    let shop={x,z,w,d,a,uid,h,pt,B,area:r.district};
-   occupied.push(shop);extras.push(shop);shopRows.push(shop);
+   storefront(x,z,a,d,uid%24,r.district,w);occupied.push(shop);extras.push(shop);shopRows.push(shop);
    if(!districts.has(shop.area))districts.set(shop.area,{value:43+u*29,noise:32,crime:23,school:52,care:0,visits:0});
    B(0,.01,0,w,h,d,col);B(0,h,0,w+.19,.23,d+.34,'836c57');
    if(u>.48)B(1.4,h+.22,-1,1.48,1.4,1.45,'374144');
@@ -53,7 +53,7 @@ function cityDetail(special){
     for(let n=0;n<4;n++)lineOffset(s,half-.2,t+n*.16,t+n*.16+.06,.36,.061,'3c4143');
     if(mid){for(let a of [-.74,.74])lineOffset(s,-half*.51+a,t-2,t+.75,.065,.054,'444548')}
    }
-   if(nearPoint(p.x,p.z,1.2)||nearestStreet(p.x,p.z).dd<half+.36)continue;
+   if(inYard(p.x,p.z)||nearPoint(p.x,p.z,1.2)||nearestStreet(p.x,p.z).dd<half+.36)continue;
    if(t<10||i%2===1){
     box(p.x,0,p.z,.19,7.42,.19,'696660');box(p.x,6.83,p.z,1.27,.11,.15,'514942',p.a);
     addFixture(p.x,p.z,.22,.22);
@@ -65,7 +65,7 @@ function cityDetail(special){
    }
    if(!mid)continue;
    let q=edge(1,.76);
-   if(nearestStreet(q.x,q.z).dd<half+.47||nearPoint(q.x,q.z,1.25))continue;
+   if(inYard(q.x,q.z)||nearestStreet(q.x,q.z).dd<half+.47||nearPoint(q.x,q.z,1.25))continue;
    if(i%5===0){hydrants.push(q);addFixture(q.x,q.z,.36,.36)}
    else if(i%5===1){tree(q.x,q.z,.55+.35*urbanRand(i));treeBeds.push(q)}
    else if(i%5===3){wastePoints.push(q);addFixture(q.x,q.z,.74,.56)}

@@ -28,7 +28,7 @@ function buildRoads(){
  // Zebra crossings, bollards and street lamps where the geometry meets.
  const visited=new Set();
  for(const s of roadSegments){for(let t of [2,s.L-2]){let p=roadPoint(s.r,s.start+t);let key=Math.round(p.x/8)+','+Math.round(p.z/8);if(visited.has(key))continue;visited.add(key);if(s.r.width<7.2||Math.abs(p.x)>300||p.z<-230)continue;for(let side=-s.r.width/2+1;side<s.r.width/2;side+=1.7)lineOffset(s,side,Math.max(0,t-1.5),Math.min(s.L,t+1.5),.72,.062,'bbb9ae');}
-  for(let t=14;t<s.L-7;t+=29){let p=roadPoint(s.r,s.start+t,s.r.width/2+s.r.walk-.75);addFixture(p.x,p.z,.25,.25);lamps.push(p);if(s.r.busy>.65){let q=roadPoint(s.r,s.start+t,-s.r.width/2-s.r.walk+.6);tree(q.x,q.z,.8)}}
+  for(let t=14;t<s.L-7;t+=29){let p=roadPoint(s.r,s.start+t,s.r.width/2+s.r.walk-.75);if(inYard(p.x,p.z))continue;addFixture(p.x,p.z,.25,.25);lamps.push(p);if(s.r.busy>.65){let q=roadPoint(s.r,s.start+t,-s.r.width/2-s.r.walk+.6);if(!inYard(q.x,q.z))tree(q.x,q.z,.8)}}
  }
 }
 function roadBuildings(special){

@@ -120,12 +120,13 @@ function drawWork(){
  }
  for(const p of allStalls)if(!p.gone&&dist(player,p)<100){
   const s=removal>0&&(p===streetInspection||guidedWork&&p===sites[workCount])&&p.vacated?removal/2:1;
+  if(p.v.canopy)continue;
   if(s===1)staticStall(p.x,p.z,p.v.a,p.v.i);
   else{box(p.x,0,p.z,2.4*s,1.4*s,1.6,'815c42');box(p.x,1.65*s,p.z,3*s,.22,2*s,'be7629');for(let i=-2;i<=2;i++)box(p.x+i*.5,.15,p.z+s,.25,.25,.6,'c5a17e')}
   if(role==='municipal'&&activeTask()?.[0]===p.id){for(let a of [-1,1])plane(p.x+a*1.8,p.z,.22,4,'ffb231',.127)}
  }
 }
-function buy(p){if(p.kind==="bus")return timetable(p);if(p.id==="gateChai")return gateMenu(p);
+function buy(p){if(bays.includes(p))return serviceMenu(p);if(p.kind==="bus")return timetable(p);if(p.id==="gateChai")return gateMenu(p);
  if(p.kind==='mall'||p.kind==='airport')return enterHall(p);
  if(p.kind==='food')return p.id==='streetFood'?buyFood(p):enterBusiness({...p,kind:'restaurant'});
  if(p.kind==='restaurant'||p.kind==='shop')return enterBusiness(p);
@@ -145,7 +146,7 @@ function buy(p){if(p.kind==="bus")return timetable(p);if(p.id==="gateChai")retur
  if(waypoint===p)waypoint=null;
  toast(p.action+' · Done');updateHUD()
 }
-function interact(){if(ride)return;
+function interact(){if(servicing||room?.treatment||ride)return;
  if(deal||!playing||paused())return;
  if(life.meal||life.height)return;
  if(hall())return hallMenu();

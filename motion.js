@@ -29,8 +29,9 @@ function labelStreet(m,close){
  for(let p of places){
   const label=p.label;
   if(label.style.display!=='none'){label.style.display='none';label.className='world-label'}
-  if(ride||scenic||close||!canInteract(p))continue;
+  if(servicing||ride||scenic||close||!canInteract(p))continue;
   let range=dist(p,player),goal=p===dest,hook=p.id==='gateChai'&&!guidedWork&&role==='citizen';
+  if(p.id.startsWith('biz-')&&!goal&&range>9)continue;
   if(range>(goal?130:hook?46:small?16:p.kind==='metro'?46:34))continue;
   if(goal||range<6)junction(p.x,p.z,goal?1.36:.89,.102,goal?'ffc84b':p.kind==='bus'?'72dcbf':'ffae58');
   if(goal||hook){
@@ -106,7 +107,7 @@ function pedestrianImpact(h){
  for(let j=-4096;j<=4096;j+=4096)for(let col=-1;col<=1;col++){
   for(let p of crowdCells.get(k+j+col)||[]){
    let u=(p.x-h.x)*h.c-(p.z-h.z)*h.s,v=(p.x-h.x)*h.s+(p.z-h.z)*h.c;
-   if(Math.abs(u)>h.w+.31||Math.abs(v)>h.l+.31||p.fall)continue;
+   if(p.animal||Math.abs(u)>h.w+.31||Math.abs(v)>h.l+.31||p.fall)continue;
    let side=Math.sign(u)||1,push=null;
    for(let dir of [side,-side])for(let d of [1.45,1.08,.82]){
     let lateral=dir*(h.w+.66+d*power),long=v-Math.sign(player.speed)*power*d;
@@ -125,7 +126,7 @@ function recoverPeople(dt){
  for(let p of spills){
   let f=p.fall;f.t+=dt;let u=1-Math.pow(1-Math.min(1,f.t/.46),2);
   p.x=f.from[0]*(1-u)+f.push.x*u;p.z=f.from[1]*(1-u)+f.push.z*u;
-  if(f.t>1.65&&!f.up){let q=findSpace(p);if(q){f.up=f.t;p.x=q.x;p.z=q.z;moveBody(p,p.x,p.z)}}
+  if(f.t>1.65&&!f.up){let q=footpathSpace(p)||findSpace(p);if(q){f.up=f.t;p.x=q.x;p.z=q.z;moveBody(p,p.x,p.z)}}
   if(f.up&&f.t>f.up+.72){p.fall=null;p.wait=.6;spills.delete(p)}
  }
 }

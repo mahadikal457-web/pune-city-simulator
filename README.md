@@ -1,10 +1,25 @@
-# Pune City Simulator V11
+# Pune City Simulator V12
 
 ## Play
 
 Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Choose Male or Female, select a start location and then choose a role. Each new run starts with ₹500. Use Resume in the role menu to keep your current run. Refreshing or selecting a role starts over. There is no cloud save.
 
-## First five minutes in V11
+## Try the new activities
+
+Choose a start location before choosing a role. Menu on phones and Options on desktop both include Shops & services. Use that menu to find nearby shops, fuel and vehicle washes. On the city map you can also search for Books, Misal, salon, petrol or wash.
+
+- **Running jump** — Hold W and Shift and tap Space. On phones keep the stick pushed forward and tap Jump with your other thumb. You keep forward speed after takeoff.
+- **Moraya Misal** — Use or F to enter, then Use or F again to open the food menu. Select misal pav, pay at the counter and choose Eat now.
+- **Tara Books** — Enter, choose Browse shelf and walk to the bookcase or use Walk to shelf. Pick up a book, then press F or Use to buy it or return it. Your purchased titles appear under Bag → Purchases. The mall bookshop also has a shelf and returns you to the mall.
+- **Jade Salon** — Choose a haircut, head massage or face massage. The service takes six seconds and payment uses your game wallet. Haircuts last for the current run. Uniform headgear can cover the trim. Massages restore up to 24 energy.
+- **Petrol pump · Car** — Start in a car at the fuel bay. Tap Use or F and choose an amount. Watch the attendant connect the hose, fill the tank and put the nozzle back. When arriving in your own vehicle, stop in the marked bay first. At zero fuel you can crawl to a pump.
+- **Wash bay · Scooter** — Choose a wash, wait for the foam, brushes and rinse, then drive out. Each vehicle tracks its own dirt and fuel. Both the Camp and Deccan yards serve cars, autos and scooters. The service camera automatically aligns the vehicle. Charges and litres are simulated.
+- **Street encounters** — Look for roaming dogs and cats around the pavements. Walk near a moving pedestrian for Punch (P) and Kick (K). Opponents can counterattack. Move away to stop. Fighting costs reputation and taking hits uses energy.
+- **Graphics** — Use Graphics → Ultra for the highest detail, up to 1920 pixels on the long edge with WebGL, finer geometry and up to 2048-pixel shadows. Auto is the default for lower-powered hardware. Low disables live shadows. Physical frame rates depend on the device.
+
+There are 496 signed storefronts using 24 shop types, plus market counters and street carts. Interiors and product displays are shared by shop type. Shops load as separate rooms. Repeated signs on the same building refer to one business. Utilities, service stations, signs, inventories and prices are fictional. No real purchase occurs.
+
+## First five minutes in V12
 
 1. Choose Citizen at the default starting point. The orange marker at Wada Chai offers a ₹95 delivery to Dagdusheth. Press F or tap Use for a delivery or a snack. The bell repeats when you stay nearby without an active job.
 2. For a street comparison start in Rasta Peth or Kasba Peth. Swipe left to look left. On foot your character turns with the view. In a vehicle you can look around without steering. Try Menu on mobile or Options on desktop, then Weather & light for golden hour, night, rain and seasonal colours. The clock also changes lighting as you play.
@@ -12,7 +27,7 @@ Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Ch
 4. Try Neighbourhood to see the fictional local indicators. Complete work to improve the condition of nearby shopfronts. Visit the utility yard or take a bus to River tram for the experimental tram promenade. Only buses and metro trains carry the player.
 5. Auto adjusts drawing resolution and can drop live shadows during slow frames. Use Low for maximum headroom or Medium or High for live shadows on WebGL. The software renderer has reduced detail.
 
-The new street renderer uses the existing WebGL engine with 3 × 3 filtered shadow sampling at 512, 768 or 1024 pixels. The rain effect approximates reflected light on asphalt. The transport map is compressed. Bus routes are direct scripted connections with simplified interactions with traffic. Stops, fares, the tram, utility locations, district indicators, jobs and daily routines are game inventions. This is a stylised prototype. The numbers for noise, education, land value and crime do not describe real neighbourhoods.
+The new street renderer uses the existing WebGL engine with 3 × 3 filtered shadow sampling at 512, 768, 1024 or up to 2048 pixels. The rain effect approximates reflected light on asphalt. The transport map is compressed. Bus routes are direct scripted connections with simplified interactions with traffic. Stops, fares, the tram, utility locations, district indicators, jobs and daily routines are game inventions. This is a stylised prototype. The numbers for noise, education, land value and crime do not describe real neighbourhoods.
 
 ## Sound and characters
 
@@ -67,7 +82,7 @@ For an existing Vercel deployment linked to GitHub, extract the ZIP and upload t
 
 - For GitHub Pages, publish from the main branch and root folder.
 - For Vercel, import the repository as a static project with the Other preset, leave build and install commands empty and use the repository root as the output.
-- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V11 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
+- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V12 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
 
 ## Geography and credits
 
@@ -91,6 +106,11 @@ Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an unde
 - Vanaz and Ramwadi coordinate references: https://en.wikipedia.org/wiki/Vanaz_metro_station and https://en.wikipedia.org/wiki/Ramwadi_metro_station
 
 ## Project files
+
+- retail.js connects shop signs to doors, menus, bookcases, purchases and salon services.
+- garage.js builds fuel and wash bays and runs the service animations.
+- encounters.js draws street animals and handles close-range fighting.
+- sidewalk.js checks pavement clearance, vehicle lanes and junction exits.
 
 - transit.js handles bus shelters, fares, route interpolation and the seat camera.
 - urban.js builds the new street frontages and utilities. streetlife.js supplies time-sensitive traffic, signals, service vehicles, crowd goals and the fictional tram.

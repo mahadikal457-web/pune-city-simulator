@@ -35,8 +35,8 @@ function moveBody(o,x,z){
  o.x=x;o.z=z
 }
 function footClear(x,z,ignore,hero=false){
- return !obstacle(x,z,.325,hero?life.height:0)&&!crowdNear(x,z,.69,ignore)&&
- (hero||dist({x,z},player)>.76)&&!contact(hull({x,z,a:0}),null,.07)
+ return !obstacle(x,z,.325,hero?life.height:0)&&!crowdNear(x,z,.83,ignore)&&
+ (hero||dist({x,z},player)>.88)&&!contact(hull({x,z,a:0}),null,.07)
 }
 function findSpace(o,hero=false){
  for(let i=0;i<180;i++){
@@ -48,7 +48,7 @@ function addFixture(x,z,w,d,a=0,low=0){extras.push({x,z,w,d,a,low})}
 function cityFixtures(){
  for(let o of trees)addFixture(o.x,o.z,.44*o.size,.44*o.size);
  for(let o of vendorSpots)extras.push({x:o.x,z:o.z,w:2.55,d:1.83,a:o.a,site:o.site});
- for(let [x,z] of [[-6,-35],[-12,-34],[-1,-38]])addFixture(x,z,2.6,1.87,-.26);
+
  for(let [x,z,d] of [[9,-47,8],[9,-11,8],[41,-47,8],[41,-11,8],[8,-38,7],[8,-18,7],[9,-28,7]])addFixture(x,z,d,z===-28?14:d);
  for(let i=0;i<5;i++)addFixture(116+i*5,98,4,4);
  for(let s of GEO.stations)addFixture(s.entryX,s.entryZ,4.6,.5,s.entryA);
@@ -61,18 +61,18 @@ function cityFixtures(){
 }
 function resetCrowds(){
  crowdCells.clear();staff.length=0;
- const place=(q,p)=>{let r=nearestStreet(q.x,q.z);if(r.dd<r.r.width/2+.65){let k=Math.sign((q.x-r.px)*r.nx+(q.z-r.pz)*r.nz)||1;let d=r.r.width/2+1.5;q={x:r.px+r.nx*k*d,z:r.pz+r.nz*k*d}}let pos=findSpace(q);if(!pos||roadEscape(pos))return;moveBody(p,pos.x,pos.z);staff.push(p)};
+ const place=(q,p)=>{let r=nearestStreet(q.x,q.z);if(r.dd<r.r.width/2+.65){let k=Math.sign((q.x-r.px)*r.nx+(q.z-r.pz)*r.nz)||1;let d=r.r.width/2+1.5;q={x:r.px+r.nx*k*d,z:r.pz+r.nz*k*d}}let pos=footpathSpace(q);if(!pos)return;moveBody(p,pos.x,pos.z);staff.push(p)};
  for(let v of vendorSpots){
   if(v.site&&Math.abs(v.x)<160&&Math.abs(v.z)<125&&v.i%4===1)
    for(let j of [-1,1])place({x:v.x+1.95*j,z:v.z+1.85},{a:Math.atan2(1.95*j,1.85),site:v.site,id:(v.i+j+6)%12,snack:'chai'});
   place({x:v.x+Math.cos(v.a)*1.85,z:v.z-Math.sin(v.a)*1.85},{a:v.a+Math.PI/2,site:v.site,id:(v.i+3)%12});
  }
- for(let [x,z,a,id] of [[216.95,32,1.57,4],[216.95,118,1.57,5],[-6,-33.2,3,2],[-12,-32.2,3,5],[-1,-36.2,3,8],[-193.9,-60,-1.57,7]]){
+ for(let [x,z,a,id] of [[216.95,32,1.57,4],[216.95,118,1.57,5],[-193.9,-60,-1.57,7]]){
   place({x,z},{a,id});
   for(let j=0;j<3;j++)place({x:x-1.4*Math.sin(a)-j*.92*Math.cos(a),z:z-1.4*Math.cos(a)+j*.92*Math.sin(a)},{a:a+Math.PI,id:(id+j+3)%12,snack:j===0?(z===118?'burger':z===32?'vada':'chai'):null})
  }
  for(let [i,p] of people.entries()){
-  let q=roadPoint(p.r,p.p,p.off),s=findSpace(q);p.live=!!s;
+  let q=roadPoint(p.r,p.p,p.off),s=footpathSpace(q);p.live=!!s;
   if(!s)continue;
   moveBody(p,s.x,s.z);p.a=q.a+(p.dir<0?Math.PI:0);p.stride=i;p.wait=0;p.walk=false;p.blocked=0;p.yieldSide=0;p.escape=null;p.roadCheck=i%9*.035;p.mobile=true;p.id=(i*7)%12
  }
@@ -98,7 +98,7 @@ function yieldToPlayer(x,z){
  let helped=false,k=cell(x,z);
  for(let j=-4096;j<=4096;j+=4096)for(let i=-1;i<=1;i++){
   for(let p of [...(crowdCells.get(k+j+i)||[])]){
-   if(!p.mobile||!p.live||Math.hypot(x-p.x,z-p.z)>.85)continue;
+   if(p.fighting||!p.mobile||!p.live||Math.hypot(x-p.x,z-p.z)>.85)continue;
    // Prefer the familiar side for the duration of the encounter.
    let a=player.a,side=p.yieldSide||(((p.x-player.x)*Math.cos(a)-(p.z-player.z)*Math.sin(a))>=0?1:-1);
    for(let k of [side,-side]){
@@ -111,14 +111,14 @@ function yieldToPlayer(x,z){
  return helped
 }
 function footYieldClear(x,z,p){
- return !obstacle(x,z,.325)&&!crowdNear(x,z,.69,p)&&!contact(hull({x,z,a:0}),null,.07)&&Math.hypot(x-player.x,z-player.z)>.67
+ return pavementGap(x,z)>.44&&!obstacle(x,z,.325)&&!crowdNear(x,z,.83,p)&&!contact(hull({x,z,a:0}),null,.07)&&Math.hypot(x-player.x,z-player.z)>.84
 }
 function stepPeople(dt){
  for(let p of staff)if(p.site?.vacated)crowdCells.get(p.cell)?.delete(p);
  for(let p of people){
-  if(p.fall||!p.live||Math.abs(p.x-player.x)>115||Math.abs(p.z-player.z)>115)continue;
+  if(p.fighting||p.fall||!p.live||Math.abs(p.x-player.x)>115||Math.abs(p.z-player.z)>115)continue;
   p.walk=false;routine(p,dt);
-  let dHero=dist(p,player);p.roadCheck-=dt;let road=p.escape;if(!road&&p.roadCheck<=0){road=roadEscape(p);p.roadCheck=.45}
+  let margin=pavementGap(p.x,p.z),dHero=dist(p,player);p.roadCheck-=dt;let road=p.escape;if(!road&&p.roadCheck<=0){road=margin<.4?roadEscape(p):null;p.roadCheck=.36}
   if(road&&dist(p,road)<.5){
    let n=nearestStreet(p.x,p.z);
    if(n.dd>n.r.width/2+.35){p.r=n.r;p.p=clamp(n.start+n.along,.35,p.r.length-.35);p.off=(Math.sign((p.x-n.px)*n.nx+(p.z-n.pz)*n.nz)||1)*(n.r.width/2+1.6)}
@@ -142,15 +142,20 @@ function stepPeople(dt){
   }else if(dHero>3)p.yieldSide=0;
   for(let offset of [0,side*.42,-side*.42,side*.92,-side*.92,side*1.5,-side*1.5,side*2.1,-side*2.1,Math.PI]){
    let x=p.x-Math.sin(a+offset)*step,z=p.z-Math.cos(a+offset)*step;
-   if(!footClear(x,z,p))continue;
+   if(inYard(x,z)||pavementGap(x,z)<Math.min(.43,margin+.00001)||!footClear(x,z,p))continue;
    moveBody(p,x,z);p.a=a+offset;p.stride+=step;p.walk=true;
    if(!road&&dist(p,q)<2.5&&Math.abs(offset)<1.4)p.p=next;
    p.blocked=Math.abs(offset)>1.4?(p.blocked||0)+dt:Math.max(0,p.blocked-dt*2);if(Math.abs(offset)>.3)p.yieldSide=Math.sign(offset);break
   }
   if(!p.walk)p.blocked+=dt;
-  if(p.blocked>1.2){p.escape=roadEscape(p);if(!p.escape){p.dir*=-1;p.blocked=0;p.yieldSide*=-1}}
+  if(margin>.44&&dist(p,q)>3.4&&!p.escape){
+   let near=nearestStreet(p.x,p.z);
+   if(near.r===p.r)p.p=clamp(near.start+near.along,.38,p.r.length-.38);
+   else p.dir*=-1
+  }
+  if(p.blocked>.68){p.escape=margin<.4?roadEscape(p):null;if(!p.escape){p.dir*=-1;p.blocked=0;p.yieldSide*=-1}}
   // Leisure pauses belong on the pavement, never in a traffic lane.
-  if(p.walk&&p.id%4===0&&dHero>3&&Math.floor(p.stride/16)!==Math.floor((p.stride-step)/16)&&!roadEscape(p))p.wait=.5
+  if(p.walk&&p.id%4===0&&dHero>3&&Math.floor(p.stride/16)!==Math.floor((p.stride-step)/16)&&margin>.65)p.wait=.5
  }
 }
 function drawStaff(inView){
@@ -177,11 +182,7 @@ function dressShop(x,z,w,d,h,t){
  const i=lot++,idx=(i*13+Math.floor(Math.abs(z)*3))%24,front=nearestStreet(x,z),dx=front.px-x,dz=front.pz-z;
  let a=Math.abs(dx)>Math.abs(dz)?Math.sign(dx)*Math.PI/2:dz>0?0:Math.PI;
  const width=Math.abs(dx)>Math.abs(dz)?d:w,depth=Math.abs(dx)>Math.abs(dz)?w:d;
- // Selected facades have usable entrances, with actual doors and named map destinations.
- if(i%6===1&&x>-420&&x<610&&z>-330&&z<220){
-  let px=x+Math.sin(a)*(depth/2+2),pz=z+Math.cos(a)*(depth/2+2),cafe=idx%4===3||idx%4===0;
-  places.push({id:'biz-'+i,name:boards[idx],short:boards[idx],kind:cafe?'restaurant':'shop',district:front.r.district,x:px,z:pz,action:cafe?'Enter restaurant':'Enter shop',desc:'Playable fictional storefront'});
- }
+ storefront(x,z,a,depth,idx,front.r.district,width);
  const X=x+Math.sin(a)*(depth/2+.09),Z=z+Math.cos(a)*(depth/2+.09),{B}=model(X,Z,a);
  let color=pal[i%8];
  box(x,0,z,w,h,d,color,0,true);
@@ -196,7 +197,7 @@ function dressShop(x,z,w,d,h,t){
   let F=model(xx,zz,angle).B;
   F(0,.1,0,width,3.78,.12,color);F(0,.22,.075,width*.86,2.33,.09,'243641');
   for(let j of [-.31,-.12,.12,.31])F(j*width,.18,.14,.1,2.4,.08,'b89e77');
-  sign(xx+.19*Math.sin(angle),2.58,zz+.19*Math.cos(angle),width*.87,1.22,angle,Math.cos(angle-a)>.99?idx:(idx+i*5)%24)
+  sign(xx+.19*Math.sin(angle),2.58,zz+.19*Math.cos(angle),width*.87,1.22,angle,idx)
  }
  B(0,2.38,.38,width*.94,.13,1.08,['a54f31','286455','b38542','42657e'][i%4]);
  if(i%2===0)for(let k=4;k<h-1;k+=3){B(0,k,.34,width*.9,.23,.86,color);B(0,k+.71,.67,width*.89,.07,.07,'3b3534')}

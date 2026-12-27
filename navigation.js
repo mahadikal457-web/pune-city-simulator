@@ -71,7 +71,7 @@ function drawMap(c){
   line([[a.x,a.z],[b.x,b.z]],l.color,large?3:2,l.underground.includes(b.id)?[6,5]:[])
  }
  if(navPoints.length){let arr=navPoints.map(p=>[p.x,p.z]);line(arr,'#69491a',4);line(arr,'#ffcb54',2.5)}
- let dest=target();const sorted=places.filter(canInteract).sort((a,b)=>Number(b===dest)-Number(a===dest)||Number(a.kind==='metro')-Number(b.kind==='metro')||dist(player,a)-dist(player,b));
+ let dest=target();const sorted=places.filter(p=>canInteract(p)&&(!p.id.startsWith("biz-")||p===dest||dist(player,p)<(large?43:18))).sort((a,b)=>Number(b===dest)-Number(a===dest)||Number(a.kind==='metro')-Number(b.kind==='metro')||dist(player,a)-dist(player,b));
  for(let p of sorted){
   let x=X(p.x),y=Z(p.z);if(x<0||x>w||y<0||y>h)continue;
   const station=p.kind==='metro',highlight=p===dest,cl=highlight?'#ffd063':station?(p.station.lines.includes('aqua')?'#50d8dd':'#cbabff'):p.kind==='food'?'#ff9563':'#d1e6b2';
@@ -109,8 +109,8 @@ function selectMap(c,e){
 function refreshRoutes(){
  let network=fullMap,query=$('placeSearch').value.toLowerCase().trim();
  $('routes').replaceChildren();$('mapScope').textContent=network?'Show streets':'Show Metro';$('zoomTools').hidden=network;
- const list=places.filter(p=>canInteract(p)&&(!network||p.kind==='metro')&&(p.name+' '+p.district+' '+p.kind).toLowerCase().includes(query)).sort((a,b)=>dist(player,a)-dist(player,b));
- for(const p of list){let b=document.createElement('button');b.textContent=p.name+' · '+Math.round(dist(player,p))+' m';b.onclick=()=>setPoint(p);$('routes').append(b)}
+ const list=places.filter(p=>canInteract(p)&&(!network||p.kind==='metro')&&(p.name+' '+p.district+' '+p.kind+' '+(p.alias||'')).toLowerCase().includes(query)).sort((a,b)=>dist(player,a)-dist(player,b));
+ for(const p of list.slice(0,120)){let b=document.createElement('button');b.textContent=p.name+' · '+Math.round(dist(player,p))+' m';b.onclick=()=>setPoint(p);$('routes').append(b)}
  if(!list.length)$('routes').textContent='No matches. Try a street or station name.';
  drawMap($('mapLarge'))
 }

@@ -143,3 +143,17 @@ body.wet:not(.inside):not(.rail) #game{filter:saturate(.81) brightness(.93)}
 #busHud i{position:absolute;bottom:0;left:0;height:4px;background:#6ed9bd}
 #busHud[hidden],.riding .hud>:not(#busHud),.compact.riding:not(.scenic):not(.dining) #pad,.compact.riding:not(.scenic) #phonebar,.riding #labels{display:none!important}
 @media(max-width:600px){#busHud{font-size:12px;gap:4px}#busHud button{white-space:nowrap;font-size:12px;padding:10px 6px}}
+#scene12,#gauge12{position:absolute;pointer-events:none;z-index:8;left:50%;transform:translateX(-50%);padding:10px 18px;border:1px solid #ffe7ab55;border-radius:25px;background:#10262bed;font:bold 15px system-ui;color:#ffe2a0;max-width:95vw;text-align:center;width:max-content}
+#scene12{bottom:6%;display:none}
+.service12 #scene12{display:block}
+.service12 .hud,.service12 #labels,.service12 #toast,.service12 #pad,.service12 #prompt{display:none!important}
+#gauge12{bottom:84px;padding:6px 14px;font-size:13px}
+.compact #gauge12{bottom:8px}
+#jump{touch-action:none}
+#fight12{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;color:white;font-weight:650;pointer-events:auto;white-space:nowrap}
+#fight12 button,#hp12:not(:empty){background:#192c31e8;border-radius:24px;padding:10px 16px;border:1px solid #ecdcba66;color:#ffdcc2}
+#fight12[hidden],.inside #fight12,.rail #fight12,.scenic #fight12,.driving #fight12,.service12 #gauge12{display:none!important}
+.compact #fight12{left:auto;bottom:calc(var(--floor) + var(--button)*2 + 14px);right:var(--edge);transform:none;font-size:12px}
+.compact #fight12 button{padding:11px 10px}
+.compact #hp12:not(:empty){position:absolute;bottom:46px;right:0;padding:5px 9px}
+.compact.service12:not(.scenic):not(.dining) #pad,.compact.service12:not(.scenic) #phonebar{display:none!important}

@@ -38,6 +38,10 @@ function visitUnit(o){
  if(room)room.pin=null;
  if(o.kind===15){let f=1-room.floor;setFloor(f);if(f===0)Object.assign(player,{z:-10,a:Math.PI});return toast(f?'Level 1 · Leisure & dining':'Ground floor · Shops')}
  let name=o.name,k=o.kind;
+ if(k===1&&hall()){
+  let parent=room;
+  enterMallBooks(parent);return
+ }
  if(k<5)return workPanel(name,'₹'+money+' · Select an item',stocks[k].map(([item,price])=>[item+' · ₹'+price,()=>checkout(name,item,price,()=>{life.goods.push(item);life.shopBag=50;toast('Purchased '+item)})]));
  if(k===5)return buyFood({id:'dine-'+o.idx,kind:'restaurant',name});
  if(k===6)return workPanel('Cinema','A short silent city skyline film · ₹60',[['Buy ticket',()=>checkout(name,'One seat',60,()=>{room.film=12})]]);
@@ -60,7 +64,7 @@ function updateHall(dt){
  let pr=$('prompt');
  if(room.film>0||room.fly>0){room.film=(room.film||0)-dt;room.fly=(room.fly||0)-dt;pr.textContent='End scene';pr.onclick=()=>{room.film=room.fly=0};return}
  let {turn,forward}=controls();player.a-=turn*dt*2.55;player.speed=life.meal?0:forward*(keys.shift?6:4.3);
- let free=(x,z)=>Math.abs(x)<12.5&&z> -13.6&&z<15.65&&!(Math.abs(Math.abs(x)-5.8)<.86&&[-8,1,10].some(i=>Math.abs(z-i)<1.45))&&!(Math.abs(x)>6.7&&(Math.abs(Math.abs(z)-4.5)<.61||Math.abs(z)>12.55))&&!room.crowd.some(p=>Math.hypot(p.x-x,p.z-z)<.76);
+ let free=(x,z)=>Math.abs(x)<12.5&&z> -13.6&&z<15.65&&!(Math.abs(Math.abs(x)-5.8)<.86&&[-8,1,10].some(i=>Math.abs(z-i)<1.45))&&!(Math.abs(x)>6.7&&(Math.abs(Math.abs(z)-4.5)<.61||Math.abs(z)>12.55))&&!room.crowd.some(p=>Math.hypot(p.x-x,p.z-z)<.91);
  for(let b of [0,.65,-.65,1.48,-1.48]){
   let x=player.x-Math.sin(player.a+b)*dt*player.speed,z=player.z-Math.cos(player.a+b)*dt*player.speed;
   if(free(x,z)){player.x=x;player.z=z;break}

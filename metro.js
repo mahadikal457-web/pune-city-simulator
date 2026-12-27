@@ -32,7 +32,7 @@ function commuters(dt=0){
  }));
  if(dt)for(const u of walkers){
    const next=u.z-Math.cos(u.a)*dt*u.pace;
-   if(next>2.2||next< -13.8||Math.hypot(u.x-metro.walk.x,next-metro.walk.z)<.7)u.a=Math.PI-u.a;
+   if(next>2.2||next< -13.8||Math.hypot(u.x-metro.walk.x,next-metro.walk.z)<.86)u.a=Math.PI-u.a;
    else u.z=next
  }
  return walkers
@@ -55,7 +55,7 @@ function updateMetro(dt){
    if(z>15.7&&Math.abs(x)<2.25){exitMetro();return}
    if(z< -2&&x>4.57){openMetroChooser();return}
    const blocked=(x,z)=>Math.abs(z-4)<.77&&[-4,-2,2,4].some(b=>Math.abs(x-b)<.92)
-      ||z>8&&Math.abs(x)>3.67||x< -3.62&&z<2||users.some(u=>Math.hypot(u.x-x,u.z-z)<.7);
+      ||z>8&&Math.abs(x)>3.67||x< -3.62&&z<2||users.some(u=>Math.hypot(u.x-x,u.z-z)<.86);
    if(!blocked(x,w.z))w.x=clamp(x,-4.6,4.6);
    if(!blocked(w.x,z))w.z=clamp(z,-15,15.8)
   }

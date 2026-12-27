@@ -54,8 +54,8 @@ function serviceTick(){
   let h=time%1440/60,d=dist(player,p);
   if(d<65||p.fall)continue;
   let hide=p.id%5===1&&!busyHour()||((h>21||h<6)&&p.id%3!==0);
-  if(p.live&&hide){crowdCells.get(p.cell)?.delete(p);p.live=false;p.off=true}
-  if(!hide&&p.off&&footClear(p.x,p.z,p)){p.live=true;p.off=false;moveBody(p,p.x,p.z)}
+  if(p.live&&hide){crowdCells.get(p.cell)?.delete(p);p.live=false;p.offShift=true}
+  if(!hide&&p.offShift&&footClear(p.x,p.z,p)){p.live=true;p.offShift=false;moveBody(p,p.x,p.z)}
  }
  workNoise=Math.max(0,1-Math.hypot(player.x-287,player.z-142)/83);
 }
@@ -131,7 +131,7 @@ function drawServices(inView){
 }
 function resetTown(){
  for(let p of spills)p.fall=null;spills.clear();
- for(let p of people){p.off=false;p.routine=null;p.dwell=0}
+ for(let p of people){p.fighting=false;p.offShift=false;p.routine=null;p.dwell=0}
  for(let d of districts.values()){d.care=d.visits=0;d.value=52}
  for(let b of wastePoints)b.picked=null;
  lastBell=-20;processDistricts.next=0;serviceTimer=0;nearestAmbulance=500;workNoise=0
