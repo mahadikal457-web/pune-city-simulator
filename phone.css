@@ -88,3 +88,12 @@ button,select{touch-action:manipulation}
 .compact .hud #pad button{pointer-events:auto}
 .compact .right #metroPanel.hidden{display:none!important}
 
+
+/* V7 larger thumb target while retaining a clear central view. */
+.compact #stick{width:clamp(112px,34dvh,154px)}
+.compact #knob{width:44%}
+@media(max-width:570px){.compact #stick{width:132px}.compact #prompt{bottom:calc(var(--floor) + 174px)}}
+
+#workText{white-space:pre-line}
+.compact #stick{width:clamp(118px,35dvh,158px)}
+@media(max-width:570px){.compact #stick{width:138px}}

@@ -58,5 +58,5 @@ function softwareRender(m,eye,w,h,world=true){
   }
  }
  if(world)for(let t of visibleChunks(eye,148))add(t.data);
- add(dynamic);ctx2.putImageData(pixels,0,0)
+ add(dynamic.view());ctx2.putImageData(pixels,0,0)
 }

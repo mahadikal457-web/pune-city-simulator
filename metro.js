@@ -3,7 +3,7 @@ let metro=null;
 function metroLevel(st,line){return line==='purple'&&GEO.lines.purple.underground.includes(st.id)?'Underground':'Elevated'}
 function enterMetro(st){if(vehicle){toast('Park and exit your vehicle before entering the metro.');return;}releaseRide();document.body.classList.add('rail');metro={mode:'station',station:st,line:st.lines[0],walk:{x:0,z:13,a:0,speed:0},ticket:false};player.speed=0;waypoint=null;cam=0;keysReset();$('metroPanel').classList.remove('hidden');$('metroChooser').classList.add('hidden');updateMetroHUD();toast('Metro concourse · Walk toward the platforms.');}
 function keysReset(){if(typeof innerWidth!=='undefined')resetTouch();for(const k in keys)keys[k]=false;}
-function exitMetro(){if(!metro)return;if(metro.mode==='train'){toast('Wait for the train to stop or press F at a station.');return;}const s=metro.station;player.x=s.entryX+Math.sin(s.entryA)*5.8;player.z=s.entryZ+Math.cos(s.entryA)*5.8;player.a=s.entryA;player.speed=0;
+function exitMetro(){if(!metro)return;if(metro.mode==='train'){toast('Wait for the train to stop or press F at a station.');return;}const s=metro.station;stationContext='metro-'+s.id;player.x=s.entryX+Math.sin(s.entryA)*5.8;player.z=s.entryZ+Math.cos(s.entryA)*5.8;player.a=s.entryA;player.speed=0;
  if(!footClear(player.x,player.z,null,true)){
   const {x,z}=player;
   for(let i=1;i<=80;i++){
@@ -183,7 +183,7 @@ function renderMetro(){
   human(p.x,p.z,p.a,'3489a9',p.speed?1:0)
  }
  for(const q of places)q.label.style.display='none';
- bind(db);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dynamic),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,dynamic.length/6);if(soft)softwareRender(vp,eye,w,h,false)
+ bind(db);gl.bufferData(gl.ARRAY_BUFFER,dynamic.view(),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,dynamic.length/6);if(soft)softwareRender(vp,eye,w,h,false)
 }
 function toggleView(){if(!metro||metro.mode!=='train'||paused())return;metro.doorView=!metro.doorView;updateMetroHUD()}
 function toggleSeat(){if(!metro||metro.mode!=='train'||paused())return;metro.doorView=false;metro.seated=!metro.seated;metro.walk={x:0,z:0,a:-Math.PI/2,speed:0};updateMetroHUD()}

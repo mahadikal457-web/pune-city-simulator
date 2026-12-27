@@ -96,30 +96,35 @@ function head(r,id,bottom,v=0,style=''){
  }
 }
 function outfit(c,hero,id){
- let style=hero&&role!=='citizen'?role:'',f=hero?0:id%4;
+ let club=room?.kind==='club',style=hero&&role!=='citizen'&&!club?role:'',f=hero?0:id%4;
  let shirt=style==='police'?'eee9de':style==='municipal'?'fa932f':hero?'32799a':wardrobe[id];
  let pants=style==='police'?'816044':hero?'233753':['303547','34323c','45403a','e3c895'][id%4];
- return {style,shirt,pants,f,skin:skins[f]}
+ if(club){shirt=['171a28','f3e8db','b22f75','254e74','6d47a1','f4bb8c','374e3f','d3c6f4','41495b','bb475f','2e2f32','d19c34'][hero?0:id%12];pants=['292d37','171923','313141','d7d3ce'][id%4]}
+ return {style,shirt,pants,f,skin:skins[f],club}
 }
 function upperBody(r,root,v,look,id,hero,tilt){
  const {form,oval,limb,quality}=r,{shirt,style,f,skin}=look;
  let w=f%2?.181:f===2?.215:.199;
  let s=root,h=s+.545,front=v-tilt;
  form(shirt,[[s,0,v,.16,.115],[s+.134,0,v,.157,.104],[s+.375,0,front,w,.124],[s+.49,0,front,w+.01,.102],[h+.024,0,front,.091,.075]]);
+ if(look.club){
+  if(f%2){form(shirt,[[s-.30,0,v,.19,.135],[s+.01,0,v,.173,.12],[s+.26,0,front,.15,.106]]);if(quality){oval('e9d4a8',0,h-.01,front-.084,.067,.014,.018);for(let side of [-1,1])oval('e8bb68',side*.081,h+.14,front,.013,.026,.013)}}
+  else if(quality){let trim=shade(color(shirt),1.38);for(let side of [-1,1])limb(trim,[side*.09,h,front-.07],[side*.025,s+.27,front-.124],.023,.013,1,5)}
+ }
  if(quality){
   let trim=shade(color(shirt),.73);
   form(trim,[[h-.002,0,front,.111,.084],[h+.048,0,front,.083,.075]]);
   if(style){
    form('312c29',[[s+.023,0,v,.171,.121],[s+.067,0,v,.168,.123]]);
    for(const dy of [.22,.339])form(style==='municipal'?'ffefaa':'8ba6ac',[[s+dy,0,front,.2,.128],[s+dy+.03,0,front,.201,.128]])
-  }else if(f%2){
+  }else if(f%2&&!look.club){
    const trim=['fbc47a','ed9c41','f1c47a','ffc8b7'][f];
    for(let ss of [-1,1])limb(trim,[ss*.115,h-.012,front+.04],[ss*.068,s+.32,front-.138],.045,.033,.8,6);
    limb(trim,[.109,h-.01,front+.069],[-.069,s-.12,v+.156],.061,.054,.5,6)
   }else{
    limb(trim,[0,s+.112,v-.109],[0,h-.02,front-.124],.009,.009,1,4)
   }
-  if(hero&&!style){
+  if(hero&&!style&&!room&&life.carryBag){
    for(let side of [-1,1]){
     limb('352b24',[side*.123,h,front+.024],[side*.131,s+.123,v-.085],.029,.021);
     limb('342c28',[side*.123,h,front+.024],[side*.11,s+.25,v+.172],.032,.03)
@@ -162,12 +167,12 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
   if(pose)continue;
   let cap=[s*w,shoulder,front],elbow=[s*(w+.053),shoulder-.268,front+.046+k*.49],wrist=[s*(w+.038),shoulder-(run?.384:.51)+Math.abs(k)*.148,front-(run?.221:.067)+k*.85];
   if(quality)oval(shirt,...cap,.078,.082,.086,8);
-  limb(shirt,cap,elbow,.075,.052);
+  limb(look.club&&f%2?skin:shirt,cap,elbow,.075,.052);
   limb(skin,elbow,wrist,.054,.032);
   oval(skin,wrist[0],wrist[1]-.056,wrist[2]-.006,.035,.075,.047,7)
  }
  if(pose)poseArms(r,look,pose,base,w,shoulder,front,id);
- if(f%2&&!hero)form(shirt,[[base-.293,0,0,.222,.17+Math.abs(move)*.062],[base-.13,0,0,.191,.149],[base+.065,0,0,.162,.116]])
+ if(f%2&&!hero&&!look.club)form(shirt,[[base-.293,0,0,.222,.17+Math.abs(move)*.062],[base-.13,0,0,.191,.149],[base+.065,0,0,.162,.116]])
 }
 function human(x,z,a,c,stride=0,id=identity(c)){
  let hero=metro?x===metro.walk.x&&z===metro.walk.z:x===player.x&&z===player.z;

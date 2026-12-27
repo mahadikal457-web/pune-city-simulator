@@ -17,8 +17,11 @@ function routeBetween(a,b) {
  return pts.filter((p,i)=>!i||dist(p,pts[i-1])>.1)
 }
 let zoom=1,mapX=0,mapZ=0,drag=null,dragged=false,navPoints=[],navDistance=0;
+let routeCache={end:null,x:0,z:0,at:0};
 function recalcPath(){
- let end=target();navPoints=end&&!metro?routeBetween(player,end):[];
+ let end=target(),now=performance.now();
+ if(end&&end===routeCache.end&&navPoints.length&&Math.hypot(player.x-routeCache.x,player.z-routeCache.z)<2.4&&now-routeCache.at<900)return;
+ routeCache={end,x:player.x,z:player.z,at:now};navPoints=end&&!metro?routeBetween(player,end):[];
  navDistance=navPoints.reduce((sum,p,i)=>sum+(i?dist(p,navPoints[i-1]):0),0)
 }
 function guide(){
@@ -26,15 +29,15 @@ function guide(){
  let travelled=0,t=performance.now()*.003%6;
  for(let i=1;i<navPoints.length;i++){
   let a=navPoints[i-1],b=navPoints[i],l=dist(a,b),dx=(b.x-a.x)/l,dz=(b.z-a.z)/l;
-  for(;t<l&&travelled+t<60;t+=6){
+  for(;t<l&&travelled+t<60;t+=7){
    if(travelled+t<2.5)continue;
    let x=a.x+dx*t,z=a.z+dz*t;
-   for(let side of [-1,1])strip(x-dx*.7+dz*side*.63,z-dz*.7-dx*side*.63,x+dx*.34,z+dz*.34,.28,.115,'ffcf54')
+   for(let side of [-1,1])strip(x-dx*.44+dz*side*.34,z-dz*.44-dx*side*.34,x+dx*.21,z+dz*.21,.13,.095,'ffcf54')
   }
   t-=l;travelled+=l;if(travelled>60)break
  }
 }
-function setPoint(p){waypoint=p;recalcPath();$('bigMap').classList.add('hidden');toast(p?'Route set · '+p.name:'Following current task');updateHUD()}
+function setPoint(p){waypoint=p;recalcPath();$('bigMap').classList.add('hidden');toast(p?'Route set · '+p.name:(target()?'Following active task':'Route cleared'));updateHUD()}
 function drawMap(c){
  let large=c.id==='mapLarge';
  if(large){
@@ -67,7 +70,7 @@ function drawMap(c){
   let a=stById[l.ids[i-1]],b=stById[l.ids[i]];
   line([[a.x,a.z],[b.x,b.z]],l.color,large?3:2,l.underground.includes(b.id)?[6,5]:[])
  }
- if(navPoints.length){let arr=navPoints.map(p=>[p.x,p.z]);line(arr,'#69491a',8);line(arr,'#ffcb54',5)}
+ if(navPoints.length){let arr=navPoints.map(p=>[p.x,p.z]);line(arr,'#69491a',4);line(arr,'#ffcb54',2.5)}
  let dest=target();const sorted=places.filter(canInteract).sort((a,b)=>Number(b===dest)-Number(a===dest)||Number(a.kind==='metro')-Number(b.kind==='metro')||dist(player,a)-dist(player,b));
  for(let p of sorted){
   let x=X(p.x),y=Z(p.z);if(x<0||x>w||y<0||y>h)continue;

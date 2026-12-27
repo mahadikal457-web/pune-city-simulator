@@ -3,6 +3,7 @@
 const extents={scooter:[.49,1.23],car:[1.14,2.32],auto:[.9,1.61],bus:[1.54,4.65],jcb:[1.35,3.98],walker:[.3,.31]};
 const cells=new Map(),footprints=new Map(),leaving=[];
 const dutyScooter={x:-82,z:1,a:-Math.PI/2,type:'scooter',c:'ea6421',rider:'e8b761'};
+let impactLock=0,impactShake=0;
 let requested=null,stopTime=0,stopFilter='',selectable=[];
 const rideNames={auto:'auto',scooter:'scooter',car:'car'};
 function hull(p,kind=p.type){
@@ -54,13 +55,13 @@ function roadPose(t,p,offset=0){
 }
 function trafficPose(t){return t.pose}
 function assignPose(t,q,p,offset,h){
- t.p=p;t.offset=offset;t.pose={...q,type:t.type,c:t.type==='auto'?'303432':t.c,rider:t.rider};placeBody(t,h)
+ t.p=p;t.offset=offset;t.pose={...q,type:t.type,c:t.type==='auto'?'303432':t.c,rider:t.rider,damage:t.damage||0,damageEnd:t.damageEnd};placeBody(t,h)
 }
 function spawnCar(t,p,initial=false){
  let q=roadPose(t,p),h=hull(q,t.type);
  if(!initial&&t.r.crossings.some(j=>Math.abs(j.p-p)<j.radius+h.l))return false;
  if(contact(h,t,.48)||hitsCrowd(h)||dist(q,player)<(initial?3.8:9)||(!vehicle&&intersects(h,hull(player))))return false;
- t.stuck=0;t.speedNow=initial?t.speed*.72:3;t.cooldown=0;assignPose(t,q,p,0,h);return true
+ t.checked=false;t.documents=null;t.stuck=0;t.recovery=0;t.hitPause=0;t.damage=0;t.damageEnd=0;t.speedNow=initial?t.speed*.72:3;t.cooldown=0;assignPose(t,q,p,0,h);return true
 }
 function resetFleet(){
  flowTime=0;cells.clear();footprints.clear();requested=null;leaving.length=0;selectable=[];
@@ -104,7 +105,7 @@ for(const r of roads){
 }
 function redApproach(t){
  for(const j of t.r.crossings){
-  if(j.manual&&role==='police'&&phase===0)continue;
+  if(j.manual&&role==='police'&&guidedWork&&phase===0)continue;
   let left=(j.p-t.p)*t.dir-j.radius-extents[t.type][1];
   if(left<-.28||left>5.8)continue;
   const green=j.ns?flowTime<7.5:flowTime>=9&&flowTime<13.5;
@@ -113,7 +114,7 @@ function redApproach(t){
  return Infinity
 }
 function trafficLight(t,q){
- if(role!=='police'||phase!==0)return false;
+ if(role!=='police'||!guidedWork||phase!==0)return false;
  const flow=t.r.name.startsWith('Jangli')?'jm':t.r.name==='Laxmi Road'?'east':'';
  if(!flow||flow===light)return false;
  const along=(q.x+90)*Math.sin(q.a)+q.z*Math.cos(q.a);
@@ -128,6 +129,15 @@ function stepOne(t,dt){
  }
  const current=t.pose,here=footprints.get(t),waiting=trafficLight(t,current),stop=t===requested;
  const line=redApproach(t);
+ if(t.hitPause>0){t.hitPause-=dt;t.speedNow=0;return}
+ // A blocked driver can back up a little, but never into another vehicle or pedestrian.
+ if(t.recovery>0&&!stop&&!waiting&&line>.25){
+  t.recovery-=dt;
+  let p=t.p-dt*1.4*t.dir;
+  if(p>0&&p<t.r.length){let q=roadPose(t,p,t.offset),h=hull(q,t.type);
+   if(!contact(h,t,.16)&&!hitsCrowd(h)&&!(!vehicle&&intersects(h,hull(player),.19))){assignPose(t,q,p,t.offset,h);t.speedNow=0;return}}
+  t.recovery=0
+ }
  let target=stop||waiting?0:Math.min(line*2.5,t.speed*(t.r.busy>.75?.92:1));
  // Look ahead before the hard contact test. A stopped driver holds their place.
  if(target>0){
@@ -144,7 +154,15 @@ function stepOne(t,dt){
  }
  t.braking=target<t.speedNow-.4;
  t.speedNow=Math.max(0,t.speedNow+clamp(target-t.speedNow,-dt*(stop?27:15),dt*4.6));
- if((waiting||stop)&&t.speedNow<.1){t.speedNow=0;return}
+ if((waiting||stop)&&t.speedNow<.1){
+  t.speedNow=0;
+  if(stop&&role==='police'){
+   let side=Math.sign(t.lane)||t.dir,edge=side*(t.r.width*.5-extents[t.type][0]-.35),off=t.offset+clamp(edge-t.lane-t.offset,-dt*.9,dt*.9);
+   let q=roadPose(t,t.p,off),h=hull(q,t.type);
+   if(!contact(h,t,.15)&&!hitsCrowd(h)&&!intersects(h,hull(player),.2))assignPose(t,q,t.p,off,h)
+  }
+  return
+ }
  let travelled=0,remaining=Math.min(line,t.speedNow*dt);
  const limit=t.r.width*.5-extents[t.type][0]-.24;
  while(remaining>.00001){
@@ -162,22 +180,54 @@ function stepOne(t,dt){
  }
  if(!stop&&!waiting&&line>.25){
   t.stuck=travelled<dt*.18?t.stuck+dt:0;
-  if(t.stuck>5){
+  if(t.stuck>4.5){
    const d=dist(current,player),a=player.a+cam;
    const behind=(current.x-player.x)*Math.sin(a)+(current.z-player.z)*Math.cos(a)>14;
-   if(d>52||(!portraitMode&&behind&&d>22))retire(t)
+   if(d>95||(!portraitMode&&behind&&d>27))retire(t);
+   else if(t.stuck>6+(t.dir<0?1.5:0)){t.recovery=.9;t.stuck=0}
   }
  }
 }
 function stepTraffic(fleet,walkers,dt){
  flowTime=(flowTime+dt)%15;
- for(const t of fleet)stepOne(t,dt);
+ for(const t of fleet){
+  // The distant fleet uses a lower update rate. Near traffic always uses the full timestep.
+  t.pendingDt=(t.pendingDt||0)+dt;
+  const local=t===requested||!t.pose||Math.abs(t.pose.x-player.x)<120&&Math.abs(t.pose.z-player.z)<120;
+  if(local||t.pendingDt>=.14){let elapsed=t.pendingDt;t.pendingDt=0;stepOne(t,elapsed)}
+ }
  stepPeople(dt);
  if(requested&&((stopTime-=dt)<=0||dist(requested.pose,player)>46))releaseRide();
  for(let i=leaving.length-1;i>=0;i--){
   let d=leaving[i];d.time+=dt;let x=d.x-Math.sin(d.a)*dt*1.24,z=d.z-Math.cos(d.a)*dt*1.24;if(footClear(x,z,d))moveBody(d,x,z,d);else d.a+=1.5;
   if(d.time>5){crowdCells.get(d.cell)?.delete(d);leaving.splice(i,1)}
  }
+}
+function impact(q,step){
+ const speed=Math.abs(player.speed),h=hull(q,vehicle.type),other=contact(h,vehicle,.04),pedestrian=hitsCrowd(h);
+ if(speed<2.2||impactLock>0||pedestrian){player.speed=0;return}
+ const severity=clamp((speed-2.2)/25,.035,1);
+ vehicle.damage=clamp((vehicle.damage||0)+severity*.27,0,1);vehicle.braking=true;
+ vehicle.damageEnd=step>=0?-1:1;
+ impactLock=.18+severity*.65;impactShake=severity;
+ if(other?.pose){other.hitPause=.45+severity*1.1;other.speedNow=0;other.pose.damage=clamp((other.pose.damage||0)+severity*.18,0,1);other.damage=other.pose.damage;other.damageEnd=Math.cos(other.pose.a-player.a)>0?1:-1;
+  // A rear/front impact can nudge a stopped vehicle down its lane, only when there is space.
+  if(other.r&&severity>.26){
+   let direction=Math.cos(other.pose.a-player.a)*Math.sign(step)>=0?other.dir:-other.dir;
+   for(let d=0;d<severity*.7;d+=.1){let p=other.p+.1*direction;if(p<=0||p>=other.r.length)break;
+    let pose=roadPose(other,p,other.offset),body=hull(pose,other.type);
+    if(contact(body,other,.09)||hitsCrowd(body))break;assignPose(other,pose,p,other.offset,body)}
+  }
+ }
+ else if(other){other.damage=clamp((other.damage||0)+severity*.18,0,1);other.damageEnd=Math.cos(other.a-player.a)>0?1:-1}
+ // Recoil opposite the attempted motion. Check the entire retreat in small increments.
+ const retreat=Math.min(.8,severity*.65);
+ for(let moved=0;moved<retreat;){let d=Math.min(.12,retreat-moved)*Math.sign(step);
+  let pos={x:player.x+Math.sin(player.a)*d,z:player.z+Math.cos(player.a)*d,a:player.a};
+  if(!driveClear(pos))break;Object.assign(player,pos);Object.assign(vehicle,pos);placeBody(vehicle);moved+=Math.abs(d)}
+ player.speed=0;
+ toast((severity>.58?'Heavy impact':'Collision')+' · Vehicle condition '+Math.round(100*(1-vehicle.damage))+'%');
+ if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(Math.round(35+110*severity))
 }
 function movePlayer(dt,turn){
  let rotation=-turn*dt*(vehicle?1.65:2.5)*(vehicle?Math.min(1,Math.abs(player.speed)/2+.25):1);
@@ -190,11 +240,24 @@ function movePlayer(dt,turn){
   if(!clear(q)){
    if(vehicle){
     if(rotation&&clear({...q,a:player.a}))q.a=player.a;
-    else if(rotation&&clear({...player,a}))q={x:player.x,z:player.z,a};
-    else {player.speed=0;break}
-   }else if(clear({x,z:player.z,a}))q.z=player.z;
-   else if(clear({x:player.x,z,a}))q.x=player.x;
-   else {player.a=a;player.speed=0;break}
+    else if(rotation&&Math.abs(player.speed)<2.2&&clear({...player,a}))q={x:player.x,z:player.z,a};
+    else {impact(q,step);break}
+   }else if(yieldToPlayer(x,z)&&clear(q)){}
+   else if(Math.abs(x-player.x)>.015&&clear({x,z:player.z,a}))q.z=player.z;
+   else if(Math.abs(z-player.z)>.015&&clear({x:player.x,z,a}))q.x=player.x;
+   else {
+    // Give nearby walkers time and room to yield. Slide diagonally past them while preserving facing.
+    let helped=false;
+    if(helped&&clear(q)){}
+    else {
+     let moved=false;
+     for(let offset of [Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2]){
+      let b=a+offset,nx=player.x-Math.sin(b)*step*.78,nz=player.z-Math.cos(b)*step*.78;
+      if(clear({x:nx,z:nz,a})){q={x:nx,z:nz,a};moved=true;break}
+     }
+     if(!moved){player.a=a;player.speed=0;break}
+    }
+   }
   }
   Object.assign(player,q);
   if(vehicle){Object.assign(vehicle,q);placeBody(vehicle)}
@@ -206,26 +269,26 @@ function hail(kind='',pick=null){
  if(requested&&!pick&&(!kind||requested.type===kind)){releaseRide();toast('Vehicle released');return}
  let best=Infinity;
  if(!pick)for(const t of traffic){
-  if(!t.pose||!rideNames[t.type]||(kind&&t.type!==kind))continue;
+  if(!t.pose||(!rideNames[t.type]&&role!=='police')||(kind&&t.type!==kind))continue;
   let q=t.pose,d=dist(q,player);if(d>32)continue;
   let forward=(player.x-q.x)*Math.sin(player.a+cam)+(player.z-q.z)*Math.cos(player.a+cam);
   let score=d+(forward<0?4:0)+t.speedNow*.11+(d>7?6:0);
   if(score<best){best=score;pick=t}
  }
  if(!pick?.pose){toast('No '+(kind||'ride')+' within 32 m · Try a busier street');return}
- portraitMode=false;requested=pick;stopTime=35;
+ portraitMode=false;requested=pick;stopTime=role==='police'?55:35;
  if(dist(pick.pose,player)>7){player.a=Math.atan2(player.x-pick.pose.x,player.z-pick.pose.z);cam=0}
  toast('Stopping '+pick.type+' · T to release')
 }
 function stopPrompt(){
  let d=dist(player,requested.pose),ready=requested.speedNow<.1;
  if(!ready)return 'Stopping '+requested.type+'…';
- return d<=7?'E · Drive stopped '+requested.type:'Walk to '+requested.type+' · '+Math.round(d)+' m'
+ return d<=7?(role==='police'?'E · Check documents':'E · Drive stopped '+requested.type):'Walk to '+requested.type+' · '+Math.round(d)+' m'
 }
 function collectRide(){
  if(requested.speedNow>.1||dist(player,requested.pose)>7){toast(stopPrompt());return}
  const t=requested,q=t.pose;
- let v={type:t.type,x:q.x,z:q.z,a:q.a,c:q.c};
+ let v={type:t.type,x:q.x,z:q.z,a:q.a,c:q.c,damage:q.damage||0,damageEnd:q.damageEnd};
  dropBody(t);traffic.splice(traffic.indexOf(t),1);parked.push(v);placeBody(v);
  let side=(Math.sin(q.a)*q.z-Math.cos(q.a)*q.x)>0?-1:1;
  let w=extents[q.type][0]+.53;
@@ -235,7 +298,7 @@ function collectRide(){
    leaving.push({x,z,a:q.a-k*Math.PI/2,time:0,c:q.rider||'b68450'});moveBody(leaving.at(-1),x,z);break
   }
  }
- releaseRide();vehicle=v;Object.assign(player,{x:v.x,z:v.z,a:v.a,speed:0});cam=0;keysReset();toast('Driving '+v.type+' · E to park and exit')
+ releaseRide();impactLock=impactShake=0;vehicle=v;Object.assign(player,{x:v.x,z:v.z,a:v.a,speed:0});cam=0;keysReset();toast('Driving '+v.type+' · E to park and exit')
 }
 function leaveVehicle(){
  let v=vehicle;

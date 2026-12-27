@@ -61,7 +61,7 @@ function cityFixtures(){
 }
 function resetCrowds(){
  crowdCells.clear();staff.length=0;
- const place=(q,p)=>{let pos=findSpace(q);if(!pos)return;moveBody(p,pos.x,pos.z);staff.push(p)};
+ const place=(q,p)=>{let r=nearestStreet(q.x,q.z);if(r.dd<r.r.width/2+.65){let k=Math.sign((q.x-r.px)*r.nx+(q.z-r.pz)*r.nz)||1;let d=r.r.width/2+1.5;q={x:r.px+r.nx*k*d,z:r.pz+r.nz*k*d}}let pos=findSpace(q);if(!pos||roadEscape(pos))return;moveBody(p,pos.x,pos.z);staff.push(p)};
  for(let v of vendorSpots){
   place({x:v.x+Math.cos(v.a)*1.85,z:v.z-Math.sin(v.a)*1.85},{a:v.a+Math.PI/2,site:v.site,id:(v.i+3)%12});
  }
@@ -72,27 +72,83 @@ function resetCrowds(){
  for(let [i,p] of people.entries()){
   let q=roadPoint(p.r,p.p,p.off),s=findSpace(q);p.live=!!s;
   if(!s)continue;
-  moveBody(p,s.x,s.z);p.a=q.a+(p.dir<0?Math.PI:0);p.stride=i;p.wait=0;p.walk=false;p.id=(i*7)%12
+  moveBody(p,s.x,s.z);p.a=q.a+(p.dir<0?Math.PI:0);p.stride=i;p.wait=0;p.walk=false;p.blocked=0;p.yieldSide=0;p.escape=null;p.roadCheck=i%9*.035;p.mobile=true;p.id=(i*7)%12
  }
+}
+// Keep pedestrians who are crossing moving toward clear pavement. All moves still use
+// the same obstacle, vehicle and pedestrian checks as the player.
+function roadEscape(p){
+ let road=nearestStreet(p.x,p.z);
+ if(road.dd>road.r.width/2+.55)return null;
+ let side=Math.sign((p.x-road.px)*road.nx+(p.z-road.pz)*road.nz)||Math.sign(p.off)||1;
+ let d=road.r.width/2+1.1,fallback=null;
+ for(let k of [side,-side])for(let t of [0,2,-2,4,-4]){
+  let x=road.px+road.nx*d*k+road.dx*t,z=road.pz+road.nz*d*k+road.dz*t;
+  if(obstacle(x,z,.43))continue;
+  let n=nearestStreet(x,z);
+  if(n.dd>n.r.width/2+.45)return {x,z};
+  fallback??={x,z}
+ }
+ if(fallback)return fallback
+ return null
+}
+function yieldToPlayer(x,z){
+ let helped=false,k=cell(x,z);
+ for(let j=-4096;j<=4096;j+=4096)for(let i=-1;i<=1;i++){
+  for(let p of [...(crowdCells.get(k+j+i)||[])]){
+   if(!p.mobile||!p.live||Math.hypot(x-p.x,z-p.z)>.85)continue;
+   // Prefer the familiar side for the duration of the encounter.
+   let a=player.a,side=p.yieldSide||(((p.x-player.x)*Math.cos(a)-(p.z-player.z)*Math.sin(a))>=0?1:-1);
+   for(let k of [side,-side]){
+    let nx=p.x+Math.cos(a)*k*.16,nz=p.z-Math.sin(a)*k*.16;
+    if(Math.hypot(nx-x,nz-z)<=Math.hypot(p.x-x,p.z-z)||!footYieldClear(nx,nz,p))continue;
+    moveBody(p,nx,nz);p.yieldSide=k;p.wait=0;p.walk=true;p.stride+=.16;helped=true;break
+   }
+  }
+ }
+ return helped
+}
+function footYieldClear(x,z,p){
+ return !obstacle(x,z,.325)&&!crowdNear(x,z,.69,p)&&!contact(hull({x,z,a:0}),null,.07)&&Math.hypot(x-player.x,z-player.z)>.67
 }
 function stepPeople(dt){
  for(let p of staff)if(p.site?.vacated)crowdCells.get(p.cell)?.delete(p);
  for(let p of people){
-  if(!p.live||Math.abs(p.x-player.x)>95||Math.abs(p.z-player.z)>95)continue;
+  if(!p.live||Math.abs(p.x-player.x)>115||Math.abs(p.z-player.z)>115)continue;
   p.walk=false;
-  if(p.wait>0){p.wait-=dt;continue}
+  let dHero=dist(p,player);p.roadCheck-=dt;let road=p.escape;if(!road&&p.roadCheck<=0){road=roadEscape(p);p.roadCheck=.45}
+  if(road&&dist(p,road)<.5){
+   let n=nearestStreet(p.x,p.z);
+   if(n.dd>n.r.width/2+.35){p.r=n.r;p.p=clamp(n.start+n.along,.35,p.r.length-.35);p.off=(Math.sign((p.x-n.px)*n.nx+(p.z-n.pz)*n.nz)||1)*(n.r.width/2+1.6)}
+   p.wait=0;road=null
+  }
+  p.escape=road;
+  if(p.wait>0&&!road&&dHero>2.5){p.wait-=dt;continue}
   if(p.p<=.5||p.p>=p.r.length-.5)p.dir=p.p<=.5?1:-1;
-  let next=clamp(p.p+dt*p.speed*p.dir,.35,p.r.length-.35),q=roadPoint(p.r,clamp(next+1.3*p.dir,.02,p.r.length-.02),p.off);
-  let a=Math.atan2(p.x-q.x,p.z-q.z),step=dt*p.speed;
-  for(let offset of [0,.5,-.5,1,-1,1.56,-1.56]){
+  let next=clamp(p.p+dt*p.speed*p.dir,.35,p.r.length-.35);
+  let q=road||roadPoint(p.r,clamp(next+1.65*p.dir,.02,p.r.length-.02),p.off);
+  let a=Math.atan2(p.x-q.x,p.z-q.z),step=dt*p.speed*(road?1.55:1);
+  let side=p.yieldSide||((p.id%2)?1:-1);
+  if(dHero<2.7&&!vehicle){
+   let forward=(player.x-p.x)*Math.sin(a)+(player.z-p.z)*Math.cos(a);
+   if(forward<-.12||dHero<1.1){
+    let sideDot=(p.x-player.x)*Math.cos(player.a)-(p.z-player.z)*Math.sin(player.a);
+    let away=sideDot>=0?1:-1;
+    let nx=p.x+Math.cos(player.a)*away*step*1.3,nz=p.z-Math.sin(player.a)*away*step*1.3;
+    if(footYieldClear(nx,nz,p)&&Math.hypot(nx-player.x,nz-player.z)>dHero){p.a=Math.atan2(p.x-nx,p.z-nz);moveBody(p,nx,nz);p.walk=true;p.stride+=step;p.wait=0;continue}
+   }
+  }else if(dHero>3)p.yieldSide=0;
+  for(let offset of [0,side*.42,-side*.42,side*.92,-side*.92,side*1.5,-side*1.5,side*2.1,-side*2.1,Math.PI]){
    let x=p.x-Math.sin(a+offset)*step,z=p.z-Math.cos(a+offset)*step;
    if(!footClear(x,z,p))continue;
    moveBody(p,x,z);p.a=a+offset;p.stride+=step;p.walk=true;
-   if(dist(p,q)<2.3)p.p=next;
-   p.blocked=Math.abs(offset)>1.5?(p.blocked||0)+dt:0;break
+   if(!road&&dist(p,q)<2.5&&Math.abs(offset)<1.4)p.p=next;
+   p.blocked=Math.abs(offset)>1.4?(p.blocked||0)+dt:Math.max(0,p.blocked-dt*2);if(Math.abs(offset)>.3)p.yieldSide=Math.sign(offset);break
   }
-  if(!p.walk||p.blocked>1.5){p.wait=.4;p.dir*=-1;p.blocked=0}
-  if(p.walk&&p.id%4===0&&Math.floor(p.stride/16)!==Math.floor((p.stride-step)/16))p.wait=1.8
+  if(!p.walk)p.blocked+=dt;
+  if(p.blocked>1.2){p.escape=roadEscape(p);if(!p.escape){p.dir*=-1;p.blocked=0;p.yieldSide*=-1}}
+  // Leisure pauses belong on the pavement, never in a traffic lane.
+  if(p.walk&&p.id%4===0&&dHero>3&&Math.floor(p.stride/16)!==Math.floor((p.stride-step)/16)&&!roadEscape(p))p.wait=.5
  }
 }
 function drawStaff(inView){
@@ -102,7 +158,7 @@ function drawStaff(inView){
   person(o.x,o.z,o.a+.18*Math.sin(t),'968c65',0,false,o.id,o.snack?{item:o.snack,bite:(t/3)%1}:null)
  }
 }
-const boards=['सह्याद्री बुक्स','Deccan Vinyl','रंगोली साडीज','Katha Café','पुणेरी चहा','Monsoon Studio','तुळशी फुले','Peth Optics','Sundar Cycles','Camp Bakery','मोरया मिसळ','Jade Salon','माती कला','Kite & Loom','श्री स्वीट्स','East St. Shoes','वसंत भेळ','Copper Coffee','नवीन वस्त्र','City Camera','Asha Jewels','Lime Laundry','Tara Books','नक्षी','Neon Courtyard','Afterglow','EXIT   ↑','BAR  •  पेय','BEAT ROOM','KALYANI NAGAR','SIT  •  EAT','METRO   →'];
+const boards=['सह्याद्री बुक्स','Deccan Vinyl','रंगोली साडीज','Katha Café','पुणेरी चहा','Monsoon Studio','तुळशी फुले','Peth Optics','Sundar Cycles','Camp Bakery','मोरया मिसळ','Jade Salon','माती कला','Kite & Loom','श्री स्वीट्स','East St. Shoes','वसंत भेळ','Copper Coffee','नवीन वस्त्र','City Camera','Asha Jewels','Lime Laundry','Tara Books','नक्षी','PUBLIQ','L-7 CLUB','EXIT   ↑','BAR  •  पेय','BALLR','GILT','HER HIGHNESS','METRO   →'];
 function paintBoards(g){
  for(let [i,name] of boards.entries()){
   let x=3+(i%2)*252,y=3+Math.floor(i/2)*31.5;
@@ -119,6 +175,11 @@ function dressShop(x,z,w,d,h,t){
  const i=lot++,idx=(i*13+Math.floor(Math.abs(z)*3))%24,front=nearestStreet(x,z),dx=front.px-x,dz=front.pz-z;
  let a=Math.abs(dx)>Math.abs(dz)?Math.sign(dx)*Math.PI/2:dz>0?0:Math.PI;
  const width=Math.abs(dx)>Math.abs(dz)?d:w,depth=Math.abs(dx)>Math.abs(dz)?w:d;
+ // Selected facades have usable entrances, with actual doors and named map destinations.
+ if(i%6===1&&x>-420&&x<610&&z>-330&&z<220){
+  let px=x+Math.sin(a)*(depth/2+2),pz=z+Math.cos(a)*(depth/2+2),cafe=idx%4===3||idx%4===0;
+  places.push({id:'biz-'+i,name:boards[idx],short:boards[idx],kind:cafe?'restaurant':'shop',district:front.r.district,x:px,z:pz,action:cafe?'Enter restaurant':'Enter shop',desc:'Playable fictional storefront'});
+ }
  const X=x+Math.sin(a)*(depth/2+.09),Z=z+Math.cos(a)*(depth/2+.09),{B}=model(X,Z,a);
  let color=pal[i%8];
  box(x,0,z,w,h,d,color,0,true);

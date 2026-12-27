@@ -14,13 +14,13 @@ function syncControls(){
  $('lifeAction').hidden=!act;$('lifeAction').textContent=act;
  $('bag').textContent='Bag'+(life.bag.length?' · '+life.bag.length:'');
  $('jump').textContent=life.sitting?'Stand':'Jump';
- $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?'Drive':'Ride';
+ $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?(role==='police'?'Check':'Drive'):(role==='police'?'Stop':'Ride');
  $('touchF').textContent=room?'Menu':requested?'Release':'Use';
  $('touchF').hidden=!!vehicle&&!nearPlace();
  $('touchE').hidden=!!metro;
- $('mplace').textContent=room?room.name:vehicle?Math.round(Math.abs(player.speed)*3.6)+' km/h':$('street').textContent;
+ $('mplace').textContent=room?room.name:vehicle?Math.round(Math.abs(player.speed)*3.6)+' km/h'+(vehicle.damage>.02?' · '+Math.round(100*(1-vehicle.damage))+'%':''):$('street').textContent;
  $('cash').textContent='₹'+money;
- $('mInfo').textContent=room?'Kalyani Nagar':target()?target().name+' · '+Math.round(navDistance)+' m':'Free roam';
+ $('mInfo').textContent=room?(room.district||'Kalyani Nagar'):target()?target().name+' · '+Math.round(navDistance)+' m':'Jobs · Free roam';
  $('mealStatus').textContent=life.meal?foodList[life.meal.item][0]+'   '+(1+Math.floor(life.meal.t/1.52))+'/3':'';
  let night=clamp(Math.min((time%1440-1050)/105,1),0,1);
  if(time%1440<420)night=clamp((420-time%1440)/100,0,1);
@@ -38,16 +38,17 @@ function setupPad(){
  button('jump',jump);button('mMap',()=>showMap(false));button('mMenu',optionsMenu);button('device',optionsMenu);
  button('touchE',()=>{if(room||vehicle||requested)return enter();
   let actions=[['Scooter',()=>hail('scooter')],['Car',()=>hail('car')],['Auto',()=>hail('auto')]];
+  if(role==='police'){actions.unshift(['Nearest vehicle',()=>hail()],['Bus',()=>hail('bus')]);return workPanel('Traffic stop','Flag any passing vehicle. Approach it and tap Check.',actions)}
   let v=nearCar();if(v)actions.unshift(['Enter parked '+v.type,enter]);
   workPanel('Choose a vehicle','Stop a ride within 32 m. Approach it and tap Drive.',actions)
  });
  button('touchF',()=>requested?releaseRide():interact());
- button('mTask',()=>workPanel($('missionTitle').textContent,$('objective').textContent+' · '+$('missionDistance').textContent,[['View map',()=>showMap(false)]]));
+ button('mTask',openJobs);button('jobs',openJobs);
  function optionsMenu(){
   let opts=[['Graphics · '+quality,()=>workPanel('Graphics','Lower resolution can improve frame rate.',[['Low · 600',()=>{cap=600;quality='Low'}],['Medium · 900',()=>{cap=900;quality='Medium'}],['High · 1280',()=>{cap=1280;quality='High'}],['Auto',()=>{cap=compact()?790:1200;quality='Auto'}]])],
    ['Metro map',()=>showMap(true)],['Controls',()=>$('helpOverlay').classList.remove('hidden')],['Choose role or restart',()=>$('roleBtn').click()]];
-  if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time=time%1440<1100?1260:480}],['Front camera',()=>portraitMode=!portraitMode]);
-  if(room)opts.unshift(['Music '+(musicOn?'off':'on'),()=>{musicOn=!musicOn;music()}]);
+  if(!metro&&!room)opts.unshift(['Jobs',openJobs]);if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time=time%1440<1100?1260:480}],['Front camera',()=>portraitMode=!portraitMode]);
+  if(room?.kind==='club')opts.unshift(['Music '+(musicOn?'off':'on'),()=>{musicOn=!musicOn;music()}]);
   workPanel('Pune · '+roles[role].name,'₹'+money+' · Energy '+Math.round(energy)+'% · Reputation '+rep,opts)
  }
  const joy=$('stick'),knob=$('knob');
