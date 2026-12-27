@@ -1,10 +1,19 @@
-# Pune City Simulator V9
+# Pune City Simulator V10
 
 ## Play
 
 Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Choose Male or Female, select a start location and then choose a role. Each new run starts with ₹500. Use Resume in the role menu to keep your current run. Refreshing or selecting a role starts over. There is no cloud save.
 
-## New places and controls
+## Sound and characters
+
+Choose a role to enable game audio. On a phone use Menu → Sound. On desktop use Options → Sound. Effects and Music can each be set from Off to 100%. The browser stores these preferences when local storage is available. Switching tabs suspends playback.
+
+- Walk and run to hear alternating steps. Space or Jump adds a takeoff and landing. A gentle instrumental fades in on city walks and continues on both mall floors.
+- In a vehicle, listen for changes with speed, throttle and camera position. The impact sound follows collision strength.
+- The five clubs share two instrumental tracks. Dance movement and the floor lights follow the playback clock.
+- Use B on foot in the street to inspect the character. Nearby characters have detailed faces and hair, joint movement, fabric trim and shoes. Distant characters use simpler geometry.
+
+## Places and controls
 
 - At the entrance or inside any of the 29 simulated stations, use Nearby to choose a local destination or another station. On foot, press X when Nearby is shown. Choosing a route inside a concourse takes you outside. Follow the markers. Ramwadi offers Phoenix Marketcity and the airport. Mandai offers Dagdusheth Ganpati and the market. Kasarwadi has a playground. Landmarks use simplified models. Most local reference buildings are exterior visits.
 - Select Phoenix Marketcity on the start screen, then press F or Use to enter. Open the directory with F or Menu between shops. Select a shop and walk to its turquoise marker. Use the lift at the far end for food, cinema and arcade. Walk back through the main doors or press E or Leave.
@@ -44,15 +53,15 @@ Rotate to landscape for more space. Drag the larger left stick to walk and turn.
 
 ## Host the ZIP
 
-For an existing Vercel deployment linked to GitHub, extract the ZIP and upload the contents to the repository root. Replace matching files and commit to the connected production branch, normally main. Check the new deployment in Vercel. Keep index.html, its styles, scripts, horizon.jpg, pulse.mp3 and pune.png together. No build step, API key, package installation, map service or backend is required.
+For an existing Vercel deployment linked to GitHub, extract the ZIP and upload the contents to the repository root. Replace matching files and commit to the connected production branch, normally main. Check the new deployment in Vercel. Keep index.html, its styles, scripts, horizon.jpg and pune.png together. No build step, API key, package installation, map service or backend is required.
 
 - For GitHub Pages, publish from the main branch and root folder.
 - For Vercel, import the repository as a static project with the Other preset, leave build and install commands empty and use the repository root as the output.
-- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V9 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
+- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V10 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
 
 ## Geography and credits
 
-This is a compressed, hand-built 3D interpretation of Pune. The launch art is an illustration. The playable scene uses original generated texture art, simple geometry, simulated shadows and camera-facing trees. Characters use articulated limbs, role-specific clothing and a shared set of four AI-generated face textures. Distant traffic and pedestrians use simpler models. Some overlaps and transitions between levels of detail can still be visible. Real names and selected geographic reference points anchor the street layout. Roads, distances, buildings, station interiors, timing and traffic are approximate. The game does not import Google Maps imagery or provide street directions for travel. All assignments, document statuses, inspections, business interiors, menus, prices and fares are fictional. The named nightlife venues are game interpretations, not exact real premises or live business listings. No real business or individual is accused of wrongdoing.
+This is a compressed, hand-built 3D interpretation of Pune. The launch art is an illustration. The playable scene uses original generated texture art, simple geometry, simulated shadows and camera-facing trees. Characters use articulated limbs, role-specific clothing and a shared set of nine AI-generated face textures. Distant traffic and pedestrians use simpler models. Some overlaps and transitions between levels of detail can still be visible. Real names and selected geographic reference points anchor the street layout. Roads, distances, buildings, station interiors, timing and traffic are approximate. The game does not import Google Maps imagery or provide street directions for travel. All assignments, document statuses, inspections, business interiors, menus, prices and fares are fictional. The named nightlife venues are game interpretations, not exact real premises or live business listings. No real business or individual is accused of wrongdoing.
 
 Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an underground section from Shivajinagar through Swargate. Both lines share Civil Court (District Court). Kasba Peth lies between Civil Court and Mandai in the game. The diagram includes Range Hill as a simulated stop. It does not track live service.
 
@@ -75,7 +84,7 @@ Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an unde
 
 - pad.js and phone.css handle mobile controls and layout.
 - life.js and city.js handle street activities, meals, pedestrian movement and obstacles.
-- nightlife.js and pulse.mp3 provide the club scenes and original generated instrumental loop.
+- nightlife.js controls the club scenes. sound.js supplies the Web Audio mixer, timing, engine harmonics and jump effects. soundbank.js contains MP3 audio for local and hosted play, including the earlier club loop, a new dance track, lounge music, shoe steps, impact and engine recordings generated with Sound.
 
 - geography.js and streets.js contain map data, street geometry and traffic routes.
 - traffic.js handles braking, collision detection and vehicle handoffs.

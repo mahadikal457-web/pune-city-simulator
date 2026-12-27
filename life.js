@@ -6,7 +6,7 @@ const foodList={
 const life={clock:0},touchInput={forward:0,turn:0,gas:false,brake:false};
 let room=null,quality='Auto',cap=1000,musicOn=true;
 function resetLife(){
- room=null;document.body.classList.remove('inside');stopMusic();
+ room=null;document.body.classList.remove('inside');cityAudio.reset();walkPhase=0;strideBlend=0;
  Object.assign(life,{clock:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
  $('lifeAction').hidden=true;
 }
@@ -63,7 +63,7 @@ function sitStreet(){
 function jump(){
  if(paused()||!playing||vehicle||metro||life.meal)return;
  if(life.sitting)return sitStreet();
- if(life.height===0){life.vy=4.95;life.dance=false}
+ if(life.height===0&&!life.vy){cityAudio.jump();life.vy=4.95;life.dance=false}
 }
 function stepLife(dt){
  life.clock+=dt;life.alcohol=Math.max(0,life.alcohol-dt*.16);life.shopBag=Math.max(0,life.shopBag-dt);
@@ -73,7 +73,7 @@ function stepLife(dt){
  if(life.sitting)energy=Math.min(100,energy+dt*1.8);
  if(life.vy||life.height){
   life.vy-=dt*11;life.height=Math.max(0,life.height+life.vy*dt);
-  if(!life.height){life.vy=0;if(!room&&obstacle(player.x,player.z,.325)){let pos=findSpace(player,true);if(pos)Object.assign(player,pos)}}
+  if(!life.height){cityAudio.land();life.vy=0;if(!room&&obstacle(player.x,player.z,.325)){let pos=findSpace(player,true);if(pos)Object.assign(player,pos)}}
  }
  let m=life.meal;
  if(m){
@@ -102,16 +102,16 @@ function poseForPlayer(){
  if(life.meal)return life.meal;
  if(life.dance)return {dance:true};
  if(life.sitting)return {rest:true};
+ if(life.height)return {jump:true};
  if(life.phone)return {item:'phone'};
  if(life.shopBag>0)return {item:'bag'};
- if(life.height)return {jump:true};
  return null
 }
 // Local hand targets in metres. Model each food in the same coordinate system as the actor.
 function poseArms(r,look,pose,root,w,shoulder,front,id){
  const {limb,oval,form}=r,{shirt,skin}=look;
  const k=pose.item,phase=pose.bite||0,bite=Math.pow(Math.sin(phase*Math.PI),2),amount=pose.amount||1;
- const dance=pose.dance,beat=life.clock*Math.PI*4+id*1.2;
+ const dance=pose.dance,beat=(room?.beatTime??life.clock)*Math.PI*4+id*.13;
  let y=root+.24+bite*.402,z=-.392+bite*.19,x=k==='burger'?0:.117*(1-bite);
  if(k==='mastani'||k==='ice')y-=.115;
  if(k==='phone'){y=root+.29;z=-.37}
@@ -120,7 +120,11 @@ function poseArms(r,look,pose,root,w,shoulder,front,id){
  const cup=isDrink(k);
  for(let s of [-1,1]){
   let cap=[s*w,shoulder,front],elbow=[s*.284,root+.19,-.104],hand=[s*.255,root-.118,-.085];
-  if(dance){let h=Math.sin(beat+s*1.5);elbow=[s*.39,shoulder+.097*h,-.079];hand=[s*(.24+.116*h),shoulder+.29+.13*h,-.17]}
+  if(dance){
+   const h=Math.sin(beat*.5+s*1.5+id),raised=(id%3===0||s===1&&id%2===1);
+   elbow=[s*(.375+.045*h),shoulder+(raised?.017:-.19)+.066*h,-.093];
+   hand=raised?[s*(.287+.098*h),elbow[1]+.246+.025*h,-.176]:[s*(.214+.081*h),elbow[1]+.13*h,-.302]
+  }
   else if(pose.jump){elbow=[s*.36,root+.36,.08];hand=[s*.53,root+.48,-.14]}
   else if(k==='burger')hand=[s*.098,y,z];
   else if(k==='misal')hand=s===1?[.13-.1*bite,y,z+.076]:[-.097,root+.226,-.382];

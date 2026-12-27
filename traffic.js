@@ -209,7 +209,7 @@ function impact(q,step){
  const severity=clamp((speed-2.2)/25,.035,1);
  vehicle.damage=clamp((vehicle.damage||0)+severity*.27,0,1);vehicle.braking=true;
  vehicle.damageEnd=step>=0?-1:1;
- impactLock=.18+severity*.65;impactShake=severity;
+ impactLock=.18+severity*.65;impactShake=severity;cityAudio.crash(severity);
  if(other?.pose){other.hitPause=.45+severity*1.1;other.speedNow=0;other.pose.damage=clamp((other.pose.damage||0)+severity*.18,0,1);other.damage=other.pose.damage;other.damageEnd=Math.cos(other.pose.a-player.a)>0?1:-1;
   // A rear/front impact can nudge a stopped vehicle down its lane, only when there is space.
   if(other.r&&severity>.26){

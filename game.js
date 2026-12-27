@@ -140,7 +140,7 @@ for(const r of roads)for(const seg of r.segments){let a=nodeKey(seg.ax,seg.az),b
 function roadRoute(a,b){function nearestNode(p){let best=null,dd=Infinity;for(let k of graph.keys()){let [x,z]=k.split(',').map(Number),d=Math.hypot(x-p.x,z-p.z);if(d<dd){dd=d;best=k}}return best;}let start=nearestNode(a),end=nearestNode(b),visited=new Set(),d=new Map([[start,0]]),prev=new Map();while(true){let min=Infinity,u=null;for(const [k,v] of d)if(!visited.has(k)&&v<min){u=k;min=v;}if(u===null||u===end)break;visited.add(u);for(const [v,l] of graph.get(u)){if(min+l<(d.get(v)??Infinity)){d.set(v,min+l);prev.set(v,u)}}}if(!d.has(end))return [a,b];let list=[],k=end;while(k){let [x,z]=k.split(',').map(Number);list.unshift({x,z});if(k===start)break;k=prev.get(k)}return [a,...list,b];}
 initMap();configureRides();
 $('metroMapBtn').onclick=()=>showMap(true);$('mapScope').onclick=()=>{fullMap=!fullMap;refreshRoutes()};$('metroCancel').onclick=()=>{$('metroChooser').classList.add('hidden');keysReset()};
-function start(r){avatar=$('female').checked?'female':'male';deal=null;driverView=false;document.body.classList.remove('paying');impactLock=impactShake=0;promptClock=0;resetLife();portraitMode=false;scenic=false;document.body.classList.remove('scenic');metro=null;$('metroSign').classList.add('hidden');$('metroPanel').classList.add('hidden');$('metroChooser').classList.add('hidden');role=r;money=500;energy=100;rep=0;time=480;phase=0;cleared=false;signalClear=false;autoClear=false;completion.clear();waypoint=null;vehicle=null;parked.splice(0,parked.length,...initialParked.map(v=>({...v})));footprints.clear();cells.clear();let spawn=$('spawnAt').value,st=stById[spawn];stationContext=st?'metro-'+st.id:null;player=st?{x:st.entryX+Math.sin(st.entryA)*5.8,z:st.entryZ+Math.cos(st.entryA)*5.8,a:st.entryA,speed:0}:{x:-186.5,z:-65,a:Math.PI,speed:0};document.body.classList.remove('rail');resetWork();keysReset();
+function start(r){cityAudio.unlock();avatar=$('female').checked?'female':'male';deal=null;driverView=false;document.body.classList.remove('paying');impactLock=impactShake=0;promptClock=0;resetLife();portraitMode=false;scenic=false;document.body.classList.remove('scenic');metro=null;$('metroSign').classList.add('hidden');$('metroPanel').classList.add('hidden');$('metroChooser').classList.add('hidden');role=r;money=500;energy=100;rep=0;time=480;phase=0;cleared=false;signalClear=false;autoClear=false;completion.clear();waypoint=null;vehicle=null;parked.splice(0,parked.length,...initialParked.map(v=>({...v})));footprints.clear();cells.clear();let spawn=$('spawnAt').value,st=stById[spawn];stationContext=st?'metro-'+st.id:null;player=st?{x:st.entryX+Math.sin(st.entryA)*5.8,z:st.entryZ+Math.cos(st.entryA)*5.8,a:st.entryA,speed:0}:{x:-186.5,z:-65,a:Math.PI,speed:0};document.body.classList.remove('rail');resetWork();keysReset();
  if(spawn==='fort'||spawn==='default'&&role==='citizen'){
   Object.assign(player,{x:-18.4,z:-20.1,a:-1.29});
   waypoint=null
@@ -172,9 +172,30 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
 document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.key]=false});
 let promptClock=0;
-function update(dt){if(paused())return;if(deal){stepSale(dt);return}stepLife(dt);
+// Measure actual travel, including indoor and Metro movement, so blocking and
+// transitions cannot trigger phantom strides or a burst of sound.
+function update(dt){
+ if(paused())return;
+ const w=metro?metro.walk:player,x=w.x,z=w.z,space=room||metro,level=room?.floor;
+ simulate(dt);
+ if(vehicle||space!==(room||metro)||level!==room?.floor||deal||life.height||life.sitting||metro?.seated||life.dance||room?.fly>0||room?.film>0){
+  strideBlend=0;return
+ }
+ let len=Math.hypot(w.x-x,w.z-z);
+ if(!dt||len>dt*10||len<dt*.16){
+  strideBlend=Math.max(0,strideBlend-dt*9);return
+ }
+ const speed=len/dt,run=speed>5;
+ strideBlend=Math.min(1,strideBlend+dt*10);
+ // One foot plant each half-cycle. Lengthen the stride during sprints.
+ let before=Math.floor((walkPhase+Math.PI/2)/Math.PI);
+ walkPhase+=Math.sign(w.speed||1)*Math.PI*dt*Math.min(3.55,speed/(.89+.197*speed));
+ if(!space)cityAudio.walking();
+ if(before!==Math.floor((walkPhase+Math.PI/2)/Math.PI))cityAudio.foot(run)
+}
+function simulate(dt){if(deal){stepSale(dt);return}stepLife(dt);
  if(room){if(hall())updateHall(dt);else if(room.kind==='club')updateClub(dt);else updateBusiness(dt);if((toastTimer-=dt)<=0)$('toast').style.opacity=0;return}if(metro||vehicle||touchInput.forward||keys.w||keys.s||keys.arrowup||keys.arrowdown)portraitMode=false;if(metro){updateMetro(dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0;}return;}stepWork(dt);if(playing&&$('helpOverlay').classList.contains('hidden')&&$('bigMap').classList.contains('hidden')){let {forward,turn}=controls();if(life.sitting&&forward&&!life.meal)sitStreet();if(life.meal||life.sitting)forward=turn=0;let max=vehicle?(vehicle.type==='jcb'?14:vehicle.type==='scooter'?27:vehicle.type==='auto'?22:33):(keys.shift?8:4.2);if(vehicle&&keys.shift)max*=1.18;if(removal)forward=turn=0;if(!vehicle&&energy<15)max*=.76;impactLock=Math.max(0,impactLock-dt);impactShake=Math.max(0,impactShake-dt*2.8);if(vehicle){max*=1-.62*(vehicle.damage||0);if(impactLock>0)forward=0}
- let tgt=forward*max*(forward<0?.55:1),acc=vehicle?(forward?3.5:5):12;player.speed+=(tgt-player.speed)*Math.min(1,dt*acc);movePlayer(dt,turn);walkPhase+=dt*player.speed*(keys.shift?1.76:2.38);if(keys.q)cam+=dt*1.4;else if(keys.r)cam-=dt*1.4;else if(!vehicle)cam*=Math.pow(.22,dt);energy=Math.max(5,energy-dt*(Math.abs(player.speed)>4?.028:.004));time+=dt*1.25;stepTraffic(traffic,people,dt);}
+ let tgt=forward*max*(forward<0?.55:1),acc=vehicle?(forward?3.5:5):12;player.speed+=(tgt-player.speed)*Math.min(1,dt*acc);movePlayer(dt,turn);if(keys.q)cam+=dt*1.4;else if(keys.r)cam-=dt*1.4;else if(!vehicle)cam*=Math.pow(.22,dt);energy=Math.max(5,energy-dt*(Math.abs(player.speed)>4?.028:.004));time+=dt*1.25;stepTraffic(traffic,people,dt);}
 if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}
 if((promptClock-=dt)>0)return;promptClock=.095;let p=nearPlace(),v=nearCar(),pr=$('prompt');$('hail').hidden=!!vehicle;$('hail').textContent=requested?'Release · T':'Stop ride · T';if(requested){pr.style.display='block';pr.textContent=stopPrompt();pr.onclick=enter;return}if(compact()&&vehicle&&!p){pr.style.display='none';return}if(playing&&(p||v||vehicle)&&$('bigMap').classList.contains('hidden')){pr.style.display='block';if(p){pr.textContent=(compact()?'':'F · ')+actionLabel(p);pr.onclick=interact}else{pr.textContent=vehicle?'E · Exit vehicle':(compact()?'Enter ':'E · Enter ')+v.type;pr.onclick=enter}}else pr.style.display='none';}
 // Shorten the chase camera when a cart, wall or parked vehicle is behind the player.
@@ -243,6 +264,6 @@ function frame(now){
   if(now-hudAt>=130){updateHUD();if(!room&&!metro&&!compact()&&now-lastMap>260){drawMap($('map'));lastMap=now}hudAt=now}
   render(dt)
  }
- requestAnimationFrame(frame)
+ cityAudio.sync();requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame);

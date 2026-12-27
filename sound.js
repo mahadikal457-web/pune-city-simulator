@@ -1,0 +1,168 @@
+// One Web Audio graph, opened by a user gesture. Audio is optional for simulation.
+const cityAudio=(()=>{
+ let ctx,out,fx,engine,track,stepIndex=0,block=false,active=false;
+ const clips={},loading=new Set(),prefs={effects:1,music:.75};
+ try{
+  let stored=JSON.parse(localStorage.getItem('pune-mixer')||'{}');
+  for(let k in prefs)if([0,.25,.5,.75,1].includes(stored[k]))prefs[k]=stored[k]
+ }catch{}
+ musicOn=prefs.music>0;
+ function set(key,v){
+  prefs[key]=v;musicOn=prefs.music>0;
+  try{localStorage.setItem('pune-mixer',JSON.stringify(prefs))}catch{}
+  unlock();sync()
+ }
+ function options(){
+  let buttons=[];
+  for(let k of ['effects','music']){
+   let label=k==='effects'?'Effects':'Music';
+   buttons.push([label+' · '+(prefs[k]?prefs[k]*100+'%':'Off'),()=>{
+    workPanel(label,k==='effects'?'Footsteps, jumping, engines and impacts':'Clubs, shopping and walks',[0,.25,.5,.75,1].map(v=>[(prefs[k]===v?'✓  ':'')+(v?v*100+'%':'Off'),()=>{set(k,v);options()}]))
+   }])
+  }
+  buttons.push(['Mute all',()=>{set('effects',0);set('music',0)}],['Restore defaults',()=>{set('effects',1);set('music',.75)}]);
+  workPanel('Sound','Choose a volume. This browser remembers your settings.',buttons)
+ }
+ function gain(dest,amount=0){
+  let g=ctx.createGain();g.gain.value=amount;g.connect(dest);return g
+ }
+ function slide(param,v,seconds=.055){
+  if(param.lastGoal===v)return;
+  param.lastGoal=v;param.setTargetAtTime(v,ctx.currentTime,seconds)
+ }
+ function loadClip(name){
+  if(clips[name]||loading.has(name)||typeof soundBank==='undefined')return;
+  loading.add(name);
+  const data=atob(soundBank[name]),raw=new Uint8Array(data.length);
+  for(let i=0;i<data.length;i++)raw[i]=data.charCodeAt(i);
+  ctx.decodeAudioData(raw.buffer,b=>{clips[name]=b},()=>console.warn('Audio decode unavailable',name))
+ }
+ function unlock(){
+  if(document.hidden||block)return;
+  try{
+   if(!ctx){
+    const AudioAPI=window.AudioContext||window.webkitAudioContext;
+    if(!AudioAPI)return;
+    ctx=new AudioAPI();out=gain(ctx.destination);fx=gain(out,prefs.effects);
+    const silence=ctx.createBufferSource();silence.buffer=ctx.createBuffer(1,1,ctx.sampleRate);silence.connect(out);silence.start();
+    loadClip('shoes');loadClip('crash');loadClip('idle')
+   }
+   if(ctx.state!=='running')ctx.resume().catch(()=>{})
+  }catch(e){block=true;console.warn('Sound unavailable',e)}
+ }
+ function sample(name,offset,length,rate,amplitude,delay=0){
+  if(!clips[name]||!prefs.effects||!active||!ctx||block)return;
+  const s=ctx.createBufferSource(),env=gain(fx),t=ctx.currentTime+delay,end=t+length/rate;
+  s.buffer=clips[name];s.playbackRate.value=rate;s.connect(env);
+  env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(amplitude,t+.006);env.gain.setValueAtTime(amplitude,end-Math.min(.075,length*.32));
+  env.gain.linearRampToValueAtTime(0,end);s.start(t,offset,length);s.onended=()=>env.disconnect()
+ }
+ function thump(hz,amplitude,duration){
+  if(!active||!ctx||!prefs.effects||block)return;
+  const t=ctx.currentTime,s=ctx.createOscillator(),g=gain(fx);
+  s.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(0,t);s.frequency.exponentialRampToValueAtTime(hz*.39,t+duration);
+  g.gain.linearRampToValueAtTime(amplitude,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  s.connect(g);s.start();s.stop(t+duration+.01);s.onended=()=>g.disconnect()
+ }
+ function foot(run){
+  const offsets=[.051,.58,1.115,1.612,2.134,2.66,3.22,3.735];
+  let indoors=!!(room||metro),pitch=(run?1.16:.97)+(Math.random()-.5)*.1;
+  sample('shoes',offsets[stepIndex++%8],run?.235:.315,pitch,(run?.71:.48)*(indoors?.8:1));
+  if(run)thump(148,.055,.089)
+ }
+ function jump(){
+  sample('shoes',2.6,.41,1.24,.49);thump(192,.065,.11);
+  if(!ctx||!active||block||!prefs.effects)return;
+  const t=ctx.currentTime,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),e=gain(fx);
+  s.buffer=air();f.type='bandpass';f.frequency.value=330;f.frequency.linearRampToValueAtTime(1380,t+.27);
+  e.gain.linearRampToValueAtTime(.098,t+.117);e.gain.linearRampToValueAtTime(0,t+.36);
+  s.connect(f);f.connect(e);s.start(t,0,.37);s.onended=()=>e.disconnect()
+ }
+ function land(){
+  sample('shoes',.565,.38,.88,.73);sample('shoes',1.1,.28,1,.46,.062);thump(165,.18,.2)
+ }
+ function crash(severity){
+  sample('crash',.026,.2+1.18*severity,1.14-.21*severity,.18+severity*.8);
+  thump(127,.06+.29*severity,.1+severity*.27)
+ }
+ let noise;
+ function air(){
+  if(!noise){
+   noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+   const p=noise.getChannelData(0);for(let i=0;i<p.length;i++)p[i]=Math.random()*2-1
+  }
+  return noise
+ }
+ // Two coupled engine harmonics and filtered road noise. No new source per frame.
+ function buildMotor(){
+  const body=gain(fx),wind=gain(fx),filter=ctx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.value=600;filter.connect(body);
+  const rev=ctx.createOscillator(),firing=ctx.createOscillator(),sub=gain(filter,.18);
+  rev.type='triangle';rev.connect(gain(filter,.38));firing.type='sine';firing.connect(sub);
+  const roll=ctx.createBufferSource(),road=ctx.createBiquadFilter();roll.buffer=air();roll.loop=true;road.type='bandpass';road.Q.value=.55;
+  roll.connect(road);road.connect(wind);rev.start();firing.start();roll.start();
+  return {body,wind,rev,firing,roll,road,filter}
+ }
+ function motor(on){
+  if(!on){
+   if(engine){let m=engine;engine=null;
+    slide(m.body.gain,0,.027);slide(m.wind.gain,0,.027);
+    if(m.idle)m.idle.stop(ctx.currentTime+.2);
+    for(let s of [m.rev,m.firing,m.roll])s.stop(ctx.currentTime+.2);
+    m.roll.onended=()=>{m.wind.disconnect();m.body.disconnect()}
+   }
+   return
+  }
+  if(!engine)engine=buildMotor();
+  let m=engine,type=vehicle.type,bike=type==='scooter',auto=type==='auto',speed=Math.abs(player.speed);
+  const push=touchInput.gas||keys.w||keys.arrowup,gear=bike?0:Math.min(4,Math.floor(speed/6.8));
+  const rpm=(bike?78:auto?59:type==='jcb'?32:46)+speed*(bike?5:4.3)-gear*17+(push?19:0);
+  if(!m.idle&&clips.idle){
+   m.idle=ctx.createBufferSource();m.idle.buffer=clips.idle;m.idle.loop=true;
+   m.idle.connect(gain(m.filter,3.05));m.idle.start()
+  }
+  if(m.idle)slide(m.idle.playbackRate,Math.min(2.8,rpm/56+.115),.14);
+  slide(m.rev.frequency,rpm,.13);slide(m.firing.frequency,rpm*(auto?2.98:2.01),.092);
+  slide(m.filter.frequency,200+rpm*(auto?4:2.5));
+  slide(m.body.gain,(driverView?.88:1)*(.029+Math.min(speed,30)*.0013+(push?.014:0)));
+  slide(m.wind.gain,Math.min(.092,speed*.0028));slide(m.road.frequency,300+speed*25)
+ }
+ let lastWalk=-9;
+ function walking(){lastWalk=life.clock}
+ function silence(){
+  if(!track)return;
+  const old=track;track=null;slide(old.g.gain,0,.08);old.s.stop(ctx.currentTime+.46);old.s.onended=()=>old.g.disconnect()
+ }
+ function sync(){
+  if(!ctx||block)return;
+  active=playing&&!document.hidden;
+  slide(out.gain,active?.82:0,.028);
+  slide(fx.gain,active&&!paused()?prefs.effects:0,.045);
+  motor(!!(active&&vehicle&&!paused()&&prefs.effects));
+  let name='',level=0;
+  if(active&&musicOn&&prefs.music){
+   if(room?.kind==='club'){name=room.theme%2?'pulse':'dance';level=name==='dance'?.63:.54}
+   else if(room?.kind==='mall'){name='lobby';level=room.film>0?.065:.205}
+   else if(!room&&!metro&&!vehicle&&life.clock-lastWalk<4){name='lobby';level=life.clock-lastWalk<1.1?.095:0}
+  }
+  if(track&&track.name!==name)silence();
+  if(!name)return;
+  loadClip(name);if(!clips[name])return;
+  if(!track){
+   const s=ctx.createBufferSource(),g=gain(out);s.buffer=clips[name];s.loop=true;s.connect(g);s.start();track={s,g,name,epoch:ctx.currentTime}
+  }
+  slide(track.g.gain,level*prefs.music*((paused()||deal) ? .46 : 1),name==='lobby'?.34:.14)
+ }
+ function toggleMusic(){set('music',prefs.music?0:.75)}
+ function reset(){lastWalk=-9;stepIndex=0;silence()}
+ for(let name of ['pointerdown','touchend','keydown','click'])document.addEventListener(name,unlock,{capture:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{
+  if(!ctx||block)return;
+  if(document.hidden){active=false;out.gain.cancelScheduledValues(ctx.currentTime);out.gain.value=0;out.gain.lastGoal=0;ctx.suspend().catch(()=>{})}
+  else{unlock();sync()}
+ });
+ // The two club loops share a 120 bpm pulse. Read the playback clock once
+ // per scene so menu pauses and slow graphics never shift the dance beat.
+ function clubClock(){return track&&track.name!=='lobby'?ctx.currentTime-track.epoch:life.clock}
+ return {clubClock,sync,reset,options,toggleMusic,foot,jump,land,crash,walking,unlock}
+})();

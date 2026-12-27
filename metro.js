@@ -60,7 +60,7 @@ function updateMetro(dt){
    if(!blocked(w.x,z))w.z=clamp(z,-15,15.8)
   }
  }
- walkPhase+=Math.abs(w.speed)*dt*2.67;
+ 
  if(train)advanceRide(dt);time+=dt*.75
 }
 function stationGeometry(elevated,line){

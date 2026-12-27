@@ -2,12 +2,29 @@
 // works on a station bench, in traffic and in the open street.
 let portraitsReady=false;
 const wardrobe=['135675','953846','c26b31','146b61','d49049','327b90','6a477e','658656','c4c0a9','72402f','d19939','3b4876'];
-const skins=['b67550','b97954','905636','be8058'];
+const skins=['b97752','cc8962','996348','b6784f','ae704d','91553b','a56846','b9704f','945a41'];
+const faceOrder=[0,1,2,3,4,5,6,7,8,1,4,3];
+const hairTones=['211b19','201a19','252123','25191a','141417','191516','594d43','342622','1d191b'];
+const segments=[];
+function circlePoints(n){
+ return segments[n]||(segments[n]=Array.from({length:n},(_,i)=>[Math.cos(i*2*Math.PI/n),Math.sin(i*2*Math.PI/n)]))
+}
 function identity(c){return (parseInt(c,16)^(parseInt(c,16)>>>9))%12}
-function actor(x,z,a,scale,quality,up=0){
+function actor(x,z,a,scale,quality,up=0,twist=0,sway=0,gaze=0){
  const cs=Math.cos(a)*scale,sn=Math.sin(a)*scale;
- const P=(u,y,v)=>[x+u*cs+v*sn,y*scale+up,z-u*sn+v*cs];
+ // Counter-rotate hips, shoulders and neck along the spine.
+ const P=(u,y,v)=>{
+  if(twist||sway||gaze){
+   let h=Math.min(1,Math.max(0,(y-.62)*1.36)),r=twist*(h-.29)+gaze*Math.min(1,Math.max(0,(y-1.425)*10));
+   let dx=u+v*r-u*r*r*.5;v-=u*r+v*r*r*.5;u=dx+sway*Math.min(1,y*1.21)
+  }
+  return [x+u*cs+v*sn,y*scale+up,z-u*sn+v*cs]
+ };
  const n=[5,7,10][quality];
+ function curved(A,B,C,D,c,g,h){
+  let l=shade(c,g),r=shade(c,h);
+  batch.push(...A,...l,...B,...r,...C,...r,...A,...l,...C,...r,...D,...l)
+ }
  // Sweep a sequence of changing elliptical sections, with softer shading on rounded surfaces.
  function form(c,levels,sides=n){
   const base=typeof c==='string'?color(c):c;
@@ -15,14 +32,15 @@ function actor(x,z,a,scale,quality,up=0){
   for(let j=0;j<levels.length;j++){
    const [y,x,z,w,d]=levels[j],pts=[];
    for(let i=0;i<sides;i++){
-    const t=i*2*Math.PI/sides;
-    pts.push(P(x+w*Math.cos(t),y,z+d*Math.sin(t)))
+    const q=circlePoints(sides)[i];
+    pts.push(P(x+w*q[0],y,z+d*q[1]))
    }
    if(j){
     const slope=Math.min(.19,Math.max(-.18,(levels[j-1][3]-w)*2.5));
     for(let i=0;i<sides;i++){
      let k=(i+1)%sides,f=.876+.202*Math.cos((i+.5)*2*Math.PI/sides-a+1.92)+slope;
-     quad(previous[i],previous[k],pts[k],pts[i],shade(base,f))
+     if(quality===2)curved(previous[i],previous[k],pts[k],pts[i],base,.883+.182*Math.cos(i*2*Math.PI/sides-a+1.92)+slope*.72,.883+.182*Math.cos(k*2*Math.PI/sides-a+1.92)+slope*.72);
+     else quad(previous[i],previous[k],pts[k],pts[i],shade(base,f))
     }
     if(j===levels.length-1)for(let i=1;i<sides-1;i++)tri(pts[0],pts[i],pts[i+1],shade(base,1.06))
    }
@@ -39,47 +57,55 @@ function actor(x,z,a,scale,quality,up=0){
   let dir=norm(B.map((u,i)=>u-A[i]));
   let first=norm(cross(dir,Math.abs(dir[0])>.88?[0,0,1]:[1,0,0])),second=cross(dir,first);
   let ring=(p,r)=>Array.from({length:sides},(_,i)=>{
-   let t=2*Math.PI*i/sides,k=Math.cos(t)*r*depth,l=Math.sin(t)*r;
+   let q=circlePoints(sides)[i],k=q[0]*r*depth,l=q[1]*r;
    return P(p[0]+k*first[0]+l*second[0],p[1]+k*first[1]+l*second[1],p[2]+k*first[2]+l*second[2])
   });
   let ends=[ring(A,r),ring(B,s)],base=typeof c==='string'?color(c):c;
   for(let i=0;i<sides;i++){
-   let j=(i+1)%sides;quad(ends[0][i],ends[0][j],ends[1][j],ends[1][i],shade(base,.88+.205*Math.cos((i+.5)*2*Math.PI/sides+a)))
+   let j=(i+1)%sides;if(quality===2)curved(ends[0][i],ends[0][j],ends[1][j],ends[1][i],base,.89+.175*Math.cos(i*2*Math.PI/sides+a),.89+.175*Math.cos(j*2*Math.PI/sides+a));else quad(ends[0][i],ends[0][j],ends[1][j],ends[1][i],shade(base,.88+.205*Math.cos((i+.5)*2*Math.PI/sides+a)))
   }
   for(let i=1;i<sides-1;i++)tri(ends[1][0],ends[1][i],ends[1][i+1],base)
  }
  return {form,oval,limb,P,n,quality}
 }
 function head(r,id,bottom,v=0,style=''){
- const {form,oval,limb,P,quality}=r,f=id%4,skin=skins[f],hair=['211b1a','231a1a','262322','332021'][f],woman=f%2;
+ const {form,oval,limb,P,quality}=r,f=id%9,skin=skins[f],hair=hairTones[f],woman=f%2;
  const y=bottom;
  form(skin,[[y-.112,0,v+.036,.072,.071],[y+.053,0,v+.012,.059,.062]],7);
  if(quality===0){oval(skin,0,y+.115,v,.101,.139,.112);if(style==='helmet')oval('253244',0,y+.206,v+.013,.136,.12,.153);else oval(hair,0,y+.216,v+.019,.11,.075,.116);return}
- const profile=[[0,.044,.050,-.053],[.034,.076,.078,-.021],[.089,.093,.102,-.005],[.15,.096,.105,.002],[.20,.1,.105,.009],[.249,.082,.079,.016],[.27,.029,.039,.015]];
- form(skin,profile.map(([h,w,d,k])=>[h+y,0,v+k,w,d]),12);
+ // Height, half width, depth, centre, nose projection.
+ const profile=[[0,.042,.051,-.045,0],[.027,.068,.075,-.025,0],[.07,.087,.09,-.014,.005],[.095,.093,.097,-.01,.023],[.129,.096,.101,-.002,.009],[.157,.096,.103,.002,0],[.199,.098,.104,.007,0],[.239,.084,.087,.015,0],[.26,.048,.048,.014,0]];
+ form(skin,profile.map(([h,w,d,k])=>[h+y,0,v+k,w,d]),quality>1?12:8);
  if(portraitsReady){
-  // Wrap the face over the brow, cheeks and jaw. Each portrait occupies a quadrant.
   let prev;
-  const steps=quality>1?10:6;
+  const steps=quality>1?12:6;
   for(let j=0;j<profile.length-1;j++){
-   let [h,w,d,k]=profile[j],band=[];
+   let [h,w,d,k,nose]=profile[j],band=[],us=[];
    for(let i=0;i<=steps;i++){
-    const t=(i/steps-.5)*2.98,st=Math.sin(t),ct=Math.cos(t);
-    band.push(P(-(w+.002)*st,y+h,v+k-(d+.005)*ct))
+    const t=(i/steps-.5)*3.03,st=Math.sin(t),ct=Math.cos(t);
+    band.push(P(-(w+.002)*st,y+h,v+k-(d+.005)*ct-nose*Math.pow(ct,36)));
+    us.push((f%3+.5+.399*st)/3)
    }
    if(prev)for(let i=0;i<steps;i++){
-    let from=(f%2)*.5+.054+.392*i/steps,top=(f>>1)*.5+.488-h*1.815;
-    surface(prev[i],prev[i+1],band[i+1],band[i],8,1.01-.12*Math.abs(2*i/steps-1),from,top,.392/steps,(h-profile[j-1][0])*1.815)
+    let top=(Math.floor(f/3)+.981-h*3.93)/3;
+    surface(prev[i],prev[i+1],band[i+1],band[i],8,1.02-.19*Math.abs((2*i+1)/steps-1),us[i],top,us[i+1]-us[i],(h-profile[j-1][0])*3.93/3)
    }
    prev=band
   }
+ }else if(quality>1){
+  for(let side of [-1,1])oval('30241e',side*.038,y+.142,v-.098,.015,.006,.006,5);
+  oval(skin,0,y+.103,v-.108,.015,.027,.02,6);oval('7c4235',0,y+.054,v-.105,.027,.005,.006,5)
  }
  for(let s of [-1,1]){
   oval(skin,s*.094,y+.113,v+.014,.015,.033,.018,6);
   if(woman)oval('ecc271',s*.099,y+.076,v+.011,.009,.017,.009,5)
  }
  form(hair,[[y+.049,0,v+.078,.066,.043],[y+.112,0,v+.067,.096,.062],[y+.197,0,v+.036,.108,.094],[y+.25,0,v+.013,.09,.09]],12);
- oval(hair,0,y+.22,v+.01,.109,.069,.125,12);
+ form(hair,[[y+.165,0,v+.05,.1,.076],[y+.218,0,v+.012,.104,.109],[y+.246,0,v+.006,.099,.105],[y+.269,0,v+.011,.077,.08],[y+.281,0,v+.011,.028,.034]],12);
+ if(quality===2&&style!=='helmet'){
+  for(let side of [-1,1])limb(hair,[side*.089,y+.203,v-.032],[side*.094,y+.122,v-.023],.018,.008,.82,6);
+
+ }
  if(woman&&style&&style!=='helmet')oval(hair,0,y+.085,v+.14,.082,.079,.07);
  if(style==='helmet'){
   oval('1a2934',0,y+.205,v+.01,.139,.127,.151,12);
@@ -90,24 +116,46 @@ function head(r,id,bottom,v=0,style=''){
   oval(style==='police'?'242936':col,0,y+.22,v-.079,.13,.014,.127,12);
   if(style==='police')oval('b79250',0,y+.265,v-.135,.021,.021,.01)
  }else if(woman){
-  if(f===1)oval(hair,0,y+.155,v+.151,.081,.083,.072);
+  if(f===1){
+   let wave=Math.sin(life.clock*5)*.011;
+   oval(hair,0,y+.152,v+.123,.065,.061,.069);
+   form(hair,[[y-.184,wave,v+.19,.032,.022],[y-.083,wave,v+.196,.061,.048],[y+.071,0,v+.166,.065,.058],[y+.16,0,v+.137,.047,.045]],9);
+   oval('875034',0,y+.143,v+.164,.056,.023,.045,8)
+  }else if(f===7)oval(hair,0,y+.072,v+.149,.083,.07,.072);
   else form(hair,[[y-.187,0,v+.15,.061,.027],[y-.03,0,v+.136,.108,.039],[y+.143,0,v+.076,.106,.061]],10)
  }else{
-  oval(hair,-.026,y+.252,v-.006,.087,.045,.084,9)
+  if(f!==6){
+   oval(hair,-.023,y+.248,v-.02,.084,.05,.088,9);
+   if(quality===2)for(let i=-2;i<=2;i++)oval(hair,i*.034,y+.243-i*.004,v-.051+.002*i*i,.037,.034,.042,7)
+  }
  }
 }
 function outfit(c,hero,id){
- let club=room?.kind==='club',style=hero&&role!=='citizen'&&!club?role:'',f=hero?(avatar==='female'?1:0):id%4;
- let shirt=style==='police'?'eee9de':style==='municipal'?'fa932f':hero?(f?'ac4260':'32799a'):wardrobe[id];
+ let club=room?.kind==='club',style=hero&&role!=='citizen'&&!club?role:'',f=hero?(avatar==='female'?1:0):faceOrder[id%12];
+ let shirt=style==='police'?'eee9de':style==='municipal'?'fa932f':hero?(f?'ac4260':'32799a'):wardrobe[id%12];
  let pants=style==='police'?'816044':hero?'233753':['303547','34323c','45403a','e3c895'][id%4];
  if(club){shirt=['171a28','f3e8db','b22f75','254e74','6d47a1','f4bb8c','374e3f','d3c6f4','41495b','bb475f','2e2f32','d19c34'][hero?0:id%12];pants=['292d37','171923','313141','d7d3ce'][id%4]}
  return {style,shirt,pants,f,skin:skins[f],club}
 }
 function upperBody(r,root,v,look,id,hero,tilt){
  const {form,oval,limb,quality}=r,{shirt,style,f,skin}=look;
- let w=f%2?.181:f===2?.215:.199;
+ let w=f%2?.164:f===2?.209:.19;
  let s=root,h=s+.545,front=v-tilt;
- form(shirt,[[s,0,v,.16,.115],[s+.134,0,v,.157,.104],[s+.375,0,front,w,.124],[s+.49,0,front,w+.01,.102],[h+.024,0,front,.091,.075]]);
+ form(shirt,[[s,0,v,.167,.114],[s+.072,0,v,.164,.117],[s+.157,0,v-.007,f%2?.141:.156,.107],[s+.359,0,front,w,.127],[s+.453,0,front,w+.016,.121],[s+.51,0,front,w-.016,.093],[h+.024,0,front,.091,.075]]);
+ if(quality===2){
+  const trim=shade(color(shirt),.78),light=shade(color(shirt),1.17);
+  // Shoulder seams, folded collar, tailored hem and breast pocket.
+  form(trim,[[s+.012,0,v,.168,.116],[s+.024,0,v,.169,.116]]);
+  for(let side of [-1,1]){
+   limb(light,[side*.085,h+.005,front],[side*(w+.008),s+.473,front+.027],.009,.005,1,5);
+   if(!(f%2)||style)limb(trim,[side*.074,h+.018,front-.044],[side*.046,s+.447,front-.117],.032,.012,.57,6)
+  }
+  if(style||(!(f%2)&&!look.club)){
+   for(let j=0;j<4;j++)oval('ded9c5',0,s+.175+j*.078,v-.116-(tilt+.011)*(.25+.25*j),.005,.005,.004,5);
+   limb(trim,[.053,s+.38,front-.123],[.143,s+.38,front-.091],.009,.008,1,5);
+   if(style)oval('f4c465',-.102,s+.39,front-.118,.019,.025,.009,6)
+  }
+ }
  if(look.club){
   if(f%2){form(shirt,[[s-.30,0,v,.19,.135],[s+.01,0,v,.173,.12],[s+.26,0,front,.15,.106]]);if(quality){oval('e9d4a8',0,h-.01,front-.084,.067,.014,.018);for(let side of [-1,1])oval('e8bb68',side*.081,h+.14,front,.013,.026,.013)}}
   else if(quality){let trim=shade(color(shirt),1.38);for(let side of [-1,1])limb(trim,[side*.09,h,front-.07],[side*.025,s+.27,front-.124],.023,.013,1,5)}
@@ -119,9 +167,11 @@ function upperBody(r,root,v,look,id,hero,tilt){
    form('312c29',[[s+.023,0,v,.171,.121],[s+.067,0,v,.168,.123]]);
    for(const dy of [.22,.339])form(style==='municipal'?'ffefaa':'8ba6ac',[[s+dy,0,front,.2,.128],[s+dy+.03,0,front,.201,.128]])
   }else if(f%2&&!look.club){
-   const trim=['fbc47a','ed9c41','f1c47a','ffc8b7'][f];
-   for(let ss of [-1,1])limb(trim,[ss*.115,h-.012,front+.04],[ss*.068,s+.32,front-.138],.045,.033,.8,6);
-   limb(trim,[.109,h-.01,front+.069],[-.069,s-.12,v+.156],.061,.054,.5,6)
+   const trim=f===1?'daab74':f===5?'e2a29b':'f4cd97';
+   for(let ss of [-1,1])limb(trim,[ss*.115,h-.012,front-.067],[ss*.068,s+.32,front-.137],.034,.029,.74,6);
+   for(let side of [-1,1])limb(trim,[side*.068,s+.32,front-.137],[0,s+.291,front-.141],.03,.023,.63,6);
+   limb(trim,[.122,h-.01,front+.061],[.081,s+.295,front+.13],.046,.054,.63,7);
+   limb(trim,[.081,s+.295,front+.13],[.052,s-.195,v+.179],.055,.069,.55,7)
   }else{
    limb(trim,[0,s+.112,v-.109],[0,h-.02,front-.124],.009,.009,1,4)
   }
@@ -141,39 +191,82 @@ function upperBody(r,root,v,look,id,hero,tilt){
 }
 function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
  if(hero&&!metro)pose=poseForPlayer();
- const seated=hero&&life.sitting&&!metro,dancing=pose?.dance,beat=life.clock*4*Math.PI+id*1.2;
- if(dancing){a+=.34*Math.sin(beat*.5);x+=.11*Math.sin(beat*.5)}
+ const seated=hero&&life.sitting&&!metro,dancing=pose?.dance,beat=(room?.beatTime??life.clock)*4*Math.PI+id*.13;
+ if(dancing){a+=(.16+.035*(id%5))*Math.sin(beat*.5+id);x+=.096*Math.sin(beat*.5+id)}
  let d=metro?Math.abs(z-metro.walk.z):Math.hypot(player.x-x,player.z-z);
- let quality=hero||d<(cap<850?4:6)?2:d<(cap<850?10:16)?1:0;
+ let quality=hero||d<(cap<850?3.7:5.4)?2:d<(cap<850?9:14)?1:0;
  let look=outfit(c,hero,id),{f,style,shirt,skin,pants}=look;
  let scale=hero?1:(f%2?.91:.96)+.018*(id%5);
- let r=actor(x,z,a,scale,quality,hero&&!metro?life.height:0),{limb,oval,form}=r;
- let walk=!!stride,phaseStep=hero?walkPhase:stride*3.72+id;
- let move=walk?Math.sin(phaseStep):0,run=hero&&Math.abs(player.speed)>5;
- let bounce=walk?.038*Math.abs(move):.004*Math.sin(performance.now()*.002+id);
- let base=seated?.65:.878+bounce-(dancing?.096*Math.abs(Math.sin(beat)):0),tilt=pose?.bite?.04+.034*Math.sin(pose.bite*2*Math.PI):run?.114:walk?.049:.014;
- if(!metro)strip(x-.11,z-.046,x+.94,z+.45,.32,.079,'36323a');
+ let walk=hero?strideBlend:(stride?1:0),phaseStep=hero?walkPhase:stride*3.9+id;
+ const run=hero&&Math.abs((metro?metro.walk:player).speed)>5&&walk>0;
+ const move=walk*Math.sin(phaseStep),crossing=walk*Math.cos(phaseStep),breath=Math.sin(life.clock*2.5+id*1.6);
+ const twist=dancing?.22*Math.sin(beat):move*(run?.24:.155)+.014*breath;
+ const gaze=(hero?.043:.147)*Math.sin(life.clock*.97+id*5)*(1-walk)-twist*.45;
+ const floor=room?.kind==='club' ? .032 : (room||metro) ? .017 : .068;
+ let r=actor(x,z,a,scale,quality,floor+(hero&&!metro?life.height:0),twist,.023*crossing,gaze),{limb,oval,form}=r;
+ const bounce=(run?.076:.041)*crossing*crossing+.005*breath;
+ let base=seated?.65:.905-.027*walk+bounce-(dancing?.083*(.5+.5*Math.cos(beat)):0),tilt=pose?.bite?.04+.034*Math.sin(pose.bite*2*Math.PI):run?.119:.021+walk*.035;
+ if(!metro){
+  const shadeCol=color(room?'796f66':'564e4a'),center=[x,floor,z];
+  let pts=circlePoints(quality?12:6);
+  for(let i=0;i<pts.length;i++){
+   const q=pts[i],u=pts[(i+1)%pts.length];
+   tri(center,[x+.27*q[0]+.09*q[1],floor,z+.18*q[1]],[x+.27*u[0]+.09*u[1],floor,z+.18*u[1]],shadeCol)
+  }
+ }
  let {shoulder,w,front}=upperBody(r,base,0,look,id,hero,tilt);
- form(pants,[[base-.105,0,.024,.171,.112],[base+.035,0,0,.167,.116]]);
+ form(pants,[[base-.104,0,.016,.154,.101],[base-.036,0,.019,.176,.121],[base+.032,0,0,.167,.113]]);
+ if(quality===2&&!seated){
+  form('322926',[[base-.013,0,.007,.17,.123],[base+.014,0,.007,.169,.119]]);
+  for(let s of [-1,1])limb(shade(color(pants),1.29),[s*.038,base-.045,.141],[s*.124,base-.046,.104],.007,.007,1,5)
+ }
  for(let s of [-1,1]){
-  let sw=s*move,k=sw*(run?.414:.29),lift=walk?Math.max(0,s*Math.cos(phaseStep))*(run?.29:.154):0;
-  let ankle=[s*.102,.114+lift,-k+lift*.37],knee=[s*.099,.473+bounce+lift*.23,-.037-k*.5-lift*.7],hip=[s*.093,base-.012,.01];
+  const sw=s*move,k=sw*(run?.405:.295),lift=Math.max(0,s*crossing)*(run?.295:.122);
+  let ankle=[s*.098,.098+lift,-k+lift*.61],hip=[s*.092,base-.019,.01];
+  // Bend the knee forward as the heel is picked up.
+  const reach=Math.hypot(hip[1]-ankle[1],hip[2]-ankle[2]),flex=Math.sqrt(Math.max(.00024,.395*.395-reach*reach*.25));
+  let knee=[s*.099,(hip[1]+ankle[1])*.5+(hip[2]-ankle[2])*flex/reach,(ankle[2]+hip[2])*.5-(hip[1]-ankle[1])*flex/reach];
   if(seated){knee=[s*.113,.59,-.43];ankle=[s*.136,.113,-.516]}
-  if(dancing||pose?.jump){knee[2]-=.11;ankle[0]+=.066*s;ankle[1]+=pose.jump?.19:.056*Math.max(0,s*Math.sin(beat))}
-  limb(pants,hip,knee,.098,.073,1.1);
-  limb(pants,knee,ankle,.075,.052,1.1);
-  if(quality)oval(pants,...knee,.075,.082,.078,7);
-  oval(style?'211e1c':'3c3433',ankle[0],ankle[1]-.031,ankle[2]-.05,.067,.064,.135,7);
-  if(quality)oval(style?'1c1916':'e2dbc8',ankle[0],ankle[1]-.073,ankle[2]-.052,.069,.017,.136,7);
+  if(dancing){knee[2]-=.074;ankle[0]+=.064*s;ankle[1]+=.053*Math.max(0,s*Math.sin(beat))}
+  if(pose?.jump){
+   const tuck=Math.min(1,life.height*1.45);
+   knee[2]-=(s>0?.286:.085)*tuck;knee[1]+=(s>0?.18:.025)*tuck;
+   ankle[1]+=(s>0?.277:.2)*tuck;ankle[2]+=(s>0?-.13:.286)*tuck
+  }
+  limb(pants,hip,knee,.094,.068,1.12);
+  if(quality===2){
+   let calf=[ankle[0],knee[1]*.62+ankle[1]*.38,knee[2]*.62+ankle[2]*.38+.017];
+   limb(pants,knee,calf,.067,.072,1.12,8);limb(pants,calf,ankle,.072,.047,1.1,8);
+   limb(shade(color(pants),1.2),ankle,ankle.map((n,i)=>n+(calf[i]-n)*.107),.05,.053,1.14,7)
+  }else limb(pants,knee,ankle,.074,.052,1.1);
+  if(quality)oval(pants,...knee,.071,.078,.077,7);
+  const shoe=style?'241e1d':f%2?'dbd5c8':hero?'234052':'392f2b',ax=ankle[0],ay=ankle[1],az=ankle[2];
+  oval(shoe,ax,ay-.026,az-.046,.064,.059,.132,7);
+  if(quality){
+   oval(style?'1c1916':'eee4d3',ax,ay-.077,az-.049,.067,.018,.138,8);
+   if(quality===2)for(let j=0;j<3;j++)limb(style?'191717':'adada4',[ax-.029,ay+.022-j*.006,az-.066-j*.02],[ax+.029,ay+.022-j*.006,az-.066-j*.02],.004,.004,1,4)
+  }
   if(pose)continue;
-  let cap=[s*w,shoulder,front],elbow=[s*(w+.053),shoulder-.268,front+.046+k*.49],wrist=[s*(w+.038),shoulder-(run?.384:.51)+Math.abs(k)*.148,front-(run?.221:.067)+k*.85];
-  if(quality)oval(shirt,...cap,.078,.082,.086,8);
-  limb(look.club&&f%2?skin:shirt,cap,elbow,.075,.052);
-  limb(skin,elbow,wrist,.054,.032);
-  oval(skin,wrist[0],wrist[1]-.056,wrist[2]-.006,.035,.075,.047,7)
+  let cap=[s*w,shoulder,front],elbow=[s*(w+.043),shoulder-(run?.223:.281),front+.045+k*.52],wrist=[s*(w+.048),shoulder-(run?.268:.515)+Math.abs(k)*.144-k*(run?.51:.135),front-(run?.203:.052)+k*.92];
+  const sleeve=look.club&&f%2?skin:shirt;
+  if(quality)oval(sleeve,...cap,.073,.068,.08,8);
+  limb(sleeve,cap,elbow,.072,.053);
+  limb(skin,elbow,wrist,.054,.033);
+  if(quality===2){
+   const toward=(u)=>elbow.map((n,i)=>n+(wrist[i]-n)*u);
+   oval(skin,...elbow,.053,.056,.053,7);
+   limb(shade(color(sleeve),.83),toward(-.1),toward(.015),.058,.055,1,7);
+   if(s<0)limb(f%2?'cd9e62':'252525',toward(.82),toward(.93),.043,.041,1,8);
+   oval(skin,wrist[0]-.026*s,wrist[1]-.038,wrist[2]-.037,.016,.035,.015,6)
+  }
+  oval(skin,wrist[0],wrist[1]-(run?.022:.053),wrist[2]-(run?.037:.012),.036,run?.046:.07,.045,7)
  }
  if(pose)poseArms(r,look,pose,base,w,shoulder,front,id);
- if(f%2&&!hero&&!look.club)form(shirt,[[base-.293,0,0,.222,.17+Math.abs(move)*.062],[base-.13,0,0,.191,.149],[base+.065,0,0,.162,.116]])
+ if(f%2&&!style&&!look.club&&!seated){
+  let hem=.163+Math.abs(move)*.114;
+  form(shirt,[[base-.245,0,0,.204,hem],[base-.13,0,0,.191,.15+Math.abs(move)*.047],[base+.065,0,0,.167,.117]]);
+  if(quality)form('d3a570',[[base-.248,0,0,.205,hem+.001],[base-.236,0,0,.205,hem+.001]])
+ }
 }
 function human(x,z,a,c,stride=0,id=identity(c)){
  let hero=metro?x===metro.walk.x&&z===metro.walk.z:x===player.x&&z===player.z;
@@ -208,4 +301,4 @@ function seatedDriver(v,bike){
   }
  }
 }
-let walkPhase=0;
+let walkPhase=0,strideBlend=0;

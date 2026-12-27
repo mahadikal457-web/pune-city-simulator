@@ -5,14 +5,6 @@ const clubs=[
  {id:'gilt',name:'Gilt',x:509,z:-251,idx:29,theme:3,side:1},
  {id:'highness',name:'Her Highness',x:548,z:-251,idx:30,theme:4,side:1}
 ];
-let beatTrack;
-function stopMusic(){if(beatTrack)beatTrack.pause()}
-function music(){
- if(typeof Audio==='undefined')return;
- if(!beatTrack){beatTrack=new Audio('pulse.mp3');beatTrack.loop=true;beatTrack.volume=.38}
- if(!musicOn||room?.kind!=='club')return stopMusic();
- beatTrack.play().catch(()=>toast('Use Music to start audio'))
-}
 function clubStreet(){
  for(let c of clubs){
   let x=c.x,z=c.z+c.side*11,col=['48ded6','fa73aa','d29cfe','e7be55','a8c7ff'][c.theme],front=-c.side,angle=front===1?0:Math.PI;
@@ -34,14 +26,14 @@ function enterClub(c){
   room.crowd.push({x,z,id:(i+c.theme*3)%12,a:i<10?i*.99:i%2?-1.6:1.6,snack:i>=10})
  }
  Object.assign(player,{x:0,z:6,a:0,speed:0});time=21*60;cam=0;life.dance=false;life.phone=false;life.shopBag=0;portraitMode=false;
- document.body.classList.add('inside');keysReset();music();toast(c.name+' · Walk to the bar on the right')
+ document.body.classList.add('inside');keysReset();cityAudio.sync();toast(c.name+' · Walk to the bar on the right')
 }
 function exitClub(){
- $('prompt').onclick=interact;$('prompt').style.display='none';promptClock=0;Object.assign(player,room.returnPoint,{speed:0});room=null;life.dance=false;cam=0;portraitMode=false;stopMusic();
+ $('prompt').onclick=interact;$('prompt').style.display='none';promptClock=0;Object.assign(player,room.returnPoint,{speed:0});room=null;life.dance=false;cam=0;portraitMode=false;cityAudio.sync();
  document.body.classList.remove('inside');keysReset();toast('Back outside')
 }
 function clubActions(){
- workPanel(room.name,'Kalyani Nagar · ₹'+money,[[life.dance?'Stop dancing':'Dance',useLifeAction],['Order a drink',()=>buyFood(room)],[musicOn?'Mute music':'Play music',()=>{musicOn=!musicOn;music()}],['Leave club',exitClub]])
+ workPanel(room.name,'Kalyani Nagar · ₹'+money,[[life.dance?'Stop dancing':'Dance',useLifeAction],['Order a drink',()=>buyFood(room)],[musicOn?'Mute music':'Play music',cityAudio.toggleMusic],['Leave club',exitClub]])
 }
 function updateClub(dt){
  let axis=controls(),f=axis.forward;player.a-=axis.turn*dt*2.55;
@@ -58,12 +50,12 @@ function updateClub(dt){
   if(d<1.3&&d>.05){let x=c.x+(c.x-player.x)/d*dt*.7,z=c.z+(c.z-player.z)/d*dt*.7;
    if(Math.abs(x)<5.6&&z>-5.2&&z<6&&room.crowd.every(o=>o===c||Math.hypot(o.x-x,o.z-z)>.85)){c.x=x;c.z=z}}
  }
- walkPhase+=dt*player.speed*2.47;time+=dt*.6;
+ time+=dt*.6;
  let pr=$('prompt');pr.style.display='block';pr.textContent=player.x>4?'Order a drink':'Club menu';pr.onclick=interact;
  if(player.z>8)exitClub()
 }
 function drawClub(w,h){
- let t=life.clock,colors=[['32f5d3','c354fb','4754fe','26b8fc'],['ff6e4e','e03d99','ffaa4c','6940c1'],['7c48ea','35b7ff','ff8ad7','c2a4ff'],['ffd37a','a3883a','faf0cf','be7b25'],['fc9fd0','9eaefc','47ddbe','f3cdff']][room.theme]||['32f5d3','c354fb','4754fe','26b8fc'];
+ let t=room.beatTime=cityAudio.clubClock(),colors=[['32f5d3','c354fb','4754fe','26b8fc'],['ff6e4e','e03d99','ffaa4c','6940c1'],['7c48ea','35b7ff','ff8ad7','c2a4ff'],['ffd37a','a3883a','faf0cf','be7b25'],['fc9fd0','9eaefc','47ddbe','f3cdff']][room.theme]||['32f5d3','c354fb','4754fe','26b8fc'];
  let a=player.a+cam+(life.meal?2.7:0),back=life.meal?1.72:4;
  let eye=[clamp(player.x+Math.sin(a)*back,-8.3,8.3),life.meal?1.58:2.42,clamp(player.z+Math.cos(a)*back,-8.7,9.6)];
  let vp=mul(perspective(w/h),look(eye,[player.x,life.meal?1.36:1.22,player.z]));
@@ -152,7 +144,7 @@ function updateBusiness(dt){
    player.x=x;player.z=z;break
   }
  }
- walkPhase+=player.speed*dt*2.4;time+=dt*.7;
+ time+=dt*.7;
  let pr=$('prompt');pr.style.display='block';pr.textContent=room.kind==='shop'?'Browse items':'Restaurant menu';pr.onclick=interact;
  if(player.z>7.6)exitClub()
 }

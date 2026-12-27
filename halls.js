@@ -71,7 +71,7 @@ function updateHall(dt){
   if(Math.abs(z)>12.8||Math.hypot(p.x-player.x,z-player.z)<1.05||room.crowd.some(q=>p!==q&&Math.hypot(q.x-p.x,q.z-z)<1.1))p.dir*=-1;
   else{p.z=z;p.stride+=dt*1.2}
  }
- walkPhase+=dt*player.speed*2.4;time+=dt*.7;let u=hallNear();
+ time+=dt*.7;let u=hallNear();
  pr.style.display='block';pr.textContent=u?u.name:room.floor===2?'Terminal directory':room.floor?'Level 1 · Directory':'Ground · Directory';pr.onclick=interact
 }
 function drawHall(w,h){

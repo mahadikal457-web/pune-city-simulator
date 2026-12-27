@@ -50,7 +50,7 @@ function setupPad(){
   let opts=[['Graphics · '+quality,()=>workPanel('Graphics','Lower resolution can improve frame rate.',[['Low · 600',()=>{cap=600;quality='Low'}],['Medium · 900',()=>{cap=900;quality='Medium'}],['High · 1280',()=>{cap=1280;quality='High'}],['Auto',()=>{cap=compact()?790:1200;quality='Auto'}]])],
    ['Metro map',()=>showMap(true)],['Controls',()=>$('helpOverlay').classList.remove('hidden')],['Choose role or restart',()=>$('roleBtn').click()]];
   if(vehicle)opts.unshift(['Face forward',()=>cam=0]);if(!metro&&!room)opts.unshift(['Jobs',openJobs]);if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time=time%1440<1100?1260:480}],['Front camera',()=>portraitMode=!portraitMode]);
-  if(room?.kind==='club')opts.unshift(['Music '+(musicOn?'off':'on'),()=>{musicOn=!musicOn;music()}]);
+  opts.unshift(['Sound',cityAudio.options]);
   workPanel('Pune · '+roles[role].name,'₹'+money+' · Energy '+Math.round(energy)+'% · Reputation '+rep,opts)
  }
  const joy=$('stick'),knob=$('knob');
@@ -80,7 +80,7 @@ function setupPad(){
  canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>life.drag=null;
  window.addEventListener('blur',resetTouch);
  window.addEventListener('resize',()=>{resetTouch();syncControls()});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){resetTouch();keysReset();stopMusic()}else if(room)music()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){resetTouch();keysReset()}});
  document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
  for(let name of ['gesturestart','gesturechange','gestureend'])document.addEventListener(name,e=>{if(playing&&!paused())e.preventDefault()},{passive:false});
  document.addEventListener('touchmove',e=>{if(playing&&!paused()&&e.touches.length>1)e.preventDefault()},{passive:false})
