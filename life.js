@@ -140,9 +140,7 @@ function poseArms(r,look,pose,root,w,shoulder,front,id){
  if(!k)return;
  let a=.105*amount;
  if(['burger','vada','pizza','sandwich'].includes(k)){
-  let radius=k==='burger'?a*1.23:a;
-  for(let [dy,c,h] of [[-.035,'dd8839',.03],[-.008,'763e26',.026],[.012,'78a234',.012],[.023,'ffbf40',.01],[.045,'eda342',.038]])
-   oval(c,x,y+dy,z-.031,radius,h*amount,radius*.86,10)
+  snack15(r,k,x,y,z-.02,amount);
  }else if(k==='fruit'){
   form('e9d6b8',[[y-.055,x,z,.057,.057],[y+.027,x,z,.084,.084]]);
   for(let j=0;j<6;j++)oval(['df5649','ebad4e','8cb656'][j%3],x+.044*Math.sin(j),y+.027*amount,z+.044*Math.cos(j),.034,.036*amount,.034)

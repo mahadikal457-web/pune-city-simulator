@@ -11,6 +11,7 @@ function initArt(){
  function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
  function grain(amount,count=38000){for(let i=0;i<count;i++)rect(rand()*512,rand()*512,rand()*4,rand()*2,'rgba('+(rand()>.5?'255,225,195':'14,23,41')+','+rand()*amount+')')}
  function upload(){
+  window.v14Art=paper;window.v14ArtVersion=(window.v14ArtVersion||0)+1;
   if(soft){ink=new Uint32Array(g.getImageData(0,0,2048,2048).data.buffer);return}
   if(!tex)tex=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,paper);

@@ -43,9 +43,8 @@ function stepSale(dt){
 function drawSale(w,h){
  let {t,method}=deal,pay=ease(clamp(t/.82,0,1)),take=ease(clamp((t-1.04)/1.2,0,1));
  dynamic.length=0;batch=dynamic;let eye=[0,1.55,1.15],vp=mul(perspective(w/h),look(eye,[0,1.17,-.65]));
- box(0,0,-3,10,5,.25,'264045');box(0,0,-.35,5,.91,1.29,'794835');box(0,.91,-.35,5,.085,1.36,'e1bc88');
- for(let j=0;j<3;j++){box(0,1+j*.62,-2.75,7,.08,.4,'b99d79');for(let i=-7;i<=7;i++)box(i*.41,1.09+j*.62,-2.7,.31,.4,.23,['be614a','f0ae4e','5c9080','e5d5a7'][(i+7+j)%4])}
- let v=actor(0,-1.32,Math.PI,1,2),lookV=outfit('245856',false,4);
+ let accent=counter15();
+ let v=actor(0,-1.32,Math.PI,1,2),lookV=outfit(accent,false,4);
  upperBody(v,.88,0,lookV,4,false,.07);
  let arm=actor(0,0,0,1,2),skin=skins[avatar==='female'?1:0];
  function reach(origin,end,tone,sleeve){
@@ -56,7 +55,7 @@ function drawSale(w,h){
  if(t<1.05){reach([-.4,.81,.89],[-.2,1.114,z+.095],skin,'325c79');box(-.17,1.146,z,.19,.025,.32,method==='UPI'?'102633':'689566');box(-.17,1.173,z,.146,.009,.22,method==='UPI'?'6ce7dd':'c5dc8f')}
  let parcel=-.83+take*1.16;
  reach([.2,1.34,-1.29],[.19,1.15,-.82+.36*Math.sin(take*Math.PI)],lookV.skin,lookV.shirt);
- if(t>1){reach([.45,.81,.91],[.21,1.04,parcel+.19],skin,'325c79');box(.1,1.03,parcel,.32,.27,.24,'cf975e');box(.1,1.29,parcel,.34,.045,.25,'ffe1ac');box(.1,1.1,parcel+.124,.12,.12,.012,'427165')}
+ if(t>1){reach([.45,.81,.91],[.15,1.075,parcel+.045],skin,'325c79');let meal=Object.keys(foodList).find(k=>foodList[k][0]===deal.item);if(meal)snack15(arm,meal,.13,1.14,parcel,1.2);else{box(.1,1.03,parcel,.32,.27,.24,'cf975e');box(.1,1.29,parcel,.34,.045,.25,'ffe1ac');box(.1,1.1,parcel+.124,.12,.12,.012,'427165')}}
  gl.clearColor(.28,.23,.2,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uVP,false,vp);gl.uniform3fv(uEye,eye);gl.uniform3fv(uSky,[.55,.74,.85]);gl.uniform1f(uDay,1);
  bind(db);gl.bufferData(gl.ARRAY_BUFFER,dynamic.view(),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,dynamic.length/6);if(soft)softwareRender(vp,eye,w,h,false)
 }

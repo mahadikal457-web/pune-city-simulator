@@ -30,7 +30,7 @@ function loadStone(){
   }else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([152,121,97,255]));
   gl.activeTexture(gl.TEXTURE0)
  }
- upload();let img=new Image();img.onload=()=>upload(img);img.src='materials.jpg'
+ upload();let img=new Image();img.onload=()=>upload(img);img.src=window.v14Materials||'materials.jpg'
 }
 function finish13(a,b,c,d,n,gain=1,x=0,y=0,w=1,h=1){
  if(soft){surface(a,b,c,d,n===2?7:n===7?6:1,gain);return}

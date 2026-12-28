@@ -1,4 +1,6 @@
-# Pune City Simulator V14
+# Pune City Simulator V15
+
+See GRAPHICS-INTEGRATION.md for current graphics settings and model details. The gameplay guide below describes the inherited V14 controls.
 
 ## Play
 

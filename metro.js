@@ -183,6 +183,7 @@ function renderMetro(){
   human(p.x,p.z,p.a,'3489a9',p.speed?1:0)
  }
  for(const q of places)q.label.style.display='none';
+ if(window.inside15?.(eye,vp,3))return;
  bind(db);gl.bufferData(gl.ARRAY_BUFFER,dynamic.view(),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,dynamic.length/6);if(soft)softwareRender(vp,eye,w,h,false)
 }
 function toggleView(){if(!metro||metro.mode!=='train'||paused())return;metro.doorView=!metro.doorView;updateMetroHUD()}

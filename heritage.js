@@ -17,9 +17,9 @@ function init14(){
  image.onload=()=>{
   let c=document.createElement('canvas');c.width=c.height=2048;
   let ctx=c.getContext('2d');ctx.drawImage(image,0,0,2048,2048);
-  if(soft)pixels14=new Uint32Array(ctx.getImageData(0,0,2048,2048).data.buffer);
+  window.paper15=c;if(soft)pixels14=new Uint32Array(ctx.getImageData(0,0,2048,2048).data.buffer);
   else upload(c)
- };image.src='heritage.jpg'
+ };image.src=window.atlas15||'heritage.jpg'
 }
 function panel14(a,b,c,d,n,gain=1,x=0,y=0,w=1,h=1){
  let L=n%2*.5+.004+.492*x,T=Math.floor(n/2)*.5+.004+.492*y,R=L+w*.492,B=T+h*.492,i=-12-gain;
@@ -355,7 +355,7 @@ function makeShell14(){
  try{
   if(room.fort)fort14();else temple14();
   room.count14=batch.length/6;
-  if(soft)room.shell14=batch.view();
+  room.shell14=batch.view();if(soft){}
   else{
    room.buffer14=gl.createBuffer();bind(room.buffer14);gl.bufferData(gl.ARRAY_BUFFER,batch.view(),gl.STATIC_DRAW)
   }
@@ -400,6 +400,7 @@ function drawVisit(w,h){
  if(!fort)ritual14();
  for(let o of room.visitors){
   if((!fort&&room.focus==='idol')||Math.hypot(o.x-eye[0],o.z-eye[2])<.84)continue;
+  if(window.guest15?.(o))continue;
   person(o.x,o.z,o.a,['ba6331','304f76','f0b931','aa2c44','186353','eddbbd'][o.id%6],o.speed?life.clock:0,false,o.id);
   contact(o.x,o.z,0,.52,.43,.52)
  }
@@ -410,6 +411,7 @@ function drawVisit(w,h){
   if(y>0){for(let j=from+1;j<batch.length;j+=6)batch.data[j]+=y}
   else contact(player.x,player.z,0,.59,.48,.5)
  }
+ if(window.inside15?.(eye,vp,fort?1:2))return;
  if(soft){softwareRender(vp,eye,w,h,false);return}
  $('panorama').style.opacity=1;
  bind(db);gl.bufferData(gl.ARRAY_BUFFER,dynamic.view(),gl.DYNAMIC_DRAW);

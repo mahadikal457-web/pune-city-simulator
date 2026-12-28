@@ -283,7 +283,7 @@ function instances(points,make){
  if(!sunlight.inst){for(let p of points)make(p.x,p.z);return}
  let prev=batch;batch=new VertexStream();make(0,0);
  let mesh=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh);gl.bufferData(gl.ARRAY_BUFFER,batch.view(),gl.STATIC_DRAW);
- batches.push({points,mesh,n:batch.length/6,loc:gl.createBuffer(),data:new Float32Array(points.length*3)});
+ batches.push({points,src:batch.view().slice(),mesh,n:batch.length/6,loc:gl.createBuffer(),data:new Float32Array(points.length*3)});
  batch=prev
 }
 function drawInstances(eye,depth=false){
