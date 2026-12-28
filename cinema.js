@@ -41,7 +41,7 @@ function beginContact(){
  if(!contactData){contactBuffer=gl.createBuffer();contactData=new VertexStream()}
  contactData.length=0;
 }
-function contact(x,z,a,w,d,k){
+function contactShadow(x,z,a,w,d,k){
  if(!contactData||soft)return;
  let C=Math.cos(a),S=Math.sin(a),floor=inYard(x,z)?.099:.075;
  for(let i of [-1,1])for(let [u,v] of [[-i,-i],[i,-i],[i,i]])
@@ -353,7 +353,7 @@ function bus13(v){
 }
 function streetKitchen(x,z,a,i){
  let {B,pt,loft}=model(x,z,a);
- contact(x,z,a,2.24,1.64,.59);
+ contactShadow(x,z,a,2.24,1.64,.59);
  let aw=['862924','b05626','175647','1d4260','b72e3e'][i%5];
  for(let j=0;j<12;j++){
   let l=(j-6)*.266,r=l+.266;

@@ -78,7 +78,7 @@ function cover(x,z,w,d,h,t,v=0){
 }
 function foliage(eye){
  if(!soft&&typeof THREE!=='undefined'){
-  for(let t of trees)if(Math.hypot(eye[0]-t.x,eye[2]-t.z)<44)contact(t.x,t.z,0,1.94,1.92,.42);
+  for(let t of trees)if(Math.hypot(eye[0]-t.x,eye[2]-t.z)<44)contactShadow(t.x,t.z,0,1.94,1.92,.42);
   bhagwa();return
  }
  if(!artReady)return;
@@ -161,7 +161,7 @@ function streetVehicle(v){
  let {B,pt,loft}=model(x,z,a),gold='ffb20e',dark='191e2a',glass=soft?'415c70':[6.18,.27,.36],metal='c4ced0';
  function wheel(u,h,w,r,th){
   let count=near?(cap>1500?24:14):7;
-  if(near&&!soft){let center=pt(u,0,w);contact(center[0],center[2],a,.3,.48,.72)}
+  if(near&&!soft){let center=pt(u,0,w);contactShadow(center[0],center[2],a,.3,.48,.72)}
   const disc=(pos,r)=>Array.from({length:count},(_,k)=>{let t=2*Math.PI*k/count+(v.roll||0);return pt(pos,h+r*Math.sin(t),w+r*Math.cos(t))});
   let l=disc(u-th,r),q=disc(u+th,r);
   for(let i=0;i<count;i++){let j=(i+1)%count;quad(l[i],l[j],q[j],q[i],color(i>count/2?'11151c':'252932'))}

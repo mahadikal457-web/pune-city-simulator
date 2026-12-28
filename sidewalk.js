@@ -21,12 +21,15 @@ function footpathSpace(o){
   if(!inYard(x,z)&&pavementGap(x,z)>.57&&footClear(x,z))return {x,z}
  }
 }
+function laneCenter15(r,dir,type,slot){
+ const half=extents[type][0];
+ return r.oneway?clamp(slot,half+.34-r.width/2,r.width/2-half-.34):dir*clamp(r.width*.246,half+.13,r.width/2-half-.3)
+}
 function prepareLanes(fleet){
  for(const t of fleet){
   const r=t.r;
   if(t.type==='bus'&&r.width<9){t.type='auto';t.speed=10.5}
-  const half=extents[t.type][0];
-  t.lane=r.oneway?clamp(t.lane,half+.34-r.width/2,r.width/2-half-.34):t.dir*clamp(r.width*.246,half+.13,r.width/2-half-.3)
+  t.lane=laneCenter15(r,t.dir,t.type,t.lane)
  }
  // Shared segments must never be seeded twice with opposing queues.
  for(let j=fleet.length-1;j>=0;j--){
@@ -36,8 +39,15 @@ function prepareLanes(fleet){
 }
 function clearExit(t,j){
  let s=j.p+t.dir*(j.radius+extents[t.type][1]+.85);
+ // Close junctions can share a short storage lane. Don't demand space
+ // beyond the following stop line when checking whether we can exit.
+ for(const next of t.r.crossings){
+  if((next.p-j.p)*t.dir<=0)continue;
+  const stop=next.p-t.dir*(next.radius+extents[t.type][1]);
+  if((stop-j.p)*t.dir>0&&(s-stop)*t.dir>0)s=stop
+ }
  if(s<0||s>t.r.length)return true;
- const h=hull(roadPose(t,s),t.type),next=contact(h,t,.35);
+ const h=hull(t===ride?ridePose15(t.run,s):roadPose(t,s),t.type),next=contact(h,t,.35);
  return !next||next.speedNow>2.4
 }
 function onScreenQueue(t){

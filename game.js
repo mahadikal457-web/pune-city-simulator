@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.getElementById(s), canvas=$('game');
-const realGL=canvas.getContext('webgl',{antialias:true,alpha:true,powerPreference:'low-power'});const soft=!realGL;
+const realGL=canvas.getContext('webgl',{antialias:true,alpha:true,powerPreference:'high-performance'});const soft=!realGL;
 const ctx2=soft?canvas.getContext('2d',{alpha:true}):null;
 const gl=realGL||new Proxy({}, {get:(_,k)=>k==='getShaderParameter'?()=>true:k==='getAttribLocation'?()=>0:()=>({})});
 
@@ -15,19 +15,21 @@ initSun();initArt();init14();
 // Reuse the dynamic vertex allocation instead of allocating a large JS array and copying it every frame.
 class VertexStream {
  constructor(){this.data=new Float32Array(262144);this.length=0}
- push(...values){let end=this.length+values.length;if(end>this.data.length){let next=new Float32Array(Math.max(end,this.data.length*2));next.set(this.data);this.data=next}this.data.set(values,this.length);this.length=end}
+ room(k){let end=this.length+k;if(end>this.data.length){let next=new Float32Array(Math.max(end,this.data.length*2));next.set(this.data);this.data=next}}
+ vert(p,c){let i=this.length,d=this.data;d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];d[i+3]=c[0];d[i+4]=c[1];d[i+5]=c[2];this.length=i+6}
+ push(...values){this.room(values.length);this.data.set(values,this.length);this.length+=values.length}
  view(){return this.data.subarray(0,this.length)}
 }
 let vertices=new VertexStream(), dynamic=new VertexStream(), batch=vertices, solids=[];
 const paletteCache=new Map();const color=h=>{let c=paletteCache.get(h);if(c)return c;let n=parseInt(h.replace('#',''),16);c=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255];paletteCache.set(h,c);return c};
 const shade=(c,f)=>{let code=c[0]>=6?6:c[0]>=4?4:0;return [code+(c[0]-code)*f,c[1]*f,c[2]*f]};
-function tri(a,b,c,cl){batch.push(a[0],a[1],a[2],cl[0],cl[1],cl[2],b[0],b[1],b[2],cl[0],cl[1],cl[2],c[0],c[1],c[2],cl[0],cl[1],cl[2])}
+function tri(a,b,c,cl){batch.room(18);batch.vert(a,cl);batch.vert(b,cl);batch.vert(c,cl)}
 function quad(a,b,c,d,cl){tri(a,b,c,cl);tri(a,c,d,cl)}
 function box(x,y,z,w,h,d,cl,angle=0,solid=false){if(typeof cl==='string')cl=color(cl);let C=Math.cos(angle),S=Math.sin(angle);const R=(a,b,c)=>[x+a*C+c*S,y+b,z-a*S+c*C];let a=R(-w/2,0,-d/2),b=R(w/2,0,-d/2),c=R(w/2,0,d/2),d0=R(-w/2,0,d/2),e=R(-w/2,h,-d/2),f=R(w/2,h,-d/2),g=R(w/2,h,d/2),i=R(-w/2,h,d/2);quad(a,b,f,e,shade(cl,.83));quad(b,c,g,f,shade(cl,.67));quad(c,d0,i,g,shade(cl,1));quad(d0,a,e,i,shade(cl,.76));quad(e,f,g,i,shade(cl,1.08));if(solid)solids.push({x,z,w,d})}
 function pyramid(x,y,z,w,h,d,cl,n=4){if(typeof cl==='string')cl=color(cl);for(let i=0;i<n;i++){let a=i*2*Math.PI/n+Math.PI/4,b=(i+1)*2*Math.PI/n+Math.PI/4;tri([x+Math.cos(a)*w/2,y,z+Math.sin(a)*d/2],[x+Math.cos(b)*w/2,y,z+Math.sin(b)*d/2],[x,y+h,z],shade(cl,.72+.28*(i%3)/2));}}
 function plane(x,z,w,d,c,y=0){quad([x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],typeof c==="string"?color(c):c)}
 function tree(x,z,size=1){
- let hue=.81+Math.abs(Math.sin(x*z))*.25;
+ ({x,z}=vergePoint(x,z,.6));let hue=.81+Math.abs(Math.sin(x*z))*.25;
  trees.push({x,z,size:size*(1+Math.sin(z*2)*.2),hue});
  if(soft)box(x,0,z,.44*size,3.7*size,.39*size,'59392b')
 }
@@ -38,15 +40,15 @@ const places=[
 {id:'airport',name:'Pune Airport',short:'PNQ',x:628,z:-694,kind:'airport',district:'Lohegaon',action:'Enter terminal'},
 {id:'fc',name:'FC Road',short:'FC ROAD',x:-186,z:-60,kind:'shop',district:'Shivajinagar',action:'Shop at FC Road (₹60)',desc:'Street shopping',price:60},
 {id:'wada',name:'Shaniwar Wada',short:'WADA',x:0,z:-26,kind:'visit',district:'Shaniwar Peth',action:'Fort tickets · ₹20',desc:'Historic fort'},
-{id:'temple',name:'Dagdusheth Ganpati',short:'GANPATI',x:0,z:38,kind:'visit',district:'Budhwar Peth',action:'Enter for darshan · Free',desc:'Temple visit'},
-{id:'garden',name:'Garden Vada Pav',short:'VADA PAV',x:210,z:32,kind:'food',district:'Camp',action:'Enter Garden Vada Pav',desc:'Food stop',price:25},
-{id:'burger',name:'Camp Burger',short:'BURGER',x:210,z:118,kind:'food',district:'Camp',action:'Enter Camp Burger',desc:'Food stop',price:120},
+{id:'temple',name:'Dagdusheth Ganpati',short:'GANPATI',x:7,z:25,kind:'visit',district:'Budhwar Peth',action:'Enter for darshan · Free',desc:'Temple visit'},
+{id:'garden',name:'Garden Vada Pav',short:'VADA PAV',x:219,z:13,kind:'food',district:'Camp',action:'Enter Garden Vada Pav',desc:'Food stop',price:25},
+{id:'burger',name:'Camp Burger',short:'BURGER',x:217,z:102,kind:'food',district:'Camp',action:'Enter Camp Burger',desc:'Food stop',price:120},
 {id:'fashion',name:'Fashion Street',short:'FASHION ST',x:100,z:80,kind:'shop',district:'Camp',action:'Shop at Fashion Street (₹80)',desc:'Street market',price:80},
 {id:'signal',name:'Deccan Junction',short:'SIGNAL',x:-90,z:0,kind:'police',district:'Deccan',action:'Manage the traffic signal',desc:'Fictional traffic duty'},
 {id:'auto',name:'Camp Auto Stand',short:'AUTO STAND',x:100,z:0,kind:'police',district:'Camp',action:'Check permits and report fictional syndicate',desc:'Fictional transport investigation'},
 {id:'inspect',name:'Market Footpath',short:'INSPECT',x:0,z:80,kind:'municipal',district:'Old City',action:'Inspect and issue notice',desc:'Fictional municipal duty'},
 {id:'clear',name:'Service Lane',short:'CLEAR',x:100,z:160,kind:'municipal',district:'Camp',action:'Clear authorized obstruction',desc:'Fictional municipal duty'},
-{id:'mandaiMarket',name:'Mahatma Phule Mandai',short:'MANDAI MARKET',x:10,z:80,kind:'shop',district:'Mandai',action:'Browse Mandai market',desc:'Historic market',price:40},
+{id:'mandaiMarket',name:'Mahatma Phule Mandai',short:'MANDAI MARKET',x:18,z:95,kind:'shop',district:'Mandai',action:'Browse Mandai market',desc:'Historic market',price:40},
 {id:'streetFood',name:'FC Road street food',short:'FC STREET FOOD',x:-190,z:-43,kind:'food',district:'Shivajinagar',action:'Buy a snack (₹30)',desc:'Street cart',price:30},
 {id:'goodluck',name:'Goodluck Chowk',short:'GOODLUCK CHOWK',x:-190,z:65,kind:'visit',district:'Deccan',action:'Visit Goodluck Chowk',desc:'Street junction'},
 {id:'park',name:'Riverside Walk',short:'RIVER WALK',x:-90,z:-85,kind:'visit',district:'Deccan',action:'Take a morning walk',desc:'Recreation'}
@@ -64,7 +66,7 @@ function building(x,z,w,d,h){
  box(x,h+.31,z,w+.15,.33,d+.13,'d19965');
  if(rnd()>.55)box(x+2,h+.5,z,2,1.35,2,'434247')
 }
-const special=[{x:18,z:-27,r:25},{x:16,z:39,r:15},{x:225,z:32,r:16},{x:225,z:118,r:16},{x:118,z:98,r:17},{x:-195,z:-60,r:16},{x:17,z:80,r:15}];
+const special=[{x:18,z:-27,r:25},{x:17,z:25,r:15},{x:230,z:13,r:16},{x:228,z:102,r:16},{x:118,z:98,r:17},{x:-195,z:-60,r:16},{x:26,z:95,r:15}];
 special.push(...clubs.map(c=>({x:c.x,z:c.z+c.side*11,r:18})));special.push({x:705,z:-466,r:49});transitStops();tramRails();special.push(...busStops.map(p=>({...p,r:2.15})));garages(special);neighbourhoods(special);roadBuildings(special);drawLots();gatewayWorld();clubStreet();placeHooks();prepWork();
 buildMetroSurface();
 fort();
@@ -76,10 +78,10 @@ function food(x,z,w,d,cl){box(x,0,z,w,5,d,cl,0,true);
   box(x+side*(w/2+.69),2.52,z,1.48,.22,d+.29,'a94123')
  }
  box(x,5,z,w+1,.5,d+1,'e0ceb1');box(x-w/2-.1,2.8,z,.2,1.5,d*.85,'d3a64e');box(x-w/2-.7,2.5,z,1.4,.25,d+1,'a25039');box(x-w/2-.15,.5,z,.3,1.8,d*.75,'3f5550')}
-food(225,32,14,15,'bb9662');food(225,118,14,15,'a56855');food(-201,-60,12,15,'b2a18d');
+food(230,13,14,15,'bb9662');food(228,102,14,15,'a56855');food(-201,-60,12,15,'b2a18d');
 for(let i=0;i<5;i++){let x=116+i*5;box(x,0,98,4,1.5,4,'9e7855');pyramid(x,3,98,7,2.5,7,['bd5e4c','e5af48','5d9386'][i%3],4);for(let a of [-1,1])box(x+a*1.8,1.4,98,.18,1.8,.18,'7a6b5b')}
 // Octagonal market-inspired Mandai pavilion and market stalls.
-box(26,0,80,12,5,12,'8e8171',0,true);pyramid(26,5,80,16,6,16,'ae9879',8);box(26,10,80,4.2,4.5,4.2,'c1b49a');pyramid(26,14.5,80,6,3.5,6,'947c68',8);for(let i=0;i<4;i++){box(26+Math.cos(i*Math.PI/2)*5.6,0,80+Math.sin(i*Math.PI/2)*5.6,2.2,3.6,2.2,'6c665a')}
+box(26,0,95,12,5,12,'8e8171',0,true);pyramid(26,5,95,16,6,16,'ae9879',8);box(26,10,95,4.2,4.5,4.2,'c1b49a');pyramid(26,14.5,95,6,3.5,6,'947c68',8);for(let i=0;i<4;i++){box(26+Math.cos(i*Math.PI/2)*5.6,0,95+Math.sin(i*Math.PI/2)*5.6,2.2,3.6,2.2,'6c665a')}
 // park and footpath obstruction.
 for(let i=0;i<9;i++)tree(-76+i*2.3,-96,.8);
 function barricade(x,z){box(x,0,z,4,1.5,2.5,'c59e49');for(let i=-1;i<=1;i++)box(x+i*1.25,.5,z+1.26,.48,.8,.08,'db5f3e')}
@@ -126,7 +128,7 @@ for(let i=0;i<GEO.stations.length;i+=2){let st=GEO.stations[i],r=nearestStreet(s
 for(let v of curbBikes)if(!obstacle(v.x,v.z,.51)&&!parked.some(q=>Math.hypot(q.x-v.x,q.z-v.z)<2.6))parked.push(v);
 const initialParked=parked.map(v=>({...v}));let traffic=[],people=newPedestrians();people.forEach((p,i)=>p.id=i%12);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function car(v){vehicleMotion(v);if(window.auto15?.(v))return;if(v.service&&v.service!=='taxi')return serviceBody(v);let {x,z,a,type,c}=v;let W=type==='bus'?2.65:type==='scooter'?.9:type==='jcb'?2.4:type==='auto'?1.6:2.1,D=type==='bus'?9:type==='scooter'?2.4:type==='jcb'?4.4:type==='auto'?3.0:4.4;if(!metro&&!soft)contact(x,z,a,W*.81,D*.69,.69);else if(!metro){let dx=Math.sin(a)*D*.37,dz=Math.cos(a)*D*.37;strip(x-dx+.14,z-dz+.2,x+dx+.14,z+dz+.2,W*1.16,.073,'343b3d')}
+function car(v){vehicleMotion(v);if(window.auto15?.(v))return;if(v.service&&v.service!=='taxi')return serviceBody(v);let {x,z,a,type,c}=v;let W=type==='bus'?2.65:type==='scooter'?.9:type==='jcb'?2.4:type==='auto'?1.6:2.1,D=type==='bus'?9:type==='scooter'?2.4:type==='jcb'?4.4:type==='auto'?3.0:4.4;if(!metro&&!soft)contactShadow(x,z,a,W*.81,D*.69,.69);else if(!metro){let dx=Math.sin(a)*D*.37,dz=Math.cos(a)*D*.37;strip(x-dx+.14,z-dz+.2,x+dx+.14,z+dz+.2,W*1.16,.073,'343b3d')}
  const B=(dx,y,dz,w,h,d,col)=>box(x+dx*Math.cos(a)+dz*Math.sin(a),y,z-dx*Math.sin(a)+dz*Math.cos(a),w,h,d,col,a);if(v.damage>.035){let end=v.damageEnd||-1,bump=type==='scooter'?1.13:type==='auto'?1.58:type==='bus'?4.55:type==='jcb'?3.7:2.24;B(0,.43,end*bump,W*.63,.19,.07,'444044');if(v.damage>.35)B(W*.14,.63,end*(bump+.02),W*.28,.12,.08,'333237')}
  if((type==='auto'||type==='scooter'||type==='car')&&dist(v,player)<(cap<=650?(type==='auto'?24:17):type==='auto'?56:32)){if(type==="scooter")leanBike(v);else streetVehicle(v);return}
  if(type==='scooter'){B(0,.4,0,.7,.7,1.8,c);B(0,1.05,.45,.65,.18,.75,'363637');B(0,.12,-.8,.36,.55,.64,'292e2e');B(0,.12,.8,.36,.55,.64,'292e2e');B(0,1,-.8,.15,.65,.15,'555959');B(0,1.55,-.8,.9,.11,.15,'343c40');if(v.rider)seatedDriver(v,true)}else if(type==='bus'){if(!soft&&dist(player,v)<54)bus13(v);B(0,.35,0,W,2.9,D,'25844b');B(0,2.35,0,W+.02,.32,D+.015,'e4d4b2');for(let end of [-1,1]){B(0,1.62,end*(D/2+.035),W*.87,1.27,.08,'35495b');B(0,.86,end*(D/2+.04),W*.24,.18,.055,'e9be5c');B(0,1.61,end*(D/2+.085),.072,1.27,.028,'242833');for(let s of [-1,1])B(s*.99,.768,end*(D/2+.041),.35,.27,.11,end>0?'ff6324':'f9dfb5')}for(let z=-3.7;z<4;z+=1.55){for(let q of [-1,1])B(q*W/2,1.85,z,.06,.87,1.25,'556f75')}for(let q of [-1,1])for(let z of [-2.8,2.8])B(q*W*.48,.05,z,.45,.8,.9,'292d2d')}else{B(0,.35,0,W,.8,D,c);B(0,1.12,type==='auto'?.27:0,W*.87,.83,D*.52,type==='auto'?'efbf41':type==='jcb'?'d8a040':'4d686c');B(0,1.92,0,W*.9,.14,D*.56,type==='auto'?'e9be39':c);for(let side of [-1,1])for(let zz of [-1,1])B(side*W*.46,.05,zz*D*.32,.38,.65,.65,'292d2d');B(0,.7,-D*.51,W*.7,.24,.08,'f3e3b8');B(0,.65,D*.51,W*.7,.25,.08,'b94e41');if(type==='jcb'){let reach=removal&&vehicle===v?Math.max(0,dist(player,sites[workCount])-3.3)*Math.sin((2-removal)*Math.PI/2):0;
@@ -156,7 +158,7 @@ function canInteract(p){
 let stationContext=null;
 function nearPlace(){
  if(vehicle){let p=bays.find(q=>dist(q,player)<4.68);if(p)return p}
- let gate=!vehicle&&player.x>=-5.9&&player.x<9.5&&(Math.abs(player.z-38)<3.3?get('temple'):Math.abs(player.z+28)<2.72?get('wada'):null);
+ let gate=!vehicle&&player.x>=-5.9&&player.x<9.5&&(Math.abs(player.z-25)<3.3?get('temple'):Math.abs(player.z+28)<2.72?get('wada'):null);
  let list=places.filter(p=>canInteract(p)&&dist(player,p)<(p.idx!=null&&p.id.startsWith('biz-')?4.6:p.kind==='bus'?5.6:p.kind==='metro'?9:p.kind==='police'?11:p.kind==='municipal'?(role==='municipal'?11:5.5):8)).sort((a,b)=>dist(player,a)-dist(player,b));
  if(stationContext&&!list.some(p=>p.id===stationContext))stationContext=null;
  return list.find(p=>p===waypoint)||list.find(p=>p.id===activeTask()?.[0])||gate||list.find(p=>p.id===stationContext)||(role==='municipal'?list.find(p=>p.kind==='municipal'):null)||list[0]
@@ -177,7 +179,7 @@ $('metroMapBtn').onclick=()=>showMap(true);$('mapScope').onclick=()=>{fullMap=!f
 function start(r){toastTimer=0;$('toast').style.opacity=0;$('prompt').style.display='none';servicing=null;document.body.classList.remove('service12');ride=null;resetFollow();resetTown();$('busHud').hidden=true;document.body.classList.remove('riding');cityAudio.unlock();avatar=$('female').checked?'female':'male';deal=null;driverView=false;document.body.classList.remove('paying');impactLock=impactShake=0;promptClock=0;resetLife();portraitMode=false;scenic=false;document.body.classList.remove('scenic');metro=null;$('metroSign').classList.add('hidden');$('metroPanel').classList.add('hidden');$('metroChooser').classList.add('hidden');role=r;money=500;energy=100;rep=0;time=480;phase=0;cleared=false;signalClear=false;autoClear=false;completion.clear();waypoint=null;vehicle=null;parked.splice(0,parked.length,...initialParked.map(v=>({...v})));footprints.clear();cells.clear();let spawn=$('spawnAt').value,st=stById[spawn];stationContext=st?'metro-'+st.id:null;player=st?{x:st.entryX+Math.sin(st.entryA)*5.8,z:st.entryZ+Math.cos(st.entryA)*5.8,a:st.entryA,speed:0}:{x:-186.5,z:-65,a:Math.PI,speed:0};document.body.classList.remove('rail');resetWork();keysReset();
  if(spawn==='fort'||spawn==='temple'){
   waypoint=null;
-  Object.assign(player,{x:-5,z:spawn==='fort'?-28:38,a:-Math.PI/2})
+  Object.assign(player,{x:-5,z:spawn==='fort'?-28:25,a:-Math.PI/2})
  }else if(spawn==='default'&&role==='citizen'){
   Object.assign(player,{x:-17.7,z:-17.86,a:-1.17});
   waypoint=null
@@ -188,7 +190,7 @@ function start(r){toastTimer=0;$('toast').style.opacity=0;$('prompt').style.disp
  }
  if(['mall','airport'].includes(spawn)){let d=get(spawn);Object.assign(player,{x:d.x,z:d.z+6.3,a:0})}
  if(spawn==='night'||clubs.some(c=>c.id===spawn)){let c=clubs.find(c=>c.id===spawn)||clubs[0];Object.assign(player,{x:c.x,z:c.z-c.side*4,a:c.side===-1?0:Math.PI});time=1260}
- if(['garden','burger','streetFood'].includes(spawn)){let p=get(spawn);Object.assign(player,{x:p.x+(p.x>0?4:-2.5),z:p.z,a:p.x>0?-Math.PI/2:Math.PI/2});waypoint=null}
+ if(['garden','burger','streetFood'].includes(spawn)){let p=get(spawn);Object.assign(player,{x:p.x+(p.x>0?1:-2.5),z:p.z,a:p.x>0?-Math.PI/2:Math.PI/2});waypoint=null}
  if(spawn==='rasta'||spawn==='kasbagalli'){
   let r=roads.find(x=>x.name===(spawn==='rasta'?'Rasta Peth Road':'Kasba Peth Lane'));
   let p=roadPoint(r,spawn==='rasta'?149:54,r.width*.5+.9);Object.assign(player,{x:p.x,z:p.z,a:p.a})
@@ -255,8 +257,13 @@ function followDistance(a){
  for(let st of GEO.stations)shorten({x:st.entryX,z:st.entryZ},3.65);
  for(let v of vendorSpots)if(!v.site?.gone)shorten(v,2.02);
  for(let v of parked)if(v!==vehicle)shorten(v,extents[v.type][1]);
+ for(const t of traffic)if(t.pose){
+  const q=t.pose,[w,l]=extents[t.type],sin=Math.abs(Math.sin(a-q.a)),cos=Math.abs(Math.cos(a-q.a));
+  const u=q.x-player.x,v=q.z-player.z,behind=u*x+v*z;
+  if(behind>0&&Math.abs(u*z-v*x)<w*cos+l*sin+.3)back=Math.min(back,behind-l*cos-w*sin-.35)
+ }
  for(let k=1;k<back;k+=.5)if(obstacle(player.x+x*k,player.z+z*k,.44,1)){back=k-.5;break}
- return Math.max(vehicle?4:1.65,back)
+ return Math.max(vehicle?2.1:.65,back)
 }
 function render(dt){let scale=Math.min(quality==='Ultra'?Math.max(1.4,devicePixelRatio||1):devicePixelRatio||1,quality==='Ultra'?2:1.15,Math.min(cap,soft?900:1920)/Math.max(innerWidth,innerHeight)),w=Math.max(1,Math.floor(innerWidth*scale)),h=Math.max(1,Math.floor(innerHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}if(deal){drawSale(w,h);return}if(room){if(room.heritage)drawVisit(w,h);else if(hall())drawHall(w,h);else if(room.kind==='club')drawClub(w,h);else drawBusiness(w,h);return}if(metro){renderMetro();return;}let close=(portraitMode||life.meal)&&!vehicle,a=player.a+cam+(life.meal?2.65:close?Math.PI:0),back=life.meal?1.54:close?1.1:followDistance(a),eye=[player.x+Math.sin(a)*back,close?(life.sitting?1.26:1.53):vehicle?4.3:1.49+back*.184,player.z+Math.cos(a)*back],tgt=[player.x-Math.sin(a)*9,close?(life.meal?-.34:-.19):back<3?-.28:vehicle?1.6:1.49,player.z-Math.cos(a)*9],m=mul(perspective(w/h),look(eye,tgt));let sky=[.95,.84,.74],light=1;
  if(vehicle&&!driverView&&!ride&&!servicing){
@@ -277,7 +284,7 @@ function render(dt){let scale=Math.min(quality==='Ultra'?Math.max(1.4,devicePixe
  if(servicing){[eye,tgt]=serviceView();a=Math.atan2(eye[0]-tgt[0],eye[2]-tgt[2]);m=mul(perspective(w/h),look(eye,tgt))}
  else m=follow11(eye,tgt,dt,close,inside,w/h);
  if(!vehicle&&!ride&&!servicing&&!close&&Math.sin(a)<-.68&&player.x<9){
-  let f=player.z<0,z=f?-28:38;
+  let f=player.z<0,z=f?-28:25;
   let k=clamp((14-Math.abs(player.z-z))/8,0,1)*clamp((player.x+18)/9,0,1)*clamp((-Math.sin(a)-.68)/.25,0,1);
   if(k>0){
    let gap=(f?7:12)-player.x;
@@ -294,18 +301,14 @@ if(inside)cockpit();if(ride){if(ride.view)car({...player,type:'bus'});else busIn
 for(let v of parked)if(!(inside&&v===vehicle)&&inView(v,6)&&dist(v,player)<145){if(v===vehicle)v.braking=impactLock>0||touchInput.brake||keys.s;car(v)}
 selectable.length=0;
 for(const t of traffic){let q=trafficPose(t);if(!q||!inView(q,7)||dist(q,player)>(cap<=650?85:soft?93:155))continue;
- let rel=(q.x-player.x)*dx+(q.z-player.z)*dz,side=(q.x-player.x)*dz-(q.z-player.z)*dx;
- if(ride&&intersects(hull(q),hull(player,'bus'),.32))continue;
  q.braking=t===requested||t.speedNow<1.5||t.braking;
- let span=q.type==='bus'?4.5:q.type==='car'?2.12:1.37;
- if(!inside&&rel>-.25&&rel<back+span&&Math.abs(side)<.87+span*Math.abs(Math.sin(a-q.a)))continue;
  if(!ride&&!vehicle&&(!t.service||role==="police")&&(role==='police'||rideNames[t.type]||t.type==='bus')&&dist(q,player)<=32){
   let b=project(m,q.x,1,q.z);if(b)selectable.push({t,x:b[0],y:b[1],r:Math.max(14,innerHeight*1.18/Math.max(1,Math.hypot(q.x-eye[0],q.z-eye[2])))})
  }
  car(q)}
 rideMarker(m);
 for(const d of leaving)if(!d.fall)human(d.x,d.z,d.a,d.c,d.time);
-drawStrays(inView);drawStaff(inView);drawFalls();drawActivity(inView);drawServices(inView);for(const q of people)if(!q.fall&&q.live&&inView(q,1.4)&&dist(q,player)<(cap<=650?25:cap<=800?32:soft?42:62))human(q.x,q.z,q.a,q.c,q.walk?q.stride:0,q.id);
+drawStrays(inView);drawCrowd15(inView);drawFalls();drawActivity(inView);drawServices(inView);
 for(const v of vendorSpots)if(inView(v,6)&&dist(v,player)<75){
  if(!v.site)staticStall(v.x,v.z,v.a,v.i);
 

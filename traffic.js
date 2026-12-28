@@ -61,9 +61,14 @@ function assignPose(t,q,p,offset,h){
  t.p=p;t.offset=offset;t.pose={...q,roll:t.roll,signal:t.signal,pace:t.speedNow,service:t.service,lean:clamp(-bend*2,-.22,.22),type:t.type,c:t.type==='auto'?'303432':t.c,rider:t.rider,damage:t.damage||0,damageEnd:t.damageEnd};placeBody(t,h)
 }
 function spawnCar(t,p,initial=false){
+ // Roads that end at another street have no outgoing segment at that node.
+ // Start the reverse stream beyond the intersection instead of inside it.
+ if(t.dir<0&&t.r.endClearance)p=Math.min(p,t.r.length-t.r.endClearance-extents[t.type][1]);
  let q=roadPose(t,p),h=hull(q,t.type);
+ if(t.r.name==='Karve Road'&&t.dir<0&&Math.abs(p-t.r.segments[5].start-25)<29||
+    t.r.name==='Laxmi Road'&&t.dir>0&&p<51)return false;
  if(t.r.crossings.some(j=>Math.abs(j.p-p)<j.radius+h.l))return false;
- if(contact(h,t,.48)||hitsCrowd(h)||dist(q,player)<(initial?3.8:9)||(!vehicle&&intersects(h,hull(player))))return false;
+ if(ride?.preview?.some(b=>intersects(h,b,.35))||contact(h,t,.48)||hitsCrowd(h)||dist(q,player)<(initial?3.8:9)||(!vehicle&&intersects(h,hull(player))))return false;
  t.checked=false;t.documents=null;t.stuck=0;t.recovery=0;t.hitPause=0;t.damage=0;t.damageEnd=0;t.speedNow=initial?t.speed*.72:3;t.cooldown=0;assignPose(t,q,p,0,h);return true
 }
 function resetFleet(){
@@ -99,20 +104,28 @@ function retire(t){
 let flowTime=0;
 for(const r of roads){
  r.crossings=[];
+ const [x,z]=r.p.at(-1);
+ const links=roads.filter(o=>o!==r&&o.p.some(([u,v])=>u===x&&v===z));
+ r.endClearance=links.length?Math.max(...links.map(o=>o.width*.5))+6:0;
  for(const s of r.segments){
   const others=roads.filter(b=>b!==r&&b.p.some(([x,z])=>s.ax===x&&s.az===z));
   if(!others.length)continue;
-  const radius=Math.max(...others.map(b=>b.width/2))+.95;
+  // The acute Karve fork crosses the FC approach before the junction centre.
+  const radius=Math.max(...others.map(b=>b.width/2))+.95+(s.ax===-180&&s.az===25&&r.oneway?4:0);
   r.crossings.push({p:s.start,radius,ns:Math.abs(s.dz)>Math.abs(s.dx),manual:s.ax===-90&&s.az===0})
  }
+}
+function junctionGreen15(j){
+ if(j.manual&&role==='police'&&guidedWork&&phase===0)return true;
+ return j.ns?flowTime<7.5:flowTime>=9&&flowTime<13.5
 }
 function redApproach(t){
  for(const j of t.r.crossings){
   if(j.manual&&role==='police'&&guidedWork&&phase===0)continue;
   let left=(j.p-t.p)*t.dir-j.radius-extents[t.type][1];
   if(left<-.28||left>5.8)continue;
-  const green=j.ns?flowTime<7.5:flowTime>=9&&flowTime<13.5;
-  if(!green||left<1.6&&!clearExit(t,j))return Math.max(0,left)
+  const green=junctionGreen15(j);
+  if(!green||left<1.6&&(!clearExit(t,j)||boxOccupied15(t,j)))return Math.max(0,left)
  }
  return Infinity
 }
@@ -127,11 +140,11 @@ function stepOne(t,dt){
  if(!t.pose){
   if(t.offShift||(t.cooldown-=dt)>0)return;
   const p=t.dir>0?.1:t.r.length-.1;
-  if(!spawnCar(t,p)&&!spawnCar(t,rnd()*t.r.length))t.cooldown=.42;
+  if(!spawnCar(t,t.r.name==='Laxmi Road'&&t.dir>0?52:p)&&!spawnCar(t,rnd()*t.r.length))t.cooldown=.42;
   return
  }
  const current=t.pose,here=footprints.get(t),waiting=trafficLight(t,current),stop=t===requested;
- const line=redApproach(t);let desired=responsiveLane(t);
+ const line=Math.min(redApproach(t),deccanGap15(t),ride?busYield15(t,here):Infinity);let desired=responsiveLane(t);
  if(t.hitPause>0){t.hitPause-=dt;t.speedNow=0;return}
  // A blocked driver can back up a little, but never into another vehicle or pedestrian.
  if(t.recovery>0&&!stop&&!waiting&&line>.25){
@@ -178,7 +191,7 @@ function stepOne(t,dt){
    if(Math.abs(t.lane+candidate)>limit+.01||(!t.r.oneway&&(t.lane+candidate)*t.dir<extents[t.type][0]+.075))continue;
    let q=roadPose(t,p,candidate),h=hull(q,t.type);
    if(candidate!==offset&&t.r.width<9&&Math.abs(candidate)>.37)continue;
-   if(contact(h,t)||hitsCrowd(h)||(!vehicle&&intersects(h,hull(player),.17)))continue;
+   if(ride&&busMerge15(t,here,h)||contact(h,t)||hitsCrowd(h)||(!vehicle&&intersects(h,hull(player),.17)))continue;
    assignPose(t,q,p,candidate,h);escaped=true;break
   }
   if(!escaped){t.speedNow=0;break}
@@ -201,7 +214,7 @@ function stepTraffic(fleet,walkers,dt){
   // The distant fleet uses a lower update rate. Near traffic always uses the full timestep.
   t.pendingDt=(t.pendingDt||0)+dt;
   const local=t===requested||!t.pose||Math.abs(t.pose.x-player.x)<90&&Math.abs(t.pose.z-player.z)<90;
-  if(local||t.pendingDt>=.23){let elapsed=t.pendingDt;t.pendingDt=0;stepOne(t,elapsed)}
+  if(local||t.pendingDt>=(t.pose&&dist(t.pose,player)>165?.36:.23)){let elapsed=t.pendingDt;t.pendingDt=0;stepOne(t,elapsed)}
  }
  stepPeople(dt);
  if(requested&&((stopTime-=dt)<=0||dist(requested.pose,player)>46))releaseRide();
@@ -346,4 +359,38 @@ function configureRides(){
   if(candidate?.pose)hail('',candidate)
  });
  $('hail').onclick=()=>hail()
+}
+// At Deccan the Karve and Laxmi carriageways overlap for 35 m beyond the
+// mapped junction. Treat the opposing movements as a single shared throat.
+function deccanGap15(t){
+ const karve=t.r.name==='Karve Road'&&t.dir<0,laxmi=t.r.name==='Laxmi Road'&&t.dir>0;
+ if(!karve&&!laxmi)return Infinity;
+ const cut=karve?t.r.segments[5].start+54:0;
+ const left=(cut-t.p)*t.dir;
+ if(left<-.1||left>12)return Infinity;
+ if(karve&&ride?.run.edges.some(e=>e.r.name==='Laxmi Road'&&e.dir>0&&e.at-ride.d<60&&e.at-ride.d> -38))return left;
+ for(const o of traffic){
+  if(!o.pose)continue;
+  if(karve&&o.r.name==='Laxmi Road'&&o.dir>0&&o.p<39)return left;
+  if(laxmi&&o.r.name==='Karve Road'&&o.dir<0&&o.p>o.r.segments[5].start&&o.p<o.r.segments[5].start+53.9)return left
+ }
+ return Infinity
+}
+// Let committed cross traffic leave the box before the next direction starts.
+function boxOccupied15(t,j){
+ const origin=t===ride?pathPoint(j.road,j.station):pathPoint(t.r,j.p);
+ const own=t===ride?j.road:t.r;
+ const k=keyFor(origin);
+ for(let row=-8192;row<=8192;row+=4096)for(let col=-2;col<=2;col++){
+  const group=cells.get(k+row+col);
+  if(!group)continue;
+  for(const o of group){
+   if(o===ride&&ride&&ride.run.edges.some(e=>e.r===own&&ride.d>=e.at-12&&ride.d<=e.until+12))continue;
+   if(o===t||o.r===own||!o.pose&&o!==ride)continue;
+   const h=footprints.get(o);
+   if(t===ride&&!t.preview?.some(b=>intersects(h,b,.15)))continue;
+   if(Math.hypot(h.x-origin.x,h.z-origin.z)<own.width*.5+h.l+.5)return true
+  }
+ }
+ return false
 }

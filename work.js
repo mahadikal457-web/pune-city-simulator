@@ -13,6 +13,13 @@ const cases=[
 const sites=[],allStalls=[];
 let guidedWork=false,gigIndex=0,streetInspection=null,inspectionCount=0;
 function prepWork(){
+ for(const v of vendorSpots){
+  if(pavementGap(v.x,v.z)>=1.7)continue;
+  Object.assign(v,vergePoint(v.x,v.z,1.7,(x,z)=>
+   !vendorSpots.some(o=>o!==v&&Math.hypot(o.x-x,o.z-z)<3.2)&&
+   !solids.concat(extras).some(b=>Math.abs(x-b.x)<b.w/2+1.6&&Math.abs(z-b.z)<b.d/2+1.6)));
+  for(const p of places)if(p.stall===v){p.x=v.x;p.z=v.z}
+ }
  const fc=vendorSpots.filter(v=>v.z<-15&&v.x<-150).sort((a,b)=>a.z-b.z);
  const getCart=(x,z)=>[...vendorSpots].sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
  for(const [i,v] of [getCart(-190,-59),getCart(12,80),getCart(216,115)].entries()){

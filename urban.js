@@ -52,7 +52,7 @@ function cityDetail(special){
    }
    if(!mid)continue;
    let q=edge(1,.76);
-   if(inYard(q.x,q.z)||nearestStreet(q.x,q.z).dd<half+.47||nearPoint(q.x,q.z,1.25))continue;
+   if(pavementGap(q.x,q.z)<.65||inYard(q.x,q.z)||nearestStreet(q.x,q.z).dd<half+.47||nearPoint(q.x,q.z,1.25))continue;
    if(i%5===0){hydrants.push(q);addFixture(q.x,q.z,.36,.36)}
    else if(i%5===1){tree(q.x,q.z,.55+.35*urbanRand(i));treeBeds.push(q)}
    else if(i%5===3){wastePoints.push(q);addFixture(q.x,q.z,.74,.56)}
@@ -69,7 +69,7 @@ function cityDetail(special){
   }
   if(r.width>=14&&!r.oneway&&s.L>55)for(let t=15;t<s.L-15;t+=6){
    let q=roadPoint(r,s.start+t);
-   if(roads.some(other=>other!==r&&other.segments.some(a=>Math.hypot(a.ax-q.x,a.az-q.z)<13)))continue;
+   if(roadSegments.some(o=>o.r!==r&&o.r.oneway&&Math.abs((q.x-o.ax)*o.nx+(q.z-o.az)*o.nz)<o.r.width/2+2.5&&Math.hypot(q.x-(o.ax+o.bx)/2,q.z-(o.az+o.bz)/2)<o.L/2+6)||roads.some(other=>other!==r&&other.segments.some(a=>Math.hypot(a.ax-q.x,a.az-q.z)<13)))continue;
    box(q.x,0,q.z,.33,.34,4.85,'b8aea0',q.a);addFixture(q.x,q.z,.32,4.88,q.a,.39)
   }
  }

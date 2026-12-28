@@ -53,6 +53,7 @@ function cityFixtures(){
  for(let i=0;i<5;i++)addFixture(116+i*5,98,4,4);
  for(let s of GEO.stations)addFixture(s.entryX,s.entryZ,4.6,.5,s.entryA);
  for(let [x,z] of [[-189,-50],[214,124],[214,37],[-79,-93],[491,-279]]){
+  ({x,z}=vergePoint(x,z,1.25));
   box(x,.44,z,2,.12,.56,'895133');box(x,.59,z+.22,2,.47,.09,'8c5033');
   for(let a of [-.81,.81])box(x+a,0,z,.11,.45,.44,'343537');
   addFixture(x,z,2,.63);stops.push({x,z})
@@ -113,10 +114,16 @@ function yieldToPlayer(x,z){
 function footYieldClear(x,z,p){
  return pavementGap(x,z)>.44&&!obstacle(x,z,.325)&&!crowdNear(x,z,.83,p)&&!contact(hull({x,z,a:0}),null,.07)&&Math.hypot(x-player.x,z-player.z)>.84
 }
-function stepPeople(dt){
+function stepPeople(delta){
  for(let p of staff)if(p.site?.vacated)crowdCells.get(p.cell)?.delete(p);
  for(let p of people){
   if(p.fighting||p.fall||!p.live||Math.abs(p.x-player.x)>115||Math.abs(p.z-player.z)>115)continue;
+  let dt=delta;
+  if(Math.abs(p.x-player.x)>46||Math.abs(p.z-player.z)>46){
+   dt+=p.farTime||0;
+   if(dt<.12){p.farTime=dt;continue}
+  }
+  p.farTime=0;
   p.walk=false;routine(p,dt);
   let margin=pavementGap(p.x,p.z),dHero=dist(p,player);p.roadCheck-=dt;let road=p.escape;if(!road&&p.roadCheck<=0){road=margin<.4?roadEscape(p):null;p.roadCheck=.36}
   if(road&&dist(p,road)<.5){
@@ -158,9 +165,17 @@ function stepPeople(dt){
   if(p.walk&&p.id%4===0&&dHero>3&&Math.floor(p.stride/16)!==Math.floor((p.stride-step)/16)&&margin>.65)p.wait=.5
  }
 }
-function drawStaff(inView){
- for(let o of staff){
-  if(o.fall||o.site?.vacated||!inView(o)||dist(player,o)>42)continue;
+function drawCrowd15(inView){
+ const phone=compact(),limit=cap<=650?25:cap<=800?32:soft?42:62;
+ const visible=[];
+ for(const q of people)if(q.live&&!q.fall&&inView(q,1.4)&&dist(player,q)<limit)visible.push(q);
+ for(const q of staff)if(!q.fall&&!q.site?.vacated&&inView(q,1.4)&&dist(player,q)<42)visible.push(q);
+ if(phone&&visible.length>12){
+  visible.sort((a,b)=>dist(player,a)-dist(player,b));
+  visible.length=12
+ }
+ for(const o of visible){
+  if(o.live){human(o.x,o.z,o.a,o.c,o.walk?o.stride:0,o.id);continue}
   let t=life.clock*.74+o.id;
   person(o.x,o.z,o.a+.18*Math.sin(t),'968c65',0,false,o.id,o.snack?{item:o.snack,bite:(t/3)%1}:null)
  }
@@ -197,6 +212,15 @@ function hitsCrowd(h){
 function driveClear(q){
  let h=hull(q,vehicle.type);
  if(contact(h,vehicle,.04)||hitsCrowd(h))return false;
+ if(vehicle.type==='bus'||vehicle.type==='jcb'){
+  // A dense grid covers long overhangs and narrow posts between axle positions.
+  const w=h.w-.18,l=h.l-.18,n=Math.ceil(w*2/.36),m=Math.ceil(l*2/.36);
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+   const u=w*(2*i/n-1),v=l*(2*j/m-1);
+   if(obstacle(q.x+h.c*u+h.s*v,q.z-h.s*u+h.c*v,.27))return false
+  }
+  return true
+ }
  for(let s of [-1,0,1])for(let k of [-1,0,1]){
   let x=q.x+h.c*s*h.w*.74+h.s*k*h.l*.83,z=q.z-h.s*s*h.w*.74+h.c*k*h.l*.83;
   if(obstacle(x,z,.27))return false

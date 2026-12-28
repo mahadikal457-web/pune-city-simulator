@@ -35,33 +35,33 @@ function kalash14(x,y,z,s){
   cylinder14(x,y+b*s,z,r*s,t*s,h*s,c,16)
 }
 function buildTemple14(){
- let {B,pt}=model(17,38,-Math.PI/2);
- box(17,0,38,16,.54,18,'bf9971',0,true);
+ let {B,pt}=model(17,25,-Math.PI/2);
+ box(17,0,25,16,.54,18,'bf9971',0,true);
  B(0,.54,-.4,17,6.7,13.4,'ffeac6');
  for(let y of [.57,4.37,6.95]){B(0,y,0,17.6,.3,14,'6a301d');B(0,y+.26,0,17.72,.14,14.2,'f6bc50')}
  for(let s of [-1,1]){
-  for(let i=0;i<4;i++)face14(10.66,.89,38+s*(2.81+i*1.53),1.46,3.47,-Math.PI/2,1);
-  for(let i=0;i<6;i++)face14(10.9+i*2.15,.96,38+s*8.53,2,3.38,s===1?0:Math.PI,1);
-  for(let i=0;i<7;i++)face14(10.64,4.8,38+s*(2.4+i*.9),.86,2,-Math.PI/2,1);
+  for(let i=0;i<4;i++)face14(10.66,.89,25+s*(2.81+i*1.53),1.46,3.47,-Math.PI/2,1);
+  for(let i=0;i<6;i++)face14(10.9+i*2.15,.96,25+s*8.53,2,3.38,s===1?0:Math.PI,1);
+  for(let i=0;i<7;i++)face14(10.64,4.8,25+s*(2.4+i*.9),.86,2,-Math.PI/2,1);
   B(5.86*s,6.96,5.6,3.18,1.5,2.94,'fff0ca');
-  face14(9.88,7.22,38+s*5.86,2.85,1.47,-Math.PI/2,1);
-  kalash14(11.4,8.48,38+5.86*s,1.71);
-  for(let i=0;i<5;i++)kalash14(10.24,7.34,38+s*(3.55+i*1.1),.34)
+  face14(9.88,7.22,25+s*5.86,2.85,1.47,-Math.PI/2,1);
+  kalash14(11.4,8.48,25+5.86*s,1.71);
+  for(let i=0;i<5;i++)kalash14(10.24,7.34,25+s*(3.55+i*1.1),.34)
  }
  B(0,.53,6.51,4.62,4.1,.24,'32180d');B(0,1.36,6.79,4.52,.073,.056,'d99a40');for(let u=-2;u<=2;u+=.25)B(u,.54,6.79,.033,.82,.046,'ebb349');
  for(let i=0;i<4;i++)B(0,i*.134,7.45-i*.28,5.25-i*.21,.14,1.09,'eddbc0');
  for(let u of [-7.8,-4.25,-2.27,2.27,4.25,7.8]){
-  cylinder14(9.63,.51,38+u,.23,.18,4,'fff3d5');
+  cylinder14(9.63,.51,25+u,.23,.18,4,'fff3d5');
   for(let y of [.52,.78,3.97,4.22])B(u,y,7.37,.6,.21,.61,'e7a331')
  }
  B(0,4.38,7.18,16.75,.22,1.82,'793b1c');B(0,4.59,7.2,16.87,.1,1.89,'ffcf65');
- B(0,4.66,6.7,4.55,3.54,.86,'8e451a');face14(9.81,4.82,38,3.64,3.34,-Math.PI/2,0);
+ B(0,4.66,6.7,4.55,3.54,.86,'8e451a');face14(9.81,4.82,25,3.64,3.34,-Math.PI/2,0);
  for(let i=-26;i<=26;i++)B(i*.31,4.2-.36*Math.abs(Math.sin(i*.36)),8.18,.29,.24,.19,i%4===0?'cb3223':'ffad11');
  // Octagonal shikhara, inset jaali on every facet. Tiers recede towards the kalash.
  for(let j=0;j<4;j++){
   let r=[5.43,4.13,2.98,1.95][j],y=7.36+j*2.43;
   for(let k=0;k<8;k++){
-   let a=k*Math.PI/4,w=r*.82843,{B,pt}=model(16.6,38,a);
+   let a=k*Math.PI/4,w=r*.82843,{B,pt}=model(16.6,25,a);
    B(0,y,r-.12,w,.18,.69,'883c1e');B(0,y+.18,r-.15,w,2.07,.34,'f5dfad');
    let count=j===0?3:j===1?2:1;
    for(let m=0;m<count;m++){
@@ -72,17 +72,17 @@ function buildTemple14(){
    B(-w*.48,y+.2,r+.05,.15,2.12,.16,'ffcb5b');
    let p=pt(-w*.47,0,r-.05);kalash14(p[0],y+2.42,p[2],.32)
   }
-  cylinder14(16.6,y+2.4,38,r,r,.08,'c98840')
+  cylinder14(16.6,y+2.4,25,r,r,.08,'c98840')
  }
- kalash14(16.6,17.1,38,1.61);
- cylinder14(16.6,19,38,.061,.043,4.28,'a65712');
- cylinder14(9.6,8.17,38,.045,.03,2.46,'ce7a23');
+ kalash14(16.6,17.1,25,1.61);
+ cylinder14(16.6,19,25,.061,.043,4.28,'a65712');
+ cylinder14(9.6,8.17,25,.045,.03,2.46,'ce7a23');
 }
 function flag14(){
- if(Math.hypot(player.x-11,player.z-38)>170)return;
+ if(Math.hypot(player.x-11,player.z-25)>170)return;
  for(let [x,y,s] of [[16.6,23.28,1.08],[9.6,10.63,.56]]){
   let t=life.clock*3.4;
-  const P=(u,v)=>[x+u*s*(.44*Math.sin(9*u-t)+.2*Math.sin(17*u-t)),y+s*(.22*u*Math.sin(11*u-t)-u*.48-2.02*(1-u)*v),38+s*u*4.27];
+  const P=(u,v)=>[x+u*s*(.44*Math.sin(9*u-t)+.2*Math.sin(17*u-t)),y+s*(.22*u*Math.sin(11*u-t)-u*.48-2.02*(1-u)*v),25+s*u*4.27];
   for(let i=0;i<16;i++){
    let l=i/16,r=(i+1)/16;
    quad(P(l,0),P(r,0),P(r,1),P(l,1),shade(color('ff6905'),1.13+.19*Math.sin(10*l-t)))
@@ -402,14 +402,14 @@ function drawVisit(w,h){
   if((!fort&&room.focus==='idol')||Math.hypot(o.x-eye[0],o.z-eye[2])<.84)continue;
   if(window.guest15?.(o))continue;
   person(o.x,o.z,o.a,['ba6331','304f76','f0b931','aa2c44','186353','eddbbd'][o.id%6],o.speed?life.clock:0,false,o.id);
-  contact(o.x,o.z,0,.52,.43,.52)
+  contactShadow(o.x,o.z,0,.52,.43,.52)
  }
  if(show){
   let from=batch.length;
   person(player.x,player.z,player.a,'345268',player.speed,true,0);
   let y=height14(player.x,player.z);
   if(y>0){for(let j=from+1;j<batch.length;j+=6)batch.data[j]+=y}
-  else contact(player.x,player.z,0,.59,.48,.5)
+  else contactShadow(player.x,player.z,0,.59,.48,.5)
  }
  if(window.inside15?.(eye,vp,fort?1:2))return;
  if(soft){softwareRender(vp,eye,w,h,false);return}

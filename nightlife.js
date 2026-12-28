@@ -1,7 +1,7 @@
 const clubs=[
- {id:'neon',name:'Publiq',x:491,z:-269,idx:24,theme:0,side:-1},
+ {id:'neon',name:'Publiq',x:495,z:-269,idx:24,theme:0,side:-1},
  {id:'glow',name:'L-7 Club',x:526,z:-269,idx:25,theme:1,side:-1},
- {id:'ballr',name:'Ballr',x:561,z:-269,idx:28,theme:2,side:-1},
+ {id:'ballr',name:'Ballr',x:556,z:-269,idx:28,theme:2,side:-1},
  {id:'gilt',name:'Gilt',x:509,z:-251,idx:29,theme:3,side:1},
  {id:'highness',name:'Her Highness',x:548,z:-251,idx:30,theme:4,side:1}
 ];

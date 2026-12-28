@@ -23,7 +23,7 @@ function actor(x,z,a,scale,quality,up=0,twist=0,sway=0,gaze=0){
  const n=[5,7,cap>1500?14:10][quality];
  function curved(A,B,C,D,c,g,h){
   let l=shade(c,g),r=shade(c,h);
-  batch.push(...A,...l,...B,...r,...C,...r,...A,...l,...C,...r,...D,...l)
+  batch.room(36);batch.vert(A,l);batch.vert(B,r);batch.vert(C,r);batch.vert(A,l);batch.vert(C,r);batch.vert(D,l)
  }
  // Sweep a sequence of changing elliptical sections, with softer shading on rounded surfaces.
  function form(c,levels,sides=n){
@@ -236,13 +236,22 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
  let r=actor(x,z,a,scale,quality,floor+(hero&&!metro?life.height:0),twist,.023*crossing,gaze),{limb,oval,form}=r;
  const bounce=(run?.076:.041)*crossing*crossing+.005*breath;
  let base=seated?.65:.905-.027*walk+bounce-(dancing?.083*(.5+.5*Math.cos(beat)):0),tilt=pose?.boxing?(pose.kick?-.15:.19)*pose.swing-.56*pose.hit:pose?.bite?.04+.034*Math.sin(pose.bite*2*Math.PI):run?.119:.021+walk*.035;
- if(!soft&&!metro&&!room)contact(x,z,a,.52,.46,.57);else if(!metro){
+ if(!soft&&!metro&&!room)contactShadow(x,z,a,.52,.46,.57);else if(!metro){
   const shadeCol=color(room?'796f66':'564e4a'),center=[x,floor,z];
   let pts=circlePoints(quality?12:6);
   for(let i=0;i<pts.length;i++){
    const q=pts[i],u=pts[(i+1)%pts.length];
    tri(center,[x+.27*q[0]+.09*q[1],floor,z+.18*q[1]],[x+.27*u[0]+.09*u[1],floor,z+.18*u[1]],shadeCol)
   }
+ }
+ if(!hero&&!room&&!metro&&d>20&&!pose?.boxing){
+  form(shirt,[[.81,0,0,.15,.12],[1.38,0,0,.21,.13],[1.49,0,0,.09,.09]],5);
+  oval(skin,0,1.59,0,.11,.15,.12,5);oval(hairTones[f],0,1.69,.015,.12,.085,.13,5);
+  for(const s of [-1,1]){
+   limb(pants,[s*.087,.86,0],[s*.11,.04,s*move*.27],.094,.068,1,4);
+   limb(shirt,[s*.18,1.37,0],[s*.24,.83,-s*move*.22],.067,.045,1,4)
+  }
+  return
  }
  let {shoulder,w,front}=upperBody(r,base,0,look,id,hero,tilt);
  form(pants,[[base-.104,0,.016,.154,.101],[base-.036,0,.019,.176,.121],[base+.032,0,0,.167,.113]]);
