@@ -25,20 +25,7 @@ function cityDetail(special){
    let shop={x,z,w,d,a,uid,h,pt,B,area:r.district};
    storefront(x,z,a,d,uid%24,r.district,w);occupied.push(shop);extras.push(shop);shopRows.push(shop);
    if(!districts.has(shop.area))districts.set(shop.area,{value:43+u*29,noise:32,crime:23,school:52,care:0,visits:0});
-   B(0,.01,0,w,h,d,col);B(0,h,0,w+.19,.23,d+.34,'836c57');
-   if(u>.48)B(1.4,h+.22,-1,1.48,1.4,1.45,'374144');
-   let p=pt(0,0,front+.017);
-   wall(p[0],3.38,p[2],a,w,h-3.38,uid%2,.92);
-   for(let side of [-1,1]){let q=pt(side*(w*.5+.021),0,0);wall(q[0],0,q[2],a+side*Math.PI/2,d,h,uid%2,.84)}
-   let rear=pt(0,0,-front-.02);wall(rear[0],0,rear[2],a+Math.PI,w,h,uid%2,.76);
-   B(0,0,front+.05,w-.46,2.42,.13,'31444b');
-   B(0,2.25,front+.43,w+.08,.17,1.12,['963e35','18655d','af6c26','2a4863'][uid%4]);
-   for(let i of [-1,1])B(i*w*.37,0,front+.22,.22,2.32,.23,'dec9a6');
-   p=pt(0,0,front+.19);sign(p[0],2.47,p[2],w*.95,.87,a,uid%24);
-   for(let y=4;y<h-1;y+=3){
-    for(let i of [-1,1])B(i*w*.235,y,front+.077,1.34,1.43,.13,[urbanRand(uid+y*i)>.44?1.47:1.305,.71+u*.28,.38]);
-    if(y<9&&u>.35){B(0,y-.24,front+.36,w*.84,.17,.94,'e9dabc');B(0,y+.36,front+.81,w*.83,.11,.09,'49392c')}
-   }
+   flats13(x,z,a,w,d,h,uid,uid%24);
   }
  }
  let i=0;
@@ -89,7 +76,7 @@ function cityDetail(special){
  instances(hydrants,(x,z)=>{junction(x,z,.58,.044,'6a615a');box(x,0,z,.24,.76,.24,'b84a32');box(x,.44,z,.48,.14,.14,'e49c51');box(x,.76,z,.32,.09,.32,'b34729')});
  instances(wastePoints,(x,z)=>{junction(x,z,1.1,.045,'6b655e');box(x,0,z,.7,1,.52,'296056');box(x,.96,z,.73,.11,.54,'53a080');box(x,.65,z+.261,.4,.23,.04,'172324')});
  for(let t of trees)if(t.z> -335&&!treeBeds.includes(t))treeBeds.push(t);
- instances(treeBeds,(x,z)=>{box(x,.03,z,1.33,.18,1.3,'958272');box(x,.21,z,1.12,.03,1.08,'544633');junction(x,z,1.8,.054,'776b58')});
+ instances(treeBeds,(x,z)=>{box(x,.03,z,1.33,.18,1.3,'958272');box(x,.21,z,1.12,.03,1.08,'544633');if(soft)junction(x,z,1.8,.054,'776b58')});
  instances(lamps,(x,z)=>{box(x,0,z,.145,5.6,.145,'414b4c');box(x,5.5,z,.83,.17,.4,'343c40');box(x,5.46,z,.73,.07,.39,[1.54,.94,.42]);junction(x,z,.68,.047,'746955')});
  addSignals(nearPoint);utilityPark()
 }

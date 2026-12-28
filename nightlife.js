@@ -169,6 +169,7 @@ function drawBusiness(w,h){
  box(0,0,8.85,14,4.5,.18,'c3b5a3');box(0,.05,8.72,2.75,2.6,.11,'547983');sign(0,2.85,8.63,3.2,.64,Math.PI,26);
  for(let z=-6;z<=6;z+=4)box(0,4.25,z,3,.1,.38,'fff5dc');
  box(0,0,-5.2,11.8,1.14,1.8,'633d32');box(0,1.13,-5.2,12.1,.12,2,'eee1ce');
+ interior13(shop);
  if(room.idx!=null&&!room.salon&&!room.books)windowDisplay(room.idx);
  for(let x of [-3,3]){
   box(x,2.93,-8.49,.065,1.51,.072,'372e21');

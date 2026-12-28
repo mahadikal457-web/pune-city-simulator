@@ -1,10 +1,20 @@
-# Pune City Simulator V12
+# Pune City Simulator V13
 
 ## Play
 
 Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Choose Male or Female, select a start location and then choose a role. Each new run starts with ₹500. Use Resume in the role menu to keep your current run. Refreshing or selecting a role starts over. There is no cloud save.
 
-## Try the new activities
+## Graphics in V13
+
+Start as a Citizen at the default location to see Dilli Darwaza at Shaniwar Wada. Select Options → Weather & light → Night to see the facade lit up. Press H on desktop for a clear view. Press H again to restore the controls. Open Map for full landmark names. On phones, Menu contains the graphics and lighting controls.
+
+- The fort has a layered entrance, projecting teak gallery, basalt bastions, tile eaves and an animated flag. The gallery and entry combine geometry and decorative texture art.
+- Buildings combine plaster, railings, shop windows, awnings and upper flats. Shops share a few display textures. The doors lead to the same business types and services as V12.
+- The renderer uses the bundled Three.js r160 library for curved tree meshes and visibility tests with the game's WebGL drawing pipeline. Instanced trees share branching meshes and intersecting cutout leaf surfaces. Secondary detail varies with graphics mode and distance.
+- Car glass uses an approximation of reflections. The lamp pools and fort floodlights are stylised. Expect occasional clipping, especially in tight spaces. These effects require WebGL. The 2D fallback uses simpler materials and foliage.
+- This build includes the Three.js MIT licence in THREE-LICENSE.txt. The single-file version includes that notice in the document.
+
+## Try the activities
 
 Choose a start location before choosing a role. Menu on phones and Options on desktop both include Shops & services. Use that menu to find nearby shops, fuel and vehicle washes. On the city map you can also search for Books, Misal, salon, petrol or wash.
 
@@ -19,15 +29,15 @@ Choose a start location before choosing a role. Menu on phones and Options on de
 
 There are 496 signed storefronts using 24 shop types, plus market counters and street carts. Interiors and product displays are shared by shop type. Shops load as separate rooms. Repeated signs on the same building refer to one business. Utilities, service stations, signs, inventories and prices are fictional. No real purchase occurs.
 
-## First five minutes in V12
+## First five minutes in V13
 
-1. Choose Citizen at the default starting point. The orange marker at Wada Chai offers a ₹95 delivery to Dagdusheth. Press F or tap Use for a delivery or a snack. The bell repeats when you stay nearby without an active job.
+1. Choose Citizen at the default starting point. The amber marker at Wada Chai offers a ₹95 delivery to Dagdusheth. Press F or tap Use for a delivery or a snack. The bell repeats when you stay nearby without an active job.
 2. For a street comparison start in Rasta Peth or Kasba Peth. Swipe left to look left. On foot your character turns with the view. In a vehicle you can look around without steering. Try Menu on mobile or Options on desktop, then Weather & light for golden hour, night, rain and seasonal colours. The clock also changes lighting as you play.
 3. For the bus choose Shaniwar Wada · Bus as your start. On foot press F or tap Use. Choose one of the other 17 stops for ₹15. Try Outside or V to switch views, drag to look around and use F or Skip to stop to complete the trip early. At other locations press U or select Bus routes in Menu or Options. Follow the marker to the closest shelter or flag a passing green bus, approach when stopped and press E or Board. Traffic officers can board at shelters and inspect vehicles on the street.
 4. Try Neighbourhood to see the fictional local indicators. Complete work to improve the condition of nearby shopfronts. Visit the utility yard or take a bus to River tram for the experimental tram promenade. Only buses and metro trains carry the player.
 5. Auto adjusts drawing resolution and can drop live shadows during slow frames. Use Low for maximum headroom or Medium or High for live shadows on WebGL. The software renderer has reduced detail.
 
-The new street renderer uses the existing WebGL engine with 3 × 3 filtered shadow sampling at 512, 768, 1024 or up to 2048 pixels. The rain effect approximates reflected light on asphalt. The transport map is compressed. Bus routes are direct scripted connections with simplified interactions with traffic. Stops, fares, the tram, utility locations, district indicators, jobs and daily routines are game inventions. This is a stylised prototype. The numbers for noise, education, land value and crime do not describe real neighbourhoods.
+The new street renderer uses the existing WebGL engine with 3 × 3 filtered shadow sampling at 512, 896, 1536 or up to 2048 pixels. The rain effect approximates reflected light on asphalt. The transport map is compressed. Bus routes are direct scripted connections with simplified interactions with traffic. Stops, fares, the tram, utility locations, district indicators, jobs and daily routines are game inventions. This is a stylised prototype. The numbers for noise, education, land value and crime do not describe real neighbourhoods.
 
 ## Sound and characters
 
@@ -78,15 +88,15 @@ Rotate to landscape for more space. Drag the larger left stick to walk and turn.
 
 ## Host the ZIP
 
-For an existing Vercel deployment linked to GitHub, extract the ZIP and upload the contents to the repository root. Replace matching files and commit to the connected production branch, normally main. Check the new deployment in Vercel. Keep index.html, its styles, scripts, horizon.jpg and pune.png together. No build step, API key, package installation, map service or backend is required.
+For an existing Vercel deployment linked to GitHub, extract the ZIP and upload the contents to the repository root. Replace matching files and commit to the connected production branch, normally main. Check the new deployment in Vercel. Keep index.html, its styles, scripts, materials.jpg, horizon.jpg, THREE-LICENSE.txt and pune.png together. No build step, API key, package installation, map service or backend is required.
 
 - For GitHub Pages, publish from the main branch and root folder.
 - For Vercel, import the repository as a static project with the Other preset, leave build and install commands empty and use the repository root as the output.
-- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V12 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
+- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V13 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
 
 ## Geography and credits
 
-This is a compressed, hand-built 3D interpretation of Pune. The launch art is an illustration. The playable scene uses original generated texture art, simple geometry, real-time filtered shadows on supported devices and camera-facing trees. Characters use articulated limbs, role-specific clothing and a shared set of nine AI-generated face textures. Distant traffic and pedestrians use simpler models. Some overlaps and transitions between levels of detail can still be visible. Real names and selected geographic reference points anchor the street layout. Roads, distances, buildings, station interiors, timing and traffic are approximate. The game does not import Google Maps imagery or provide street directions for travel. All assignments, document statuses, inspections, business interiors, menus, prices and fares are fictional. The named nightlife venues are game interpretations, not exact real premises or live business listings. No real business or individual is accused of wrongdoing.
+This is a compressed, hand-built 3D interpretation of Pune. The launch art is an illustration. The playable scene uses original generated texture art, simple geometry, real-time filtered shadows on supported devices and layered tree canopies. Characters use articulated limbs, role-specific clothing and a shared set of nine AI-generated face textures. Distant traffic and pedestrians use simpler models. Some overlaps and transitions between levels of detail can still be visible. Real names and selected geographic reference points anchor the street layout. Roads, distances, buildings, station interiors, timing and traffic are approximate. The game does not import Google Maps imagery or provide street directions for travel. All assignments, document statuses, inspections, business interiors, menus, prices and fares are fictional. The named nightlife venues are game interpretations, not exact real premises or live business listings. No real business or individual is accused of wrongdoing.
 
 Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an underground section from Shivajinagar through Swargate. Both lines share Civil Court (District Court). Kasba Peth lies between Civil Court and Mandai in the game. The diagram includes Range Hill as a simulated stop. It does not track live service.
 
@@ -106,6 +116,10 @@ Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an unde
 - Vanaz and Ramwadi coordinate references: https://en.wikipedia.org/wiki/Vanaz_metro_station and https://en.wikipedia.org/wiki/Ramwadi_metro_station
 
 ## Project files
+
+- cinema.js supplies V13 geometry, contact shadows, material uploads and light selection.
+- cinema.css styles desktop and touch views. materials.jpg contains the original generated architecture and road atlas.
+- three.min.js is the self-hosted Three.js dependency.
 
 - retail.js connects shop signs to doors, menus, bookcases, purchases and salon services.
 - garage.js builds fuel and wash bays and runs the service animations.

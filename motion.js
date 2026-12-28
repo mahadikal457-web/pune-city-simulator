@@ -20,7 +20,7 @@ function follow11(eye,aim,dt,close,inside,aspect){
  if(!ride&&!inside&&obstacle(follow.x,follow.z,.25,1.05)){follow.x=eye[0];follow.z=eye[2]}
  eye[0]=follow.x;eye[2]=follow.z;eye[1]=follow.y;
  if(!vehicle&&!ride&&!close)eye[1]+=.028*Math.cos(2*walkPhase)*strideBlend+.33*life.height;
- const lens=perspective(aspect);lens[0]/=follow.fov;lens[5]/=follow.fov;
+ const lens=perspective(aspect),zoom=follow.fov*(aspect<.85&&!close&&!ride?1.16:1);lens[0]/=zoom;lens[5]/=zoom;
  return mul(lens,look(eye,aim))
 }
 function labelStreet(m,close){
@@ -32,20 +32,21 @@ function labelStreet(m,close){
   if(servicing||ride||scenic||close||!canInteract(p))continue;
   let range=dist(p,player),goal=p===dest,hook=p.id==='gateChai'&&!guidedWork&&role==='citizen';
   if(p.id.startsWith('biz-')&&!goal&&range>9)continue;
+  if(!goal&&!hook&&(p.kind==='municipal'||range>12&&p.kind!=='metro'||range>26))continue;
   if(range>(goal?130:hook?46:small?16:p.kind==='metro'?46:34))continue;
-  if(goal||range<6)junction(p.x,p.z,goal?1.36:.89,.102,goal?'ffc84b':p.kind==='bus'?'72dcbf':'ffae58');
-  if(goal||hook){
+  if(goal)junction(p.x,p.z,goal?1.36:.89,.102,goal?'ffc84b':p.kind==='bus'?'72dcbf':'ffae58');
+  if(goal){
    const above=3.64+.084*Math.cos(life.clock*3);
    pyramid(p.x,above,p.z,.53,-.45,.53,goal?'ffd065':'ff9343',5)
   }
-  let q=project(m,p.x,goal?3.98:hook?4.06:3.16,p.z);
+  let q=project(m,p.x,goal?3.98:hook?3.27:3.16,p.z);
   if(!q||q[2]>=1)continue;
   let txt=hook?'Delivery ₹95 · '+Math.ceil(range)+' m':(p.short||p.name)+(goal?' · '+Math.ceil(range)+' m':'');
   candidates.push({p,range,goal,hook,x:q[0],y:q[1],txt,sort:goal?-10:hook?-5:p.kind==='bus'?range*.65:range})
  }
  for(let {p,goal,hook,x,y,txt} of candidates.sort((a,b)=>a.sort-b.sort)){
-  if(occupied.length>=(small?2:4))break;
-  let w=Math.min(208,Math.ceil(txt.length*8.5)+24),left=x-w/2,right=x+w/2;
+  if(occupied.length>=(small?1:2)||!goal&&!hook&&occupied.length)break;
+  let w=Math.min(208,Math.ceil(txt.length*7.1)+24),left=x-w/2,right=x+w/2;
   if(left<8||right>innerWidth-8||!small&&(right>innerWidth-Math.min(322,innerWidth*.22)||left<221&&y<290))continue;
   for(let offset of [0,-36,36]){
    let b=y+offset;

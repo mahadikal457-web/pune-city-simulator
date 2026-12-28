@@ -131,14 +131,19 @@ function head(r,id,bottom,v=0,style='',trim=false){
  }else{
   if(f!==6){
    oval(hair,-.023,y+.248,v-.02,.084,.05,.088,9);
+   if(quality===2){
+    for(let i=-3;i<=3;i++){
+     oval(shade(color(hair),1+.16*(i%2)),i*.024,y+.242+.015*Math.cos(i),v+.032+i*.006,.041,.041,.073,7)
+    }
+   }
    if(quality===2)for(let i=-2;i<=2;i++)oval(hair,i*.034,y+.243-i*.004,v-.051+.002*i*i,.037,.034,.042,7)
   }
  }
 }
 function outfit(c,hero,id){
  let club=room?.kind==='club',style=hero&&!room?.treatment&&role!=='citizen'&&!club?role:'',f=hero?(avatar==='female'?1:0):faceOrder[id%12];
- let shirt=style==='police'?'eee9de':style==='municipal'?'fa932f':hero?(f?'ac4260':'32799a'):wardrobe[id%12];
- let pants=style==='police'?'816044':hero?'233753':['303547','34323c','45403a','e3c895'][id%4];
+ let shirt=style==='police'?'eee9de':style==='municipal'?'fa932f':hero?(f?'9f3858':'19506a'):wardrobe[id%12];
+ let pants=style==='police'?'816044':hero?'304057':['303547','34323c','45403a','e3c895'][id%4];
  if(club){shirt=['171a28','f3e8db','b22f75','254e74','6d47a1','f4bb8c','374e3f','d3c6f4','41495b','bb475f','2e2f32','d19c34'][hero?0:id%12];pants=['292d37','171923','313141','d7d3ce'][id%4]}
  return {style,shirt,pants,f,skin:skins[f],club}
 }
@@ -160,6 +165,23 @@ function upperBody(r,root,v,look,id,hero,tilt){
    limb(trim,[.053,s+.38,front-.123],[.143,s+.38,front-.091],.009,.008,1,5);
    if(style)oval('f4c465',-.102,s+.39,front-.118,.019,.025,.009,6)
   }
+ }
+ if(hero&&!look.club&&!style&&!soft){
+  // Curved panels for the back yoke and cuffs. Embroidered rising sun.
+  let P=r.P;
+  for(let side of [-1,1]){
+   limb('cedad4',[0,s+.407,front+.132],[side*.157,s+.39,front+.085],.006,.006,.85,5);
+   limb('ee964c',[side*.107,h-.016,front+.064],[side*.181,s+.48,front+.059],.011,.007,1,5);
+   limb('142c37',[side*.15,s+.124,v+.053],[side*.145,s+.362,front+.09],.009,.008,.9,5)
+  }
+  let star=(i,t)=>P(Math.cos(i)*t,s+.294+Math.sin(i)*t,front+.136+tilt*.21);
+  for(let i=0;i<18;i++){
+   let a=2*Math.PI*i/18;
+   tri(star(a,.047),star(a+.348,.047),star(a+.174,.078),color('e89a4c'));
+   tri(star(a,.041),star(a+.35,.041),star(a,0),color('ffcb6a'))
+  }
+  form(shade(color(shirt),1.18),[[s+.057,0,v,.168,.122],[s+.086,0,v,.169,.123],[s+.099,0,v,.166,.118]]);
+  form('132a35',[[h+.014,0,front,.112,.088],[h+.054,0,front,.091,.079]])
  }
  if(look.club){
   if(f%2){form(shirt,[[s-.30,0,v,.19,.135],[s+.01,0,v,.173,.12],[s+.26,0,front,.15,.106]]);if(quality){oval('e9d4a8',0,h-.01,front-.084,.067,.014,.018);for(let side of [-1,1])oval('e8bb68',side*.081,h+.14,front,.013,.026,.013)}}
@@ -212,7 +234,7 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
  let r=actor(x,z,a,scale,quality,floor+(hero&&!metro?life.height:0),twist,.023*crossing,gaze),{limb,oval,form}=r;
  const bounce=(run?.076:.041)*crossing*crossing+.005*breath;
  let base=seated?.65:.905-.027*walk+bounce-(dancing?.083*(.5+.5*Math.cos(beat)):0),tilt=pose?.boxing?(pose.kick?-.15:.19)*pose.swing-.56*pose.hit:pose?.bite?.04+.034*Math.sin(pose.bite*2*Math.PI):run?.119:.021+walk*.035;
- if(!metro){
+ if(!soft&&!metro&&!room)contact(x,z,a,.52,.46,.57);else if(!metro){
   const shadeCol=color(room?'796f66':'564e4a'),center=[x,floor,z];
   let pts=circlePoints(quality?12:6);
   for(let i=0;i<pts.length;i++){
@@ -228,7 +250,7 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
  }
  for(let s of [-1,1]){
   const sw=s*move,k=sw*(run?.405:.295),lift=Math.max(0,s*crossing)*(run?.295:.122);
-  let ankle=[s*.098,.098+lift,-k+lift*.61],hip=[s*.092,base-.019,.01];
+  let ankle=[s*(.098+.038*(1-walk)),.098+lift,-k+lift*.61+.046*s*(1-walk)],hip=[s*.092,base-.019,.01];
   // Bend the knee forward as the heel is picked up.
   const reach=Math.hypot(hip[1]-ankle[1],hip[2]-ankle[2]),flex=Math.sqrt(Math.max(.00024,.395*.395-reach*reach*.25));
   let knee=[s*.099,(hip[1]+ankle[1])*.5+(hip[2]-ankle[2])*flex/reach,(ankle[2]+hip[2])*.5-(hip[1]-ankle[1])*flex/reach];
@@ -256,7 +278,7 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
    if(quality===2)for(let j=0;j<3;j++)limb(style?'191717':'adada4',[ax-.029,ay+.022-j*.006,az-.066-j*.02],[ax+.029,ay+.022-j*.006,az-.066-j*.02],.004,.004,1,4)
   }
   if(pose)continue;
-  let cap=[s*w,shoulder,front],elbow=[s*(w+.043),shoulder-(run?.223:.281),front+.045+k*.52],wrist=[s*(w+.048),shoulder-(run?.268:.515)+Math.abs(k)*.144-k*(run?.51:.135),front-(run?.203:.052)+k*.92];
+  let cap=[s*w,shoulder,front],elbow=[s*(w+.064),shoulder-(run?.223:.281),front+.045+k*.52],wrist=[s*(w+.057),shoulder-(run?.268:.515)+Math.abs(k)*.144-k*(run?.51:.135),front-(run?.203:.052)+k*.92];
   const sleeve=look.club&&f%2?skin:shirt;
   if(quality)oval(sleeve,...cap,.073,.068,.08,8);
   limb(sleeve,cap,elbow,.072,.053);
@@ -265,6 +287,10 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
    const toward=(u)=>elbow.map((n,i)=>n+(wrist[i]-n)*u);
    oval(skin,...elbow,.053,.056,.053,7);
    limb(shade(color(sleeve),.83),toward(-.1),toward(.015),.058,.055,1,7);
+   if(hero&&!style&&!look.club){
+    limb('ecb579',toward(-.124),toward(-.066),.061,.061,1,9);
+    limb('ddd3bb',toward(-.066),toward(.005),.062,.062,1,9)
+   }
    if(s<0)limb(f%2?'cd9e62':'252525',toward(.82),toward(.93),.043,.041,1,8);
    oval(skin,wrist[0]-.026*s,wrist[1]-.038,wrist[2]-.037,.016,.035,.015,6)
   }

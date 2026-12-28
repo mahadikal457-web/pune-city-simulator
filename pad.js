@@ -13,7 +13,7 @@ function syncControls(){
  let act=actionNear();
  $('lifeAction').hidden=!act;$('lifeAction').textContent=act;
  $('camera9').hidden=!vehicle;$('camera9').textContent=driverView?'Chase view':'Driver view';
- $('bag').textContent='Bag'+(life.bag.length?' · '+life.bag.length:'');
+ ($('bag').querySelector?.('span')||$('bag')).textContent='Bag'+(life.bag.length?' · '+life.bag.length:'');
  $('jump').textContent=life.sitting?'Stand':'Jump';
  $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?(role==='police'?'Check':requested.type==='bus'?'Board':'Drive'):(role==='police'?'Stop':'Ride');
  $('touchF').textContent=room?'Menu':requested?'Release':'Use';

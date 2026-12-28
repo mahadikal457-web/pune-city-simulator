@@ -16,7 +16,7 @@ const latin12={0:'Sahyadri Books',2:'Rangoli Sarees',4:'Puneri Chaha',6:'Tulshi 
 function storefront(x,z,a,d,idx,district,w){
  const name=boards[idx],kind=food12[idx]?'restaurant':'shop',books=idx===0||idx===22;
  let {pt,B}=model(x,z,a),f=d/2;
- B(0,.08,f+.26,1.41,2.19,.08,'172b33');B(0,.19,f+.31,1.19,1.94,.05,'47666c');
+ B(0,.08,f+.26,1.41,2.19,.08,'172b33');B(0,.19,f+.31,1.19,1.94,.05,soft?'47666c':[6.26,.34,.36]);
  B(.45,.84,f+.37,.046,.5,.06,'ffcd7a');B(0,.062,f+.48,1.5,.046,.64,'835237');
  B(0,2.24,f+.35,1.36,.06,.32,[2,.9,.6]);
  let p=pt(0,0,f+1.45);

@@ -76,6 +76,10 @@ function cover(x,z,w,d,h,t,v=0){
  wall(x+w/2+.032,0,z,Math.PI/2,d,h,t,1.07,v);wall(x-w/2-.032,0,z,-Math.PI/2,d,h,t,.78,v)
 }
 function foliage(eye){
+ if(!soft&&typeof THREE!=='undefined'){
+  for(let t of trees)if(Math.hypot(eye[0]-t.x,eye[2]-t.z)<44)contact(t.x,t.z,0,1.94,1.92,.42);
+  bhagwa();return
+ }
  if(!artReady)return;
  for(let o of trees){
   let dx=eye[0]-o.x,dz=eye[2]-o.z,d=Math.hypot(dx,dz);
@@ -95,11 +99,16 @@ function ring(cx,y,cz,rx,rz,n,a=0){
  return points
 }
 function tube(A,B,c,top=true,stone=false){
- let cl=color(c),n=A.length;
+ let cl=typeof c==='string'?color(c):c,n=A.length;
  for(let i=0;i<n;i++){
   let j=(i+1)%n,t=(i+.5)*2*Math.PI/n;
   let f=.79+.31*Math.sin(t-.68);
-  if(stone)surface(A[i],A[j],B[j],B[i],7,f*1.34,(i%4)/4,0,.25,1);
+  if(stone){
+   for(let k=0;k<3;k++){
+    let pt=(j,k)=>A[j].map((v,q)=>v+(B[j][q]-v)*k/3);
+    finish13(pt(i,k),pt(j,k),pt(j,k+1),pt(i,k+1),2,1.45+.16*Math.cos(t),(i%4)/4,0,.25,1)
+   }
+  }
   else quad(A[i],A[j],B[j],B[i],shade(cl,f));
   if(top&&i>0&&i<n-1)tri(B[0],B[i],B[j],shade(cl,1.1))
  }
@@ -108,30 +117,31 @@ function fort(){
  plane(25,-29,41,38,'897654',.009);
  for(let x of [9,41]){
   box(x,0,-29,3.5,6,36,'71513e',0,true);
-  for(let i=0;i<4;i++)wall(x-1.8,0,-42.5+9*i,-Math.PI/2,9,6,7,1.22)
+  for(let i=0;i<4;i++)rampart(x-1.8,0,-42.5+9*i,-Math.PI/2,9,6,1)
   for(let z=-46;z<-11;z+=2)box(x,6,z,3.7,1,1.1,'976343')
  }
  for(let z of [-47,-11]){
   box(25,0,z,33,6,3.5,'805e46',0,true);
-  for(let i=0;i<4;i++)wall(12.625+i*8.25,0,z+(z===-11?1.8:-1.8),0,8.25,6,7,1.1);
+  for(let i=0;i<4;i++)rampart(12.625+i*8.25,0,z+(z===-11?1.8:-1.8),0,8.25,6,1.05);
   for(let x=10;x<41;x+=2)box(x,6,z,1,1,3,'966043')
  }
  for(let [x,z,r] of [[9,-47,4],[9,-11,4],[41,-47,4],[41,-11,4],[8,-38,3.5],[8,-18,3.5]]){
   let R=(y,d)=>ring(x,y,z,d,d,20);
   tube(R(0,r+.38),R(7,r),'644b37',true,true);
-  for(let h of [.5,5.3,6.7])tube(R(h,r+.46-h*.05),R(h+.23,r+.46-h*.05),'b3835d');
-  tube(R(7,r+.2),R(7.65,r+.2),'b8653a');
+  for(let h of [.5,5.3,6.7])tube(R(h,r+.46-h*.05),R(h+.23,r+.46-h*.05),'826246');
+  tube(R(7,r+.2),R(7.65,r+.2),'895133');
   for(let j=0;j<14;j++){let t=j*Math.PI/7;
-   box(x+Math.cos(t)*(r-.27),7.62,z+Math.sin(t)*(r-.27),.98,.73,.93,'b56339',-t);
+   box(x+Math.cos(t)*(r-.27),7.62,z+Math.sin(t)*(r-.27),.98,.73,.93,'905535',-t);
    box(x+Math.cos(t)*(r+.10),5.88,z+Math.sin(t)*(r+.10),.11,.59,.19,'382921',-t)
   }
  }
  box(9,0,-28,7,11.1,14,'944929');wall(5.44,.03,-28,-Math.PI/2,14,11.14,2,1.11);
  box(9,7.13,-28,7.8,.22,14.6,'77391d');box(9,10.93,-28,8.9,.25,15.9,'62341f');
- for(let s of [-1,1])surface([9+4.6*s,11.16,-36.2],[9+4.6*s,11.16,-19.8],[9,13.2,-22.5],[9,13.2,-33.5],6,1);
+ delhiGate();
+ for(let s of [-1,1])for(let i=0;i<8;i++)finish13([9+4.6*s,11.16,-36.2+2.05*i],[9+4.6*s,11.16,-34.15+2.05*i],[9,13.2,-32.125+1.375*i],[9,13.2,-33.5+1.375*i],7,1.13);
  for(let s of [-1,1])tri([4.4,11.16,-28+8.2*s],[13.6,11.16,-28+8.2*s],[9,13.2,-28+5.5*s],color('ab4927'));
  box(9,13,-28,.37,.34,11.5,'a9502c');box(9,13,-28,.10,3.5,.10,'4c3426');
- tri([9,16.45,-28],[9,14.5,-28],[9,15.97,-24.65],color('ff731b'));
+ if(soft)tri([9,16.45,-28],[9,14.5,-28],[9,15.97,-24.65],color('ff731b'));
  for(let z of [-34,-22]){box(5.3,0,z,.52,7,.6,'965332');box(5.3,6.7,z,.7,.3,.8,'e29a52')}
  for(let x of [19,32])tree(x,-30,1.53);
  tree(-7,-46,1.65);tree(-4,-8,1.2);
@@ -147,9 +157,10 @@ function model(x,z,a){
 }
 function streetVehicle(v){
  let {x,z,a,type,c}=v,near=dist(player,v)<18,tail=v.braking?'ff4223':'a32029';
- let {B,pt,loft}=model(x,z,a),gold='ffb20e',dark='191e2a',glass='415c70',metal='c4ced0';
+ let {B,pt,loft}=model(x,z,a),gold='ffb20e',dark='191e2a',glass=soft?'415c70':[6.18,.27,.36],metal='c4ced0';
  function wheel(u,h,w,r,th){
   let count=near?(cap>1500?24:14):7;
+  if(near&&!soft){let center=pt(u,0,w);contact(center[0],center[2],a,.3,.48,.72)}
   const disc=(pos,r)=>Array.from({length:count},(_,k)=>{let t=2*Math.PI*k/count+(v.roll||0);return pt(pos,h+r*Math.sin(t),w+r*Math.cos(t))});
   let l=disc(u-th,r),q=disc(u+th,r);
   for(let i=0;i<count;i++){let j=(i+1)%count;quad(l[i],l[j],q[j],q[i],color(i>count/2?'11151c':'252932'))}
@@ -170,13 +181,14 @@ function streetVehicle(v){
  // Cut-corner cross-sections form the cowl, windshield and roof.
  function shell(low,high,col){
   const layer=([y,w,d,r,offset=0])=>[[-w+r,-d],[w-r,-d],[w,-d+r],[w,d-r],[w-r,d],[-w+r,d],[-w,d-r],[-w,-d+r]].map(([i,j])=>pt(i,y,j+offset));
-  let bot=layer(low),top=layer(high),cl=color(col);
+  let bot=layer(low),top=layer(high),cl=typeof col==='string'?color(col):col;
   for(let i=0;i<8;i++){
    let j=(i+1)%8;
    quad(bot[i],bot[j],top[j],top[i],shade(cl,[.91,.78,.66,.84,.96,1.08,1,.96][i]));
    if(i>0&&i<7)tri(top[0],top[i],top[j],shade(cl,1.12))
   }
  }
+ if(!soft)vehicle13(v,{B,pt,loft},near);
  if(type==='auto'){
   wheel(0,.34,-1.22,.32,.11);
   for(let s of [-1,1])wheel(.69*s,.34,.94,.32,.115);
@@ -191,7 +203,7 @@ function streetVehicle(v){
    B(s*.69,1.14,-1.14,.075,.88,.12,'181c28');
    B(s*.77,.72,.30,.053,1.24,.076,'262932');
    B(s*.77,1.32,-1.12,.12,.23,.12,'1b1f29');
-   B(s*.38,.74,-1.37,.24,.19,.055,'ffedbf');
+   if(soft)B(s*.38,.74,-1.37,.24,.19,.055,'ffedbf');
    B(s*.61,.58,1.466,.13,.26,.055,tail);
    B(s*.766,.59,.87,.052,.072,1.12,gold);
    B(s*.78,.33,.09,.135,.085,1.15,'9f9a88')
@@ -199,10 +211,10 @@ function streetVehicle(v){
   if(!servicing&&vehicle===v||v.rider)seatedDriver(v,false);
   shell([1.88,.83,1.34,.23,.09],[2.084,.75,1.225,.31,.1],gold);
   shell([2.08,.76,1.23,.31,.10],[2.17,.60,1.09,.27,.1],'ffca43');
-  quad(pt(-.6,1.24,-1.398),pt(-.53,1.24,-1.398),pt(.02,1.82,-1.245),pt(-.17,1.82,-1.245),color('668698'));
+  if(soft)quad(pt(-.6,1.24,-1.398),pt(-.53,1.24,-1.398),pt(.02,1.82,-1.245),pt(-.17,1.82,-1.245),color('668698'));
   quad(pt(-.57,1.23,-1.40),pt(-.53,1.23,-1.40),pt(.16,1.577,-1.322),pt(.12,1.577,-1.322),color('1b2532'));
   B(0,.46,1.47,.51,.15,.026,gold);B(0,1.029,-1.403,.44,.12,.028,'f5d263');
-  B(0,.615,-1.315,.35,.104,.61,'29384b');B(0,.68,1.46,.69,.17,.026,'111618')
+  if(soft)B(0,.615,-1.315,.35,.104,.61,'29384b');B(0,.68,1.46,.69,.17,.026,'111618')
  }else if(type==='car'){
   for(let s of [-1,1])for(let k of [-1,1])wheel(s*.925,.395,k*1.32,.36,.115);
   shell([.3,.91,2.02,.23],[.72,1,2.11,.22],c);shell([.72,1,2.11,.22],[1.038,.975,1.91,.19],c);
@@ -212,7 +224,7 @@ function streetVehicle(v){
    B(s*.666,.72,-2.065,.4,.156,.111,'fff2c2');B(s*.69,.711,2.067,.407,.178,.1,tail);
    B(s*1.015,1.084,-.82,.191,.122,.24,c);
    if(near){
-    for(let j=0;j<4;j++)B(s*(.96-j*.04),1.032+j*.15,.31,.05,.165,.098,'242834');
+    quad(pt(s*.977,1.034,.263),pt(s*.977,1.034,.36),pt(s*.824,1.64,.36),pt(s*.824,1.64,.263),color('242834'));
     for(let k of [-1,1])B(.99*s,.913,.69*k,.031,.047,.184,metal)
    }
   }

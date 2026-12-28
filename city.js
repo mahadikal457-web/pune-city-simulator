@@ -183,24 +183,7 @@ function dressShop(x,z,w,d,h,t){
  let a=Math.abs(dx)>Math.abs(dz)?Math.sign(dx)*Math.PI/2:dz>0?0:Math.PI;
  const width=Math.abs(dx)>Math.abs(dz)?d:w,depth=Math.abs(dx)>Math.abs(dz)?w:d;
  storefront(x,z,a,depth,idx,front.r.district,width);
- const X=x+Math.sin(a)*(depth/2+.09),Z=z+Math.cos(a)*(depth/2+.09),{B}=model(X,Z,a);
- let color=pal[i%8];
- box(x,0,z,w,h,d,color,0,true);
- if(i%3!==1)cover(x,z,w,d,h,t,h<10?.25:0);
- else for(let side of [-1,1])for(let j=4;j<h-1;j+=3){
-  box(x,j,z+side*(d/2+.01),w*.92,1.68,.06,'3b5b6a');
-  box(x+side*(w/2+.01),j,z,.06,1.68,d*.92,'3b5b6a')
- }
- for(let i=0;i<4;i++){
-  const angle=i*Math.PI/2,width=i%2?d:w,D=i%2?w:d;
-  const xx=x+Math.sin(angle)*(D/2+.08),zz=z+Math.cos(angle)*(D/2+.08);
-  let F=model(xx,zz,angle).B;
-  F(0,.1,0,width,3.78,.12,color);F(0,.22,.075,width*.86,2.33,.09,'243641');
-  for(let j of [-.31,-.12,.12,.31])F(j*width,.18,.14,.1,2.4,.08,'b89e77');
-  sign(xx+.19*Math.sin(angle),2.58,zz+.19*Math.cos(angle),width*.87,1.22,angle,idx)
- }
- B(0,2.38,.38,width*.94,.13,1.08,['a54f31','286455','b38542','42657e'][i%4]);
- if(i%2===0)for(let k=4;k<h-1;k+=3){B(0,k,.34,width*.9,.23,.86,color);B(0,k+.71,.67,width*.89,.07,.07,'3b3534')}
+ flats13(x,z,a,width,depth,h,i,idx,true);
 }
 function hitsCrowd(h){
  if(Math.abs(h.x-player.x)>99||Math.abs(h.z-player.z)>99)return false;

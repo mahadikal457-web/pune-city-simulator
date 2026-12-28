@@ -45,11 +45,11 @@ function drawMap(c){
   c.width=1000;c.height=fullMap?590:Math.max(390,Math.min(1120,Math.round(1000/aspect)));
  }
  if(large&&fullMap){drawRail(c);return}
- const g=c.getContext('2d'),w=c.width,h=c.height,scale=large?1.72*zoom:1.65;
+ const g=c.getContext('2d'),w=c.width,h=c.height,scale=large?1.72*zoom:3.38;
  let cx=large?mapX:player.x,cz=large?mapZ:player.z;
  const X=x=>(x-cx)*scale+w/2,Z=z=>(z-cz)*scale+h/2;
  const pts=[],boxes=large?[[0,h-36,230,h],[0,0,50,34]]:[];c.clickPts=pts;c.mapScale=scale;
- g.fillStyle='#1c3435';g.fillRect(0,0,w,h);
+ g.fillStyle='#162731';g.fillRect(0,0,w,h);
  function line(path,color,width,dash=[]){
   g.beginPath();g.lineCap='round';g.lineJoin='round';g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);
   path.forEach(([x,z],i)=>i?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.stroke();g.setLineDash([])
@@ -63,26 +63,30 @@ function drawMap(c){
   }
  }
  for(const r of GEO.rivers)line(r,'#24677c',scale*20);
- for(const b of solids){g.fillStyle='#304b4a';g.fillRect(X(b.x-b.w/2),Z(b.z-b.d/2),b.w*scale,b.d*scale)}
+ for(const b of solids){g.fillStyle='#273c47';g.fillRect(X(b.x-b.w/2),Z(b.z-b.d/2),b.w*scale,b.d*scale)}
  for(const r of roads)line(r.p,'#11252a',Math.max(4,scale*r.width*.83+3));
- for(const r of roads)line(r.p,r.width>=13?'#798b8a':'#536c6c',Math.max(2,scale*r.width*.83));
+ for(const r of roads)line(r.p,r.width>=13?'#75878e':'#556977',Math.max(2,scale*r.width*.83));
  for(const [id,l] of Object.entries(GEO.lines))for(let i=1;i<l.ids.length;i++){
   let a=stById[l.ids[i-1]],b=stById[l.ids[i]];
   line([[a.x,a.z],[b.x,b.z]],l.color,large?3:2,l.underground.includes(b.id)?[6,5]:[])
  }
- if(navPoints.length){let arr=navPoints.map(p=>[p.x,p.z]);line(arr,'#69491a',4);line(arr,'#ffcb54',2.5)}
+ if(navPoints.length){let arr=navPoints.map(p=>[p.x,p.z]);line(arr,'#69491a',4);line(arr,'#ffcb54',large?2.5:8)}
  let dest=target();const sorted=places.filter(p=>canInteract(p)&&(!p.id.startsWith("biz-")||p===dest||dist(player,p)<(large?43:18))).sort((a,b)=>Number(b===dest)-Number(a===dest)||Number(a.kind==='metro')-Number(b.kind==='metro')||dist(player,a)-dist(player,b));
  for(let p of sorted){
   let x=X(p.x),y=Z(p.z);if(x<0||x>w||y<0||y>h)continue;
   const station=p.kind==='metro',highlight=p===dest,cl=highlight?'#ffd063':station?(p.station.lines.includes('aqua')?'#50d8dd':'#cbabff'):p.kind==='food'?'#ff9563':'#d1e6b2';
-  dot(x,y,highlight?10:8,'#12282d');dot(x,y,highlight?8:6,cl);
+  if(!large&&!highlight){
+   if(Math.hypot(x-w/2,y-h/2)<32||p.kind==='municipal'||p.kind==='police')continue;
+   if(pts.some(a=>Math.hypot(x-a.x,y-a.y)<37))continue;
+  }
+  dot(x,y,highlight?13:large?8:11,'#12282d');dot(x,y,highlight?10:large?6:8,cl);
   if(station){g.font='900 9px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#153939';g.fillText('M',x,y+.5)}
   let str=station?p.station.name.split(' /')[0]:p.name;
-  let rect=label(str,x,y,highlight?'#ffda82':'#f1f5ef',large?17:15);pts.push({x,y,rect,p})
+  let rect=(large||highlight)&&label(str,x,y,highlight?'#ffda82':'#f1f5ef',large?17:15);pts.push({x,y,rect,p})
  }
  if(large)for(const r of roads){let p=roadPoint(r,r.length*.47);label(r.name.split(' / ')[0],X(p.x),Z(p.z),'#b9caca',14,500)}
  let x=X(player.x),y=Z(player.z);
- g.save();g.translate(x,y);g.rotate(-player.a);g.beginPath();g.moveTo(0,-14);g.lineTo(10,10);g.lineTo(0,6);g.lineTo(-10,10);g.closePath();g.strokeStyle='#142a36';g.lineWidth=4;g.stroke();g.fillStyle='#fff';g.fill();g.restore();
+ g.save();g.translate(x,y);g.rotate(-player.a);if(!large){g.scale(1.65,1.65);let l=g.createLinearGradient(0,0,0,-67);l.addColorStop(0,'#70fbeab3');l.addColorStop(1,'#70fbea00');g.fillStyle=l;g.beginPath();g.moveTo(0,0);g.lineTo(-48,-65);g.lineTo(48,-65);g.fill()}g.beginPath();g.moveTo(0,-14);g.lineTo(10,10);g.lineTo(0,6);g.lineTo(-10,10);g.closePath();g.strokeStyle='#142a36';g.lineWidth=4;g.stroke();g.fillStyle='#fff';g.fill();g.restore();
  if(large){g.font='600 14px system-ui';g.fillStyle='#fff';g.textAlign='left';g.fillText('N ↑',18,24);g.fillText('Game distances · schematic',17,h-16)}
 }
 function drawRail(c){

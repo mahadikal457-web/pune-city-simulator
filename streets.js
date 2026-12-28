@@ -8,10 +8,11 @@ function roadPoint(r,d,offset=0){d=((d%r.length)+r.length)%r.length;let s=r.segm
 function strip(ax,az,bx,bz,w,y,c){let dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz)||1,nx=dz/l*w/2,nz=-dx/l*w/2;quad([ax+nx,y,az+nz],[bx+nx,y,bz+nz],[bx-nx,y,bz-nz],[ax-nx,y,az-nz],color(c));}
 function lineOffset(s,off,t0,t1,w,y,c){strip(s.ax+s.dx*t0+s.nx*off,s.az+s.dz*t0+s.nz*off,s.ax+s.dx*t1+s.nx*off,s.az+s.dz*t1+s.nz*off,w,y,c)}
 function junction(x,z,width,y,c){let n=12;for(let i=0;i<n;i++){let a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n;tri([x,y,z],[x+Math.cos(a)*width/2,y,z+Math.sin(a)*width/2],[x+Math.cos(b)*width/2,y,z+Math.sin(b)*width/2],color(c))}}
-function staticStall(x,z,a,i){let c=['b24845','e0ad3d','4a9d83','456c9b','ca7844'][i%5],co=Math.cos(a),si=Math.sin(a);const B=(u,y,v,w,h,d,col)=>box(x+u*co+v*si,y,z-u*si+v*co,w,h,d,col,a);B(0,.18,0,2.4,.95,1.6,'73594a');B(0,1.13,0,2.7,.13,1.9,'b29d75');for(let xx of [-1.15,1.15])for(let zz of [-.72,.72])B(xx,.85,zz,.12,2,.12,'695f50');B(0,2.72,0,3.1,.21,2.5,c);
- for(let k=-3;k<=3;k++)B(.43*k,2.47,1.21,.43,.32,.11,k%2===0?c:'ffedbc');
+function staticStall(x,z,a,i){let c=['b24845','e0ad3d','4a9d83','456c9b','ca7844'][i%5],co=Math.cos(a),si=Math.sin(a);const B=(u,y,v,w,h,d,col)=>box(x+u*co+v*si,y,z-u*si+v*co,w,h,d,col,a);B(0,.18,0,2.4,.95,1.6,'73594a');B(0,1.13,0,2.7,.13,1.9,'b29d75');for(let xx of [-1.15,1.15])for(let zz of [-.72,.72])B(xx,.85,zz,.12,2,.12,'695f50');if(!soft&&Math.hypot(player.x-x,player.z-z)<19)B(0,2.718,-.64,3.1,.19,1.23,c);else B(0,2.72,0,3.1,.21,2.5,c);
+ if(soft||Math.hypot(player.x-x,player.z-z)>=19)for(let k=-3;k<=3;k++)B(.43*k,2.47,1.21,.43,.32,.11,k%2===0?c:'ffedbc');
  B(0,2.39,.87,.23,.21,.23,[2.52,.92,.46]);B(0,.04,0,1.9,.25,1.36,'353330');for(let k=-1;k<=1;k++){B(k*.76,1.27,0,.55,.3,.9,['e2af36','93b885','e3774b'][i%3])}B(0,.2,.97,2.1,.15,.3,'403d38');
  if(Math.hypot(player.x-x,player.z-z)<19){
+  if(!soft)streetKitchen(x,z,a,i);
   for(let k=-3;k<=3;k++)for(let n=0;n<2;n++)B(k*.29,1.51+n*.11,.32-n*.29,.211,.19,.23,['fbb529','e56524','9fbe32'][(k+3+n)%3]);
   for(let j of [-1,1])for(let k of [-1,1])B(j*.871,.02,.68*k,.29,.4,.252,'2b2431')
  }}
@@ -28,7 +29,7 @@ function buildRoads(){
  // Zebra crossings, bollards and street lamps where the geometry meets.
  const visited=new Set();
  for(const s of roadSegments){for(let t of [2,s.L-2]){let p=roadPoint(s.r,s.start+t);let key=Math.round(p.x/8)+','+Math.round(p.z/8);if(visited.has(key))continue;visited.add(key);if(s.r.width<7.2||Math.abs(p.x)>300||p.z<-230)continue;for(let side=-s.r.width/2+1;side<s.r.width/2;side+=1.7)lineOffset(s,side,Math.max(0,t-1.5),Math.min(s.L,t+1.5),.72,.062,'bbb9ae');}
-  for(let t=14;t<s.L-7;t+=29){let p=roadPoint(s.r,s.start+t,s.r.width/2+s.r.walk-.75);if(inYard(p.x,p.z))continue;addFixture(p.x,p.z,.25,.25);lamps.push(p);if(s.r.busy>.65){let q=roadPoint(s.r,s.start+t,-s.r.width/2-s.r.walk+.6);if(!inYard(q.x,q.z))tree(q.x,q.z,.8)}}
+  for(let t=14;t<s.L-7;t+=29){let p=roadPoint(s.r,s.start+t,s.r.width/2+s.r.walk-.75);if(inYard(p.x,p.z)||pavementGap(p.x,p.z)<.44||Math.hypot(p.x+10,p.z+19)<8)continue;addFixture(p.x,p.z,.25,.25);lamps.push(p);if(s.r.busy>.65){let q=roadPoint(s.r,s.start+t,-s.r.width/2-s.r.walk+.6);if(!inYard(q.x,q.z)&&pavementGap(q.x,q.z)>.58)tree(q.x,q.z,.8)}}
  }
 }
 function roadBuildings(special){
