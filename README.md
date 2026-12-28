@@ -1,8 +1,17 @@
-# Pune City Simulator V13
+# Pune City Simulator V14
 
 ## Play
 
 Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Choose Male or Female, select a start location and then choose a role. Each new run starts with ₹500. Use Resume in the role menu to keep your current run. Refreshing or selecting a role starts over. There is no cloud save.
+
+## Two heritage walks in V14
+
+Choose Shaniwar Wada or Dagdusheth Ganpati under Start location, then select any role. Both sites also work during free roam. Approach the gate on foot and press F or tap Use. The 3D spaces load locally, with no streaming or external map service.
+
+- **Shaniwar Wada** costs ₹20 in game currency per visit. Walk through Dilli Darwaza, turn back from the gardens and climb either side staircase. Walk around the ramparts, use the gallery viewpoint or descend to explore the basalt foundations and 16-petal Hazari Karanje. Use the prompt near the basin for an overhead look. Walk back out through the gate or use Leave.
+- **Dagdusheth Ganpati** has free entry. Ring the bell, follow the red carpet through the sabhamandap and use the prompt near the brass rail to offer flowers and take darshan. The bell follows the effects volume.
+- Use WASD, the arrow keys or the joystick. Drag to turn. B or the camera button switches between first and third person. Press F or move to leave a close-up. E or Leave takes you back to the street.
+- Both visits use compressed, illustrative layouts and fixed lighting. The ticket price and visit sequence are game choices. The temple idol is an original textured relief. The distant streets from the gallery are scenery. These spaces are artistic interpretations and should not be used for real-world navigation or admission information.
 
 ## Graphics in V13
 
@@ -88,11 +97,20 @@ Rotate to landscape for more space. Drag the larger left stick to walk and turn.
 
 ## Host the ZIP
 
-For an existing Vercel deployment linked to GitHub, extract the ZIP and upload the contents to the repository root. Replace matching files and commit to the connected production branch, normally main. Check the new deployment in Vercel. Keep index.html, its styles, scripts, materials.jpg, horizon.jpg, THREE-LICENSE.txt and pune.png together. No build step, API key, package installation, map service or backend is required.
+For an existing Vercel deployment linked to GitHub, extract the ZIP and upload the contents to the repository root. Replace matching files and commit to the connected production branch, normally main. Check the new deployment in Vercel. Keep index.html, its styles, scripts, heritage.jpg, materials.jpg, horizon.jpg, THREE-LICENSE.txt and pune.png together. No build step, API key, package installation, map service or backend is required.
 
 - For GitHub Pages, publish from the main branch and root folder.
 - For Vercel, import the repository as a static project with the Other preset, leave build and install commands empty and use the repository root as the output.
-- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V13 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
+- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V14 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
+
+## Visual references for V14
+
+The new artwork and 3D models use the following as visual and architectural references. No visitor footage is embedded.
+
+- The Indian Express, Shaniwar Wada gardens and palace architecture — https://indianexpress.com/article/cities/pune/hidden-stories-wada-architecture-united-art-science-community-conquest-pune-10151732/
+- Shaniwar Wada gates and fountain — https://en.wikipedia.org/wiki/Shaniwar_Wada
+- Temple trust, live darshan — https://www.dagdushethganpati.com/live-darshan/
+- Condé Nast Traveller, Dagdusheth temple — https://www.cntraveller.in/story/guide-punes-dagdusheth-halwai-ganpati/
 
 ## Geography and credits
 
@@ -116,6 +134,8 @@ Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an unde
 - Vanaz and Ramwadi coordinate references: https://en.wikipedia.org/wiki/Vanaz_metro_station and https://en.wikipedia.org/wiki/Ramwadi_metro_station
 
 ## Project files
+
+- heritage.js and heritage.jpg provide both visits, the Dagdusheth exterior, the entrance logic, and original texture art.
 
 - cinema.js supplies V13 geometry, contact shadows, material uploads and light selection.
 - cinema.css styles desktop and touch views. materials.jpg contains the original generated architecture and road atlas.

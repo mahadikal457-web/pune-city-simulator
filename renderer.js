@@ -8,7 +8,7 @@ function softwareRender(m,eye,w,h,world=true){
  if(world)rgba.fill(0);else rgba.fill(0xffe3bd8b);
  const U=new Float64Array(4),V=new Float64Array(4);
  const px=new Float64Array(4),py=new Float64Array(4),pz=new Float64Array(4);
- function raster(a,b,c,cl,gain,fog){
+ let source=ink;function raster(a,b,c,cl,gain,fog){
   const x=px[a],y=py[a],z=pz[a],dx=px[b]-x,dy=py[b]-y,ex=px[c]-x,ey=py[c]-y,det=dx*ey-dy*ex;
   if(Math.abs(det)<.04)return;
   let lo=Math.max(0,Math.ceil(Math.min(y,py[b],py[c]))),hi=Math.min(h-1,Math.floor(Math.max(y,py[b],py[c])));
@@ -28,7 +28,7 @@ function softwareRender(m,eye,w,h,world=true){
     let u=U[a]+(x0-x)*ux+(j-y)*uy,t=V[a]+(x0-x)*vx+(j-y)*vy;
     for(let i=j*w+x0;i<=last;i++,v+=zx,u+=ux,t+=vx){
      if(v<=depth[i])continue;
-     let inv=2048/v,texel=ink[((t*inv)|0)*2048+((u*inv)|0)];
+     let inv=2048/v,texel=source[((t*inv)|0)*2048+((u*inv)|0)];
      if(!(texel>>>24))continue;
      depth[i]=v;
      rgba[i]=0xff000000|Math.min(255,(texel&255)*gain+fog*242)|(Math.min(255,((texel>>8)&255)*gain+fog*208)<<8)|(Math.min(255,((texel>>16)&255)*gain+fog*172)<<16)
@@ -54,9 +54,9 @@ function softwareRender(m,eye,w,h,world=true){
    }
    let fog=Math.min(.9,Math.max(0,((sw[0]+sw[1]+sw[2])/3-50)/120)),v=255*(1-fog);
    const cl=0xff000000|(Math.min(255,data[i+3]*v+fog*187))|(Math.min(255,data[i+4]*v+fog*202)<<8)|(Math.min(255,data[i+5]*v+fog*210)<<16);
-   let gain=painted?-data[i+3]*(1-fog):0;if(n>=3)raster(0,1,2,cl,gain,fog);if(n===4)raster(0,2,3,cl,gain,fog)
+   let hd=data[i+3]<-11;source=hd&&pixels14||ink;let gain=painted?(-data[i+3]-(hd?12:0))*(1-fog):0;if(n>=3)raster(0,1,2,cl,gain,fog);if(n===4)raster(0,2,3,cl,gain,fog)
   }
  }
  if(world)for(let t of visibleChunks(eye,148))add(t.data);
- add(dynamic.view());ctx2.putImageData(pixels,0,0)
+ if(room?.shell14)add(room.shell14);add(dynamic.view());ctx2.putImageData(pixels,0,0)
 }

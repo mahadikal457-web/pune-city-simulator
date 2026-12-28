@@ -218,6 +218,8 @@ function upperBody(r,root,v,look,id,hero,tilt){
 }
 function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
  if(hero&&!metro)pose=poseForPlayer();
+ const praying=room?.heritage&&!room.fort;
+ if(praying&&!stride&&z<3&&(!hero||z< -4.75&&Math.cos(a)>.7))pose={namaste:true};
  if(!room&&!metro&&duel)pose=fightPose(hero,x,z)||pose;
  const seated=hero&&life.sitting&&!metro,dancing=pose?.dance,beat=(room?.beatTime??life.clock)*4*Math.PI+id*.13;
  if(dancing){a+=(.16+.035*(id%5))*Math.sin(beat*.5+id);x+=.096*Math.sin(beat*.5+id)}
@@ -272,10 +274,21 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
   }else limb(pants,knee,ankle,.074,.052,1.1);
   if(quality)oval(pants,...knee,.071,.078,.077,7);
   const shoe=style?'241e1d':f%2?'dbd5c8':hero?'234052':'392f2b',ax=ankle[0],ay=ankle[1],az=ankle[2];
+  if(praying){
+   oval(skin,ax,ay-.045,az-.043,.051,.05,.114,7);
+   oval(skin,ax,ay-.067,az-.126,.058,.027,.058,7)
+  }else{
   oval(shoe,ax,ay-.026,az-.046,.064,.059,.132,7);
   if(quality){
    oval(style?'1c1916':'eee4d3',ax,ay-.077,az-.049,.067,.018,.138,8);
    if(quality===2)for(let j=0;j<3;j++)limb(style?'191717':'adada4',[ax-.029,ay+.022-j*.006,az-.066-j*.02],[ax+.029,ay+.022-j*.006,az-.066-j*.02],.004,.004,1,4)
+  }
+  }
+  if(pose?.namaste){
+   let elbow=[s*.244,shoulder-.235,front-.13],hand=[s*.028,shoulder-.061,front-.23];
+   limb(shirt,[s*w,shoulder,front],elbow,.068,.049);
+   limb(skin,elbow,hand,.05,.034);oval(skin,hand[0],hand[1]+.069,hand[2],.028,.094,.049,7);
+   continue
   }
   if(pose)continue;
   let cap=[s*w,shoulder,front],elbow=[s*(w+.064),shoulder-(run?.223:.281),front+.045+k*.52],wrist=[s*(w+.057),shoulder-(run?.268:.515)+Math.abs(k)*.144-k*(run?.51:.135),front-(run?.203:.052)+k*.92];
@@ -296,7 +309,7 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
   }
   oval(skin,wrist[0],wrist[1]-(run?.022:.053),wrist[2]-(run?.037:.012),.036,run?.046:.07,.045,7)
  }
- if(pose?.boxing)guardArms(r,look,pose,base,w,shoulder,front);else if(pose&&!pose.barber)poseArms(r,look,pose,base,w,shoulder,front,id);
+ if(pose?.boxing)guardArms(r,look,pose,base,w,shoulder,front);else if(pose&&!pose.namaste&&!pose.barber)poseArms(r,look,pose,base,w,shoulder,front,id);
  if(f%2&&!style&&!look.club&&!seated){
   let hem=.163+Math.abs(move)*.114;
   form(shirt,[[base-.245,0,0,.204,hem],[base-.13,0,0,.191,.15+Math.abs(move)*.047],[base+.065,0,0,.167,.117]]);

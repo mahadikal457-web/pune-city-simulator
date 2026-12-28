@@ -19,7 +19,8 @@ uniform float detailReady;
 vec2 repeatUV(vec2 p){return abs(fract(p*.5)*2.-1.);}
 vec3 tile(vec2 slot,vec2 p){return texture2D(stone,(slot+.037+.926*repeatUV(p))*.25).rgb;}
 
-uniform sampler2D art,shadeMap;
+uniform sampler2D art,shadeMap,heritageTex;
+uniform float visit14;
 uniform vec3 sky,eye,sun;uniform vec4 climate;
 uniform float daylight,writeDepth,street,stepPCF;
 varying vec3 col,world;varying float fog;
@@ -40,7 +41,8 @@ float shade(vec3 pos){
 float hash(vec2 v){return fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
  vec3 ink=col;
- bool crown=col.r< -6.5;
+ bool detail=col.r< -11.;
+ bool crown=!detail&&col.r< -6.5;
  bool sheet=!crown&&col.r < -2.8;
  bool leaf=!sheet&&col.r<0.&&col.g>.75&&col.b<.25;
  bool pane=col.r>6.&&col.r<8.;
@@ -49,7 +51,8 @@ void main(){
   float ao=1.-smoothstep(.05,1.,dot(col.gb,col.gb));
   gl_FragColor=vec4(.044,.034,.066,ao*(col.r-10.));return;
  }
- if(crown){
+ if(detail)ink=texture2D(heritageTex,col.gb).rgb*(-col.r-12.);
+ else if(crown){
   vec2 uv=vec2((col.g-.875)*8.12,(col.b-.0728)*13.89);
   vec4 paint=texture2D(art,col.gb);
   float trim=length(uv*vec2(1.,.94))+.13*(.53-paint.g);
@@ -62,6 +65,33 @@ void main(){
  if(writeDepth>.5){
   float depth=gl_FragCoord.z;
   gl_FragColor=vec4(floor(depth*255.)/255.,fract(depth*255.),0.,1.);return;
+ }
+ if(visit14>.5){
+  vec3 N=vec3(0.,1.,0.);
+#ifdef GL_OES_standard_derivatives
+  N=normalize(cross(dFdx(world),dFdy(world)));
+#endif
+  if(visit14<1.5){
+   float sunlit=shade(lightCoord(world));
+   float lambert=max(dot(N,normalize(vec3(-.84,1.,.63))),0.);
+   if(world.y<.009&&col.r>0.){
+    if(ink.g>ink.r)ink*=.68+.57*tile(vec2(0.,0.),world.xz*.28).rgb+.29*hash(floor(world.xz*68.));
+    else ink*=.43+.84*tile(vec2(2.,3.),world.xz*.264).rgb;
+   }
+   vec3 v=ink*(vec3(.65,.68,.77)+vec3(.58,.51,.36)*sunlit*(.22+.78*lambert));
+   v=mix(v,vec3(.99,.85,.69),smoothstep(11.,92.,distance(eye,world))*.38);
+   gl_FragColor=vec4(v,1.);return;
+  }
+  float spot=exp(-.064*dot(world.xz-vec2(0.,-9.),world.xz-vec2(0.,-9.)));
+  float line=cos(world.z*1.57)*.5+.5;
+  float grade=.81+.12*abs(N.y)+.13*line+.24*spot+.07*abs(N.z);
+  if(world.y<.018){
+   ink*=.92+.08*tile(vec2(2.,3.),world.xz*.35);
+   ink+=vec3(.31,.19,.05)*exp(-.51*pow(abs(abs(world.x)-3.7),2.))*line;
+  }
+  if(ink.r>.9&&ink.g>.72&&world.y>.09)grade+=.095;
+  if(detail&&col.g<.5)grade=1.09;
+  gl_FragColor=vec4(ink*grade*vec3(1.,.975,.922),1.);return;
  }
  if(street<.5){
   float rim=smoothstep(.02,1.65,world.y);
@@ -220,8 +250,9 @@ function shadowPass(eye,sx,sz,size){
   gl.uniformMatrix4fv(uVP,false,new Float32Array([1/29,0,0,0,-sx/29,-sz/29,-.02,0,0,1/29,0,0,-x/29,-z/29,.54,1]));
   gl.viewport(0,0,size,size);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(sunlight.writeDepth,1);
+  if(room?.heritage){drawShell14()}else{
   bind(sb);for(let tile of visibleChunks(eye,60))if(!tile.global)gl.drawArrays(gl.TRIANGLES,tile.first,tile.count);
-  drawInstances(eye,true);bind(db);gl.drawArrays(gl.TRIANGLES,0,dynamic.length/6);
+  drawInstances(eye,true)}bind(db);gl.drawArrays(gl.TRIANGLES,0,dynamic.length/6);
   gl.uniform1f(sunlight.writeDepth,0)
  }
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,tex);gl.activeTexture(gl.TEXTURE0);

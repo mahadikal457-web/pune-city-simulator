@@ -7,6 +7,7 @@ const foodList={
 const life={clock:0},touchInput={forward:0,turn:0,gas:false,brake:false};
 let room=null,quality='Auto',cap=1000,musicOn=true;
 function resetLife(){
+ if(room?.heritage)finishVisit();
  room=null;document.body.classList.remove('inside');cityAudio.reset();walkPhase=0;strideBlend=0;
  Object.assign(life,{cut:false,momentum:0,clock:0,boost:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
  $('lifeAction').hidden=true;
@@ -62,7 +63,7 @@ function sitStreet(){
  life.sitting=bench;Object.assign(player,{...bench,a:0,speed:0})
 }
 function jump(){
- if(paused()||!playing||vehicle||metro||life.meal||room?.treatment||deal||ride)return;
+ if(paused()||!playing||vehicle||metro||life.meal||room?.heritage||room?.treatment||deal||ride)return;
  if(life.sitting)return sitStreet();
  if(life.height===0&&!life.vy){cityAudio.jump();life.momentum=Math.max(player.speed,(keys.shift&&controls().forward>0)?7.65:0);life.vy=life.momentum>5?5.35:4.95;life.dance=false}
 }

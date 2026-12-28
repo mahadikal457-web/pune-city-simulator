@@ -126,7 +126,7 @@ function drawWork(){
   if(role==='municipal'&&activeTask()?.[0]===p.id){for(let a of [-1,1])plane(p.x+a*1.8,p.z,.22,4,'ffb231',.127)}
  }
 }
-function buy(p){if(bays.includes(p))return serviceMenu(p);if(p.kind==="bus")return timetable(p);if(p.id==="gateChai")return gateMenu(p);
+function buy(p){if(p.id==='temple'||p.id==='wada')return visitGate(p);if(bays.includes(p))return serviceMenu(p);if(p.kind==="bus")return timetable(p);if(p.id==="gateChai")return gateMenu(p);
  if(p.kind==='mall'||p.kind==='airport')return enterHall(p);
  if(p.kind==='food')return p.id==='streetFood'?buyFood(p):enterBusiness({...p,kind:'restaurant'});
  if(p.kind==='restaurant'||p.kind==='shop')return enterBusiness(p);
@@ -149,6 +149,7 @@ function buy(p){if(bays.includes(p))return serviceMenu(p);if(p.kind==="bus")retu
 function interact(){if(servicing||room?.treatment||ride)return;
  if(deal||!playing||paused())return;
  if(life.meal||life.height)return;
+ if(room?.heritage)return visitAction();
  if(hall())return hallMenu();
  if(room)return room.kind==='club'?(player.x>4?buyFood(room):clubActions()):businessMenu();
  if(life.sitting)return sitStreet();

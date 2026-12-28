@@ -199,5 +199,13 @@ const cityAudio=(()=>{
  // The two club loops share a 120 bpm pulse. Read the playback clock once
  // per scene so menu pauses and slow graphics never shift the dance beat.
  function clubClock(){return track&&track.name!=='lobby'?ctx.currentTime-track.epoch:life.clock}
- return {hit,ring,clubClock,sync,reset,options,toggleMusic,foot,jump,land,crash,walking,unlock}
+ function bell14(){
+  if(!ctx||!active||!prefs.effects)return;
+  for(let [f,a,d] of [[425,.15,1.18],[858,.065,.91],[1107,.045,.68],[1706,.028,.75],[2733,.019,.34],[3461,.016,.2]]){
+   let o=ctx.createOscillator(),g=gain(fx),t=ctx.currentTime;
+   o.frequency.value=f;g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.0001,t+4*d);
+   o.connect(g);o.start();o.stop(t+4*d);o.onended=()=>g.disconnect()
+  }
+ }
+ return {bell14,hit,ring,clubClock,sync,reset,options,toggleMusic,foot,jump,land,crash,walking,unlock}
 })();

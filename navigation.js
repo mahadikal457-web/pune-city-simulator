@@ -119,6 +119,7 @@ function refreshRoutes(){
  drawMap($('mapLarge'))
 }
 function showMap(network=false){
+ if(room?.heritage)return toast("Leave the visit to open the city map");
  if(!playing)return;
  let b=$('bigMap');if(!b.classList.contains('hidden')&&network===fullMap){b.classList.add('hidden');return}
  fullMap=network;b.classList.remove('hidden');keysReset();mapX=player.x;mapZ=player.z;zoom=1;$('placeSearch').value='';refreshRoutes()

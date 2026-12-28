@@ -16,7 +16,7 @@ function syncControls(){
  ($('bag').querySelector?.('span')||$('bag')).textContent='Bag'+(life.bag.length?' · '+life.bag.length:'');
  $('jump').textContent=life.sitting?'Stand':'Jump';
  $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?(role==='police'?'Check':requested.type==='bus'?'Board':'Drive'):(role==='police'?'Stop':'Ride');
- $('touchF').textContent=room?'Menu':requested?'Release':'Use';
+ $('touchF').textContent=room?.heritage?'Use':room?'Menu':requested?'Release':'Use';
  $('touchF').hidden=!!vehicle&&!nearPlace();
  $('touchE').hidden=!!metro;
  $('mplace').textContent=room?room.name:vehicle?Math.round(Math.abs(player.speed)*3.6)+' km/h'+(vehicle.damage>.02?' · '+Math.round(100*(1-vehicle.damage))+'%':''):$('street').textContent;

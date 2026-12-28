@@ -29,6 +29,7 @@ function enterClub(c){
  document.body.classList.add('inside');keysReset();cityAudio.sync();toast(c.name+' · Walk to the bar on the right')
 }
 function exitClub(){
+ if(room.heritage)finishVisit();
  if(room.parent){
   let p=room;room=p.parent;Object.assign(player,p.returnPoint,{speed:0});keysReset();toast('Back in the mall');return
  }
