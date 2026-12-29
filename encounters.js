@@ -14,7 +14,7 @@ function walkStrays(dt){
  for(let p of strays){
   let d=dist(p,player);if(d>64)continue;
   p.t+=dt;p.moving=false;let dodge=d<(vehicle?4:1.6);
-  if(p.rest>0&&!dodge){p.rest-=dt;continue}
+  if(p.rest>0&&(!dodge||p.rest>6&&!vehicle)){p.rest-=dt;continue}
   if(dodge)p.a=Math.atan2(player.x-p.x,player.z-p.z);
   else if(dist(p.home,p)>8)p.a=Math.atan2(p.x-p.home.x,p.z-p.home.z);
   else p.a+=Math.sin(p.t*1.2)*dt*.26;

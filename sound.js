@@ -162,7 +162,8 @@ const cityAudio=(()=>{
   }
   if(!bed)return;
   let high=(ride?.view||vehicle&&!driverView)?1:0;
-  slide(bed.level.gain,(busyHour()?.218:.143)*(ride?.41:driverView&&vehicle?.52:1)*(1-high*.24),.5);
+  let hub=dist(player,get('area-pune'))<38||dist(player,get('area-swargate'))<38,quiet=dist(player,get('temple'))<24;
+  slide(bed.level.gain,(quiet?.075:hub?.27:busyHour()?.218:.143)*(ride?.41:driverView&&vehicle?.52:1)*(1-high*.24),.5);
   slide(wind.gain,.009+high*.035+(weather==='Rain'?.092:0),.28);
   slide(siren.level.gain,Math.max(0,1-nearestAmbulance/58)*.032,.165);
   if(nearestAmbulance<60)slide(siren.o.frequency,715+237*Math.sin(life.clock*5.6),.04);

@@ -1,0 +1,25 @@
+#v16continue{display:block;width:100%;margin:0 0 12px;padding:12px;border-radius:12px;color:#142939;background:#ffca71;border:0;font-weight:750}
+#v16continue[hidden],#v16fps[hidden]{display:none}
+#v16import{font-size:12px;margin-top:9px;background:#112739db;padding:6px 11px;color:#ebf3ef}
+#v16fps{position:fixed;pointer-events:none;z-index:6;top:74px;left:15px;font:600 12px monospace;color:#b6ffd9;background:#071e25d9;border-radius:9px;padding:7px 10px}
+.compact #v16fps{top:54px;font-size:10px}
+#stick,.left16 #buttons{transform-origin:left bottom}
+#buttons,.left16 #stick{transform-origin:right bottom}
+.left16 #pad{flex-direction:row-reverse}
+#workDialog .dialog{max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+#workText{white-space:pre-line}
+#boot16{position:fixed;inset:0;z-index:90;background:#0a1d2d;display:grid;align-content:center;justify-items:center;gap:14px;color:#ffcf82;font-size:13px;letter-spacing:2px}
+#boot16 b{color:white;font-size:42px;font-style:italic;letter-spacing:5px}
+#boot16 progress{accent-color:#ffd17e;width:min(70vw,320px)}
+@media(max-height:540px){#v16continue{margin-bottom:6px;padding:7px}#v16import{margin:4px 0}}
+#workDialog .dialog{display:flex;flex-direction:column;overflow:hidden}
+#workDialog #workActions{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:2px;scrollbar-width:thin}
+#workDialog #workClose{flex:none}
+#workDialog h2,#workDialog p{flex:none;margin-block:6px 10px}
+@media(max-height:540px){#workDialog .dialog{padding:10px 14px;max-height:96dvh}#workDialog #workActions{grid-template-columns:1fr 1fr;gap:6px}#workDialog #workClose{margin-top:6px}#workDialog h2{font-size:18px;margin:0}#workDialog p{font-size:12px}}
+@media(max-width:400px){#phonebar #mTask{flex:1;min-width:0}#phonebar #mInfo{font-size:10px}}
+.compact.driving #toast{top:calc(max(7px,env(safe-area-inset-top)) + 82px);max-width:80vw}
+.compact #v16fps{left:auto;right:var(--edge);top:calc(max(7px,env(safe-area-inset-top)) + 48px)}
+body:not(.compact) #v16fps{top:auto;bottom:205px}
+.compact.left16 #camera9{left:var(--edge);right:auto}
+.compact #camera9{bottom:calc(var(--floor) + 2 * var(--button) + 30px)}

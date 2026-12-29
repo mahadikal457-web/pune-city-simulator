@@ -48,7 +48,7 @@ function clearExit(t,j){
  }
  if(s<0||s>t.r.length)return true;
  const h=hull(t===ride?ridePose15(t.run,s):roadPose(t,s),t.type),next=contact(h,t,.35);
- return !next||next.speedNow>2.4
+ if(next){t.waitFor=next;return false}return true
 }
 function onScreenQueue(t){
  const a=player.a+cam;

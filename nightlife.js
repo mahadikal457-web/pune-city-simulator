@@ -25,13 +25,15 @@ function enterClub(c){
   let x=i<10?(i%5-2)*1.57:(i%2?-6.2:5.1),z=i<10?-3.1+3.4*Math.floor(i/5):i<12?2:4.5;
   room.crowd.push({x,z,id:(i+c.theme*3)%12,a:i<10?i*.99:i%2?-1.6:1.6,snack:i>=10})
  }
- Object.assign(player,{x:0,z:6,a:0,speed:0});time=21*60;cam=0;life.dance=false;life.phone=false;life.shopBag=0;portraitMode=false;
+ Object.assign(player,{x:0,z:6,a:0,speed:0});time+=(1260-time%1440+1440)%1440;cam=0;life.dance=false;life.phone=false;life.shopBag=0;portraitMode=false;
  document.body.classList.add('inside');keysReset();cityAudio.sync();toast(c.name+' · Walk to the bar on the right')
 }
 function exitClub(){
+ if(!room)return;
+ if(room.preparing||room.served)return toast('Collect your meal before leaving');
  if(room.heritage)finishVisit();
  if(room.parent){
-  let p=room;room=p.parent;Object.assign(player,p.returnPoint,{speed:0});keysReset();toast('Back in the mall');return
+  let p=room;room=p.parent;Object.assign(player,p.returnPoint,{speed:0});keysReset();toast(room.kind==='airport'?'Back at Gate 01':'Back in the mall');return
  }
  $('prompt').onclick=interact;$('prompt').style.display='none';promptClock=0;Object.assign(player,room.returnPoint,{speed:0});room=null;life.dance=false;cam=0;portraitMode=false;cityAudio.sync();
  document.body.classList.remove('inside');keysReset();toast('Back outside')
@@ -54,7 +56,7 @@ function updateClub(dt){
   if(d<1.3&&d>.05){let x=c.x+(c.x-player.x)/d*dt*.7,z=c.z+(c.z-player.z)/d*dt*.7;
    if(Math.abs(x)<5.6&&z>-5.2&&z<6&&room.crowd.every(o=>o===c||Math.hypot(o.x-x,o.z-z)>1.06)){c.x=x;c.z=z}}
  }
- time+=dt*.6;
+ 
  let pr=$('prompt');pr.style.display='block';pr.textContent=player.x>4?'Order a drink':'Club menu';pr.onclick=interact;
  if(player.z>8)exitClub()
 }
@@ -98,6 +100,7 @@ function drawClub(w,h){
 
 // Walkable shop and restaurant interiors, with counters and separate menus.
 function enterBusiness(p){
+ if(p.kind==='shop'&&p.idx!=null&&(time%1440<480||time%1440>=1300))return venue17(p);
  if(vehicle)return toast('Park and step out first');
  if(room)return businessMenu();
  releaseRide();if(waypoint?.id===p.id)waypoint=null;life.phone=false;
@@ -108,11 +111,12 @@ function enterBusiness(p){
  document.body.classList.add('inside');keysReset();toast(p.name+' · F to browse or order');
 }
 function businessMenu(){
+ if(room?.table)return table17();
  if(!room)return;
  let p=room;if(p.salon)return salonMenu();if(p.books)return bookMenu();
  if(room.kind==='restaurant'){
   return workPanel(p.name,'Choose to order, collect work or leave.',[
-   ['View food menu',()=>buyFood(p)],
+   ['Table service',table17],['Takeaway',()=>buyFood(p)],
    ...(role==='citizen'?[['Delivery jobs',()=>interiorJobs(p)]]:[]),
    ['Leave',exitClub]
   ])
@@ -138,6 +142,13 @@ function interiorJobs(p){
  actions.push(['Return to menu',businessMenu]);workPanel('Delivery counter',actions.length>1?'Parcel ready for pickup.':'No matching delivery at this location.',actions)
 }
 function updateBusiness(dt){
+ if(room.table){
+  let r=room,pr=$('prompt');pr.style.display='block';pr.onclick=interact;
+  if(r.preparing>0){r.preparing=Math.max(0,r.preparing-dt);if(!r.preparing){r.served=true;toast('Served · Use to eat or pack')}}
+  pr.textContent=r.preparing?'Preparing · '+Math.ceil(r.preparing)+'s':'Collect meal';
+  if(!r.preparing&&!r.served&&!life.meal){r.table=false;player.x=3;player.z=3.9}
+  return
+ }
  if(room.treatment)return salonTick(dt);
  if(room.books&&shelfWalk(dt))return;
  let {turn,forward}=controls();player.a-=turn*dt*2.55;
@@ -151,7 +162,7 @@ function updateBusiness(dt){
    player.x=x;player.z=z;break
   }
  }
- time+=dt*.7;
+ 
  let pr=$('prompt');pr.style.display='block';pr.textContent=room.salon?'Salon services':room.books?(room.held?'Buy · '+room.held[0]:'Browse shelf'):room.kind==='shop'?'Browse items':'Restaurant menu';pr.onclick=interact;
  if(player.z>7.6)exitClub()
 }
@@ -193,6 +204,8 @@ function drawBusiness(w,h){
   }
   if(room.id==='burger'||room.id==='garden')board9(room.id==='burger'?54:53,0,2.8,-8.65,8,1.15);else sign(0,2.8,-8.65,7,1.1,0,room.idx??3);
  }
+ if(room.preparing)person(3.7,1.4-room.preparing*1.3,Math.PI,'486459',life.clock*2,false,5);
+ if(room.served){box(5.25,.91,1.39,.63,.04,.52,'faf9ee');box(5.25,.95,1.39,.42,.18,.36,'d28442')}
  if(!room.salon)person(0,-6.85,Math.PI,'6c8589',0,false,4);
  if(!room.salon)for(let c of room.crowd)person(c.x,c.z,c.a,'b28642',0,false,c.id,shop?null:{item:'coffee',bite:(life.clock*.2+c.id*.2)%1});
  person(player.x,player.z,player.a,'345268',Math.abs(player.speed)>.15?1:0,true,0);

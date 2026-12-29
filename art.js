@@ -189,6 +189,45 @@ function streetVehicle(v){
    if(i>0&&i<7)tri(top[0],top[i],top[j],shade(cl,1.12))
   }
  }
+ if(v.variant==='motorcycle'){
+  for(let k of [-1,1])wheel(0,.372,k*.795,.35,.095);
+  B(0,.445,0,.42,.43,.66,'353c43');
+  for(let k of [-1,1]){
+   beam11(pt(.115*k,.37,-.79),pt(.115*k,1.27,-.50),.055,metal);
+   beam11(pt(.112*k,.38,.79),pt(.112*k,.86,-.38),.07,dark);
+   B(k*.215,.38,.49,.085,.11,.79,metal)
+  }
+  shell([.7,.21,.31,.085,-.23],[1.05,.25,.24,.14,-.25],c);
+  B(0,.845,.41,.396,.133,.85,'272735');B(0,.79,.88,.35,.105,.08,tail);
+  B(0,1.24,-.53,.9,.056,.08,dark);B(0,1.08,-.724,.275,.24,.17,'fff6d0');
+  if(vehicle===v||v.rider)seatedDriver(v,true);return
+ }
+ if(type==='car'&&v.variant&&v.variant!=='sedan'){
+  const jeep=v.variant==='jeep',suv=v.variant==='suv',lux=v.variant==='luxury';
+  const z=lux?2.18:jeep?1.92:suv?2.09:1.77,H=jeep?2.03:suv?1.91:lux?1.52:1.6;
+  const belt=jeep?1.19:suv?1.13:1.0,roof=lux?'c9c3b5':jeep?'252d34':c;
+  const r=jeep?.425:suv?.4:.345;
+  for(let k of [-1,1])for(let s of [-1,1])wheel(.94*s,r+.03,k*z*.64,r,.108);
+  shell([.34,.95,z-.04,.14],[belt-.23,1.01,z,.16],c);
+  shell([belt-.23,1.01,z,.16],[belt,.963,z-.04,.15],lux?roof:c);
+  const len=lux?1.44:z-.42,mid=lux?.19:.35,top=len-(jeep?.08:lux?.425:.265);
+  shell([belt,.946,len,.115,mid],[H-.095,.844,top,.15,mid+.075],glass);
+  shell([H-.095,.861,top+.045,.093,mid+.075],[H,.815,top,.12,mid+.075],roof);
+  B(0,.544,-z,.88,.38,.061,jeep?dark:metal);
+  for(let i=-4;i<=4;i++)B(i*.09,.558,-z-.04,.042,.325,.024,jeep?metal:dark);
+  for(let s of [-1,1]){
+   B(.714*s,.733,-z,lux?.46:jeep?.21:.38,jeep?.22:.133,.06,'fff4cc');
+   B(.737*s,.65,z,.27,.245,.055,tail);
+   B(.95*s,belt-.12,-.75,.24,.13,.18,c);
+   B(.985*s,.52,0,.05,.065,z*1.8,lux?metal:dark);
+   for(let k of [0,.69])beam11(pt(.954*s,belt,mid+len*k),pt(.854*s,H-.068,mid+.07+top*k),.079,dark);
+   if(suv)B(.63*s,H,.42,.084,.079,2.68,metal);
+   if(jeep)for(let k of [-1,1])B(1*s,.92,k*z*.64,.21,.146,1.04,dark)
+  }
+  if(jeep){B(0,.925,z+.09,.81,.81,.27,dark);B(0,1.09,z+.24,.48,.47,.04,metal)}
+  if(lux){B(0,H,.29,1.33,.025,1.24,'243644');B(0,.93,-z+.1,.085,.14,.06,metal)}
+  B(0,.48,z,.51,.145,.074,'fff7cb');return
+ }
  if(!soft)vehicle13(v,{B,pt,loft},near);
  if(type==='auto'){
   wheel(0,.34,-1.22,.32,.11);

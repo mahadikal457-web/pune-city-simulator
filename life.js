@@ -9,7 +9,7 @@ let room=null,quality='Auto',cap=1000,musicOn=true;
 function resetLife(){
  if(room?.heritage)finishVisit();
  room=null;document.body.classList.remove('inside');cityAudio.reset();walkPhase=0;strideBlend=0;
- Object.assign(life,{cut:false,momentum:0,clock:0,boost:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
+ Object.assign(life,{sim:new18(),city:fresh17(),cut:false,landing:0,momentum:0,clock:0,boost:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
  $('lifeAction').hidden=true;
 }
 function isDrink(k){return ['chai','lime','juice','mastani','wine','vodka','beer','coffee'].includes(k)}
@@ -39,7 +39,7 @@ function bagMenu(){
  const actions=life.bag.map((k,i)=>['Use '+foodList[k][0],()=>consume(i)]);
  if(!vehicle&&!metro){
   actions.push([life.carryBag?'Remove backpack':'Wear backpack',()=>{life.carryBag=!life.carryBag}]);
-  if(life.goods.length)actions.push(['Purchases ('+life.goods.length+')',()=>workPanel('Purchased items',life.goods.join(' · '),[])]);
+  if(life.goods.length)actions.push(['Purchases ('+life.goods.length+')',items17]);
   actions.push([life.phone?'Put phone away':'Hold phone',()=>{life.phone=!life.phone;life.shopBag=0}]);
   if(life.trash)actions.push(['Discard waste ('+life.trash+')',()=>discard()]);
  }
@@ -68,21 +68,21 @@ function jump(){
  if(life.height===0&&!life.vy){cityAudio.jump();life.momentum=Math.max(player.speed,(keys.shift&&controls().forward>0)?7.65:0);life.vy=life.momentum>5?5.35:4.95;life.dance=false}
 }
 function stepLife(dt){
- life.clock+=dt;life.boost=Math.max(0,life.boost-dt);life.alcohol=Math.max(0,life.alcohol-dt*.16);life.shopBag=Math.max(0,life.shopBag-dt);
+ life.landing=Math.max(0,life.landing-dt);life.clock+=dt;life.boost=Math.max(0,life.boost-dt);life.alcohol=Math.max(0,life.alcohol-dt*.16);life.shopBag=Math.max(0,life.shopBag-dt);
  life.hunger=Math.max(0,life.hunger-dt*(Math.abs(player.speed)>5&&!vehicle?.22:.082));
  life.water=Math.max(0,life.water-dt*(life.dance?.29:.12));
  if(!life.hunger||!life.water)energy=Math.max(5,energy-dt*.28);
  if(life.sitting)energy=Math.min(100,energy+dt*1.8);
  if(life.vy||life.height){
-  life.vy-=dt*11;life.height=Math.max(0,life.height+life.vy*dt);
-  if(!life.height){cityAudio.land();life.vy=0;life.momentum=0;if(!room&&obstacle(player.x,player.z,.325)){let pos=findSpace(player,true);if(pos)Object.assign(player,pos)}}
+  life.height=Math.max(0,life.height+life.vy*dt-5.5*dt*dt);life.vy-=dt*11;
+  if(!life.height){cityAudio.land();life.landing=.24;life.vy=0;life.momentum=0;if(!room&&obstacle(player.x,player.z,.325)){let pos=findSpace(player,true);if(pos)Object.assign(player,pos)}}
  }
  let m=life.meal;
  if(m){
   let prev=Math.floor(m.t/1.52);m.t+=dt;let k=Math.floor(m.t/1.52);
   m.bite=(m.t/1.52)%1;
   if(k>prev){const f=foodList[m.item];life.hunger=Math.min(100,life.hunger+f[2]/3);life.water=Math.min(100,life.water+f[3]/3);if(!['wine','vodka','beer'].includes(m.item))energy=Math.min(100,energy+8);m.amount=1-k*.24}
-  if(k>=3){if(['wine','vodka','beer'].includes(m.item))life.alcohol=Math.min(100,life.alcohol+18);if(foodList[m.item][2]>0&&m.item!=='beer')life.boost=32;life.meal=null;life.trash++;toast('Finished '+foodList[m.item][0]+(life.boost?' · Energy boost 32s':' · Waste stored in bag'))}
+  if(k>=3){if(['wine','vodka','beer'].includes(m.item))life.alcohol=Math.min(100,life.alcohol+18);if(foodList[m.item][2]>0&&m.item!=='beer')life.boost=32;life.meal=null;life.trash++;if(m.trail!=null&&sim18().active===m.trail)return advance18();toast('Finished '+foodList[m.item][0]+(life.boost?' · Energy boost 32s':' · Waste stored in bag'))}
  }
 }
 function actionNear(){
@@ -90,12 +90,16 @@ function actionNear(){
  if(room?.kind==='club')return life.dance?'Stop dancing':'Dance';
  if(room)return '';
  if(life.sitting)return 'Stand up';
+ if(crossing17()&&!walk17)return 'Cross here';
+ const contact=contact17();if(contact)return contact.animal?'Care':'Talk';
  if(stationContext&&!waypoint&&dist(player,get(stationContext))<10)return 'Nearby';
  if(nearbyBench())return 'Sit down';
  if(life.trash&&bins.some(b=>dist(b,player)<3))return 'Use bin';
  return ''
 }
 function useLifeAction(){
+ if(actionNear()==='Cross here')return request17();
+ if(!room&&!vehicle&&!metro&&!life.sitting&&contact17())return talk17(contact17());
  if(actionNear()==='Nearby')return localMenu(get(stationContext).station);
  if(room?.kind==='club'){life.dance=!life.dance;life.phone=false;return}
  if(nearbyBench()||life.sitting)sitStreet();else if(life.trash)discard()

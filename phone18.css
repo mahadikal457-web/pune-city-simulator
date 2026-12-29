@@ -1,0 +1,11 @@
+#workDialog.phone18 .dialog{background:linear-gradient(155deg,#154854,#0c2432 46%,#081a26);border:1px solid #72c8bd66;border-radius:26px;width:min(440px,94vw);padding:20px;box-sizing:border-box;max-height:91dvh;color:#f4eee1;text-align:left}
+#workDialog.phone18 #workTitle{font:bold 23px/1.2 system-ui;color:#fff4d6;margin:2px 0 7px}
+#workDialog.phone18 #workText{font:14px/1.45 system-ui;white-space:pre-line;color:#bfe4e2;overflow:auto;max-height:26dvh;margin:0 0 14px}
+#workDialog.phone18 #workActions{display:grid;grid-template-columns:1fr;gap:7px;touch-action:pan-y}
+#workDialog.phone18 button{display:block;margin:0;width:100%;font:600 14px/1.35 system-ui;color:#e9f4ef;white-space:normal;text-align:left;background:#ffffff0b;border:1px solid #ffffff1f;border-radius:13px;padding:12px;min-height:44px}
+#workDialog.phone18 button:hover,#workDialog.phone18 button:focus-visible{background:#236165}
+#workDialog.phone18 #workClose{text-align:center;margin-top:10px;background:#efbf66;color:#152737}
+#workDialog.grid18 #workActions{grid-template-columns:repeat(3,1fr)}
+#workDialog.grid18 #workActions button{text-align:center;padding:10px 2px;font-size:13px}
+#workDialog.grid18 #workActions span{display:block;font-size:23px;margin-bottom:4px}
+@media(max-height:540px){#workDialog.phone18 .dialog{width:min(690px,96vw);max-height:97dvh;padding:10px 16px}#workDialog.phone18 #workActions{grid-template-columns:repeat(2,1fr)}#workDialog.grid18 #workActions{grid-template-columns:repeat(5,1fr)}#workDialog.phone18 #workText{margin-bottom:5px;font-size:13px}#workDialog.phone18 #workTitle{font-size:18px}#workDialog.phone18 #workClose{margin-top:4px;padding:5px;min-height:35px}}

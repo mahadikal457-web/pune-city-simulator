@@ -53,13 +53,14 @@ function serviceSpawn(s){
  parked.push(vehicle);Object.assign(player,{x:p.x,z:p.z,a:p.a,speed:0});placeBody(vehicle);tank(vehicle);waypoint=null
 }
 function vehicleTick(dt){
- if(!vehicle||vehicle.type==='jcb')return;
+ if(!vehicle||vehicle.type==='jcb'||vehicle.variant==='cycle')return;
  let v=tank(vehicle),travel=Math.abs(player.speed)*dt;
- v.fuel=Math.max(0,v.fuel-travel*v.capacity/6800);
+ v.fuel=Math.max(0,v.fuel-travel*v.capacity/(v.electric?4800:v.type==='scooter'?8300:v.type==='auto'?6600:5700));
  v.dirt=Math.min(1,v.dirt+travel*(weather==='Rain'?.001:.00038));
  if(!v.fuel)player.speed=clamp(player.speed,-2,2)
 }
 function serviceMenu(p){
+ if(vehicle?.variant==='cycle')return toast('Bicycle · No fuel required');
  if(!vehicle||vehicle.type==='jcb')return toast('Drive a car, auto or scooter onto the marked bay');
  if(Math.abs(player.speed)>3)return toast('Brake to a stop inside the bay');
  let v=tank(vehicle),wash=p.kind==='wash',missing=v.capacity-v.fuel;

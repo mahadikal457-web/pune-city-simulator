@@ -4,7 +4,7 @@ function cameraMode(){
 }
 function cockpit(){
  const {B,pt}=model(player.x,player.z,player.a),auto=vehicle.type==='auto',bike=vehicle.type==='scooter',width=auto?.78:1;
- let base=bike?1.25:auto?1.23:1.02;
+ let base=vehicle.type==="bus"?1.84:bike?1.25:auto?1.23:1.02;
  if(!bike){
   B(0,base-.24,-1.05,2*width,.29,.5,auto?'303536':'252e38');
   B(0,base+.04,-1.26,2*width,.035,.13,auto?'eaa732':'516175');

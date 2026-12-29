@@ -69,7 +69,7 @@ function shiftPay(amt,msg){
  if(role==='citizen')life.carryBag=false;if(role==='citizen')gigIndex=(gigIndex+1)%gigs.length;guidedWork=false;nextWork();toast(msg+' · +₹'+amt);updateHUD();
 }
 function workPanel(title,desc,buttons){
- keysReset();$('workTitle').textContent=title;$('workText').textContent=desc;let row=$('workActions');row.replaceChildren();
+ $('workDialog').classList.remove('phone18','grid18');keysReset();$('workTitle').textContent=title;$('workText').textContent=desc;let row=$('workActions');row.replaceChildren();row.scrollTop=0;$('workDialog').querySelector('.dialog').scrollTop=0;
  for(const [name,fn] of buttons){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('workDialog').classList.add('hidden');fn();keysReset();updateHUD()};row.append(b)}
  $('workDialog').classList.remove('hidden');
 }
@@ -133,7 +133,7 @@ function drawWork(){
   if(role==='municipal'&&activeTask()?.[0]===p.id){for(let a of [-1,1])plane(p.x+a*1.8,p.z,.22,4,'ffb231',.127)}
  }
 }
-function buy(p){if(p.id==='temple'||p.id==='wada')return visitGate(p);if(bays.includes(p))return serviceMenu(p);if(p.kind==="bus")return timetable(p);if(p.id==="gateChai")return gateMenu(p);
+function buy(p){if(venue17(p))return;if(p.id==='temple'||p.id==='wada')return visitGate(p);if(bays.includes(p))return serviceMenu(p);if(p.kind==="bus")return timetable(p);if(p.id==="gateChai")return gateMenu(p);
  if(p.kind==='mall'||p.kind==='airport')return enterHall(p);
  if(p.kind==='food')return p.id==='streetFood'?buyFood(p):enterBusiness({...p,kind:'restaurant'});
  if(p.kind==='restaurant'||p.kind==='shop')return enterBusiness(p);
@@ -161,7 +161,7 @@ function interact(){if(servicing||room?.treatment||ride)return;
  if(room)return room.kind==='club'?(player.x>4?buyFood(room):clubActions()):businessMenu();
  if(life.sitting)return sitStreet();
  if(metro){metroInteract();return}
- let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
+ if(near18())return act18();let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
  if(p.kind==='metro'){enterMetro(p.station);return}
  if(takeTask(p))return;
  if(p.kind==='police'){if(role==='police')return openJobs();return}

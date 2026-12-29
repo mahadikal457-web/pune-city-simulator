@@ -2,10 +2,10 @@ let follow={},lastBell=-20;
 function resetFollow(){follow={}}
 function skyMenu(){
  workPanel('Weather & light','The clock keeps running. Choose a setting for this visit.',[
-  ['Golden hour',()=>time=1069],['Morning',()=>time=475],['Night',()=>time=1270],
+  ['Golden hour',()=>time+=(1069-time%1440+1440)%1440],['Morning',()=>time+=(475-time%1440+1440)%1440],['Night',()=>time+=(1270-time%1440+1440)%1440],
   ['Monsoon rain',()=>{weather='Rain';spring=0}],['Clear summer',()=>{weather='Clear';spring=1}],
   ['Clear & green',()=>{weather='Clear';spring=0}],
-  ['Sun shadows · '+(shadowsEnabled?'on':'off'),()=>{shadowsEnabled=!shadowsEnabled;autoShadow=true;toast(quality==='Low'||soft?'Shadows require WebGL and Medium or higher':'Shadows '+(shadowsEnabled?'on':'off'))}]
+  ['Sun shadows · '+(shadowsEnabled?'on':'off'),()=>{shadowsEnabled=!shadowsEnabled;v16.shadows();autoShadow=true;toast(quality==='Low'||soft?'Shadows require WebGL and Balanced or higher':'Shadows '+(shadowsEnabled?'on':'off'))}]
  ])
 }
 function follow11(eye,aim,dt,close,inside,aspect){
@@ -23,12 +23,15 @@ function follow11(eye,aim,dt,close,inside,aspect){
  const lens=perspective(aspect),zoom=follow.fov*(aspect<.85&&!close&&!ride?1.16:1);lens[0]/=zoom;lens[5]/=zoom;
  return mul(lens,look(eye,aim))
 }
+let shown16=[];
 function labelStreet(m,close){
+ for(let label of shown16){label.style.display='none';label.className='world-label'}
+ shown16.length=0;
  const dest=target(),small=compact(),candidates=[],occupied=[];
  const top=small?61:104,bottom=innerHeight-(small?108:88);
  for(let p of places){
   const label=p.label;
-  if(label.style.display!=='none'){label.style.display='none';label.className='world-label'}
+  if(p!==dest&&(Math.abs(p.x-player.x)>46||Math.abs(p.z-player.z)>46))continue;
   if(servicing||ride||scenic||close||!canInteract(p))continue;
   let range=dist(p,player),goal=p===dest,hook=p.id==='gateChai'&&!guidedWork&&role==='citizen';
   if(p.id.startsWith('biz-')&&!goal&&range>9)continue;
@@ -53,7 +56,7 @@ function labelStreet(m,close){
    if(b-31<top||b>bottom||occupied.some(o=>o[1]+6>left&&o[0]-6<right&&Math.abs(o[2]-b)<34))continue;
    occupied.push([left,right,b]);
    let el=p.label;el.textContent=txt;el.style.width=w+'px';el.style.left=x+'px';el.style.top=b+'px';
-   el.className='world-label'+(goal?' target':hook?' offer':'');el.style.display='block';break
+   el.className='world-label'+(goal?' target':hook?' offer':'');el.style.display='block';shown16.push(el);break
   }
  }
 }

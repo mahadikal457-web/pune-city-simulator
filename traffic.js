@@ -58,7 +58,7 @@ function assignPose(t,q,p,offset,h){
  let bend=t.pose?Math.sin(q.a-t.pose.a):0;
  t.roll=(t.roll||0)+(t.pose?(p-t.p)*t.dir/.34:0);
  t.signal=Math.abs(offset-t.offset)>.017?Math.sign(t.offset-offset):Math.abs(bend)>.035?-Math.sign(bend):0;
- t.p=p;t.offset=offset;t.pose={...q,roll:t.roll,signal:t.signal,pace:t.speedNow,service:t.service,lean:clamp(-bend*2,-.22,.22),type:t.type,c:t.type==='auto'?'303432':t.c,rider:t.rider,damage:t.damage||0,damageEnd:t.damageEnd};placeBody(t,h)
+ t.p=p;t.offset=offset;t.pose={...q,variant:t.variant,roll:t.roll,signal:t.signal,pace:t.speedNow,service:t.service,lean:clamp(-bend*2,-.22,.22),type:t.type,c:t.type==='auto'?'303432':t.c,rider:t.rider,damage:t.damage||0,damageEnd:t.damageEnd};placeBody(t,h)
 }
 function spawnCar(t,p,initial=false){
  // Roads that end at another street have no outgoing segment at that node.
@@ -68,14 +68,14 @@ function spawnCar(t,p,initial=false){
  if(t.r.name==='Karve Road'&&t.dir<0&&Math.abs(p-t.r.segments[5].start-25)<29||
     t.r.name==='Laxmi Road'&&t.dir>0&&p<51)return false;
  if(t.r.crossings.some(j=>Math.abs(j.p-p)<j.radius+h.l))return false;
- if(ride?.preview?.some(b=>intersects(h,b,.35))||contact(h,t,.48)||hitsCrowd(h)||dist(q,player)<(initial?3.8:9)||(!vehicle&&intersects(h,hull(player))))return false;
- t.checked=false;t.documents=null;t.stuck=0;t.recovery=0;t.hitPause=0;t.damage=0;t.damageEnd=0;t.speedNow=initial?t.speed*.72:3;t.cooldown=0;assignPose(t,q,p,0,h);return true
+ if(solid181(h)||ride?.preview?.some(b=>intersects(h,b,.35))||contact(h,t,.48)||hitsCrowd(h)||dist(q,player)<(initial?3.8:9)||(!vehicle&&intersects(h,hull(player))))return false;
+ t.waitFor=null;t.jam=0;t.checked=false;t.documents=null;t.stuck=0;t.recovery=0;t.hitPause=0;t.damage=0;t.damageEnd=0;t.speedNow=initial?t.speed*.72:3;t.cooldown=0;assignPose(t,q,p,0,h);return true
 }
 function resetFleet(){
  flowTime=0;cells.clear();footprints.clear();requested=null;leaving.length=0;selectable=[];
  for(const p of parked)placeBody(p);
  if(role==='police')placeBody(dutyScooter);
- traffic=newTraffic();prepareLanes(traffic);assignService(traffic);
+ traffic=newTraffic();prepareLanes(traffic);traffic=fleet181(traffic);assignService(traffic);
  for(const t of traffic){
   t.pose=null;t.cooldown=1;
   for(let n=0;n<7&&!t.pose;n++)spawnCar(t,n===0?t.p:rnd()*t.r.length,true)
@@ -112,25 +112,28 @@ for(const r of roads){
   if(!others.length)continue;
   // The acute Karve fork crosses the FC approach before the junction centre.
   const radius=Math.max(...others.map(b=>b.width/2))+.95+(s.ax===-180&&s.az===25&&r.oneway?4:0);
-  r.crossings.push({p:s.start,radius,ns:Math.abs(s.dz)>Math.abs(s.dx),manual:s.ax===-90&&s.az===0})
+  r.crossings.push({key:Math.round(s.ax)+","+Math.round(s.az),p:s.start,radius,ns:Math.abs(s.dz)>Math.abs(s.dx),manual:s.ax===-90&&s.az===0})
  }
 }
 function junctionGreen15(j){
- if(j.manual&&role==='police'&&guidedWork&&phase===0)return true;
+ const plan=ride?.signals?.get(j.key);
+ if(plan)return ride.clock>=plan.ready&&plan.ns===j.ns;
+ if(j.manual&&role==='police'&&guidedWork&&phase===0&&!ride)return true;
  return j.ns?flowTime<7.5:flowTime>=9&&flowTime<13.5
 }
 function redApproach(t){
  for(const j of t.r.crossings){
-  if(j.manual&&role==='police'&&guidedWork&&phase===0)continue;
+  if(j.manual&&role==='police'&&guidedWork&&phase===0&&!ride)continue;
   let left=(j.p-t.p)*t.dir-j.radius-extents[t.type][1];
   if(left<-.28||left>5.8)continue;
   const green=junctionGreen15(j);
+  if(!green)t.red=true;
   if(!green||left<1.6&&(!clearExit(t,j)||boxOccupied15(t,j)))return Math.max(0,left)
  }
  return Infinity
 }
 function trafficLight(t,q){
- if(role!=='police'||!guidedWork||phase!==0)return false;
+ if(ride||role!=='police'||!guidedWork||phase!==0)return false;
  const flow=t.r.name.startsWith('Jangli')?'jm':t.r.name==='Laxmi Road'?'east':'';
  if(!flow||flow===light)return false;
  const along=(q.x+90)*Math.sin(q.a)+q.z*Math.cos(q.a);
@@ -143,30 +146,30 @@ function stepOne(t,dt){
   if(!spawnCar(t,t.r.name==='Laxmi Road'&&t.dir>0?52:p)&&!spawnCar(t,rnd()*t.r.length))t.cooldown=.42;
   return
  }
- const current=t.pose,here=footprints.get(t),waiting=trafficLight(t,current),stop=t===requested;
- const line=Math.min(redApproach(t),deccanGap15(t),ride?busYield15(t,here):Infinity);let desired=responsiveLane(t);
+ t.waitFor=null;t.red=false;const current=t.pose,here=footprints.get(t),waiting=trafficLight(t,current),stop=t===requested;
+ const line=Math.min(stop17(current),redApproach(t),deccanGap15(t),ride?busYield15(t,here):Infinity);let desired=responsiveLane(t);
  if(t.hitPause>0){t.hitPause-=dt;t.speedNow=0;return}
  // A blocked driver can back up a little, but never into another vehicle or pedestrian.
  if(t.recovery>0&&!stop&&!waiting&&line>.25){
   t.recovery-=dt;
   let p=t.p-dt*1.4*t.dir;
   if(p>0&&p<t.r.length){let q=roadPose(t,p,t.offset),h=hull(q,t.type);
-   if(!contact(h,t,.16)&&!hitsCrowd(h)&&!(!vehicle&&intersects(h,hull(player),.19))){assignPose(t,q,p,t.offset,h);t.speedNow=0;return}}
+   if(!solid181(h)&&!contact(h,t,.16)&&!hitsCrowd(h)&&!(!vehicle&&intersects(h,hull(player),.19))){assignPose(t,q,p,t.offset,h);t.speedNow=0;return}}
   t.recovery=0
  }
  let target=stop||waiting?0:Math.min(line*2.5,t.speed*(t.r.busy>.75?.92:1));
  // Look ahead before the hard contact test. A stopped driver holds their place.
  if(target>0){
-  const reach=Math.min(6,1+.32*t.speedNow);
+  const reach=Math.min(8,1.35+.46*t.speedNow);
   let front={...here,x:here.x-here.s*reach*.5,z:here.z-here.c*reach*.5,l:here.l+reach*.5};
   let other=contact(front,t,.08);
   if(other){
-   desired=responsiveLane(t,other);
+   t.waitFor=other;desired=responsiveLane(t,other);
    let b=footprints.get(other);
    let space=(here.x-b.x)*here.s+(here.z-b.z)*here.c-here.l-b.l*Math.abs(here.c*b.c+here.s*b.s)-b.w*Math.abs(here.s*b.c-here.c*b.s);
    const aligned=here.c*b.c+here.s*b.s;
    let pace=aligned>.84?(other.speedNow||0)*aligned:0;
-   target=Math.min(target,Math.max(.48,pace*.92+(space-.38)*2.25))
+   target=Math.min(target,Math.max(0,pace*.96+(space-.6-.12*t.speedNow)*1.95))
   }
  }
  if(t.yielding)target=Math.min(target,3.4);if(t.pose)t.pose.pace=t.speedNow;
@@ -177,7 +180,7 @@ function stepOne(t,dt){
   if(stop&&role==='police'){
    let side=Math.sign(t.lane)||t.dir,edge=side*(t.r.width*.5-extents[t.type][0]-.35),off=t.offset+clamp(edge-t.lane-t.offset,-dt*.9,dt*.9);
    let q=roadPose(t,t.p,off),h=hull(q,t.type);
-   if(!contact(h,t,.15)&&!hitsCrowd(h)&&!intersects(h,hull(player),.2))assignPose(t,q,t.p,off,h)
+   if(!solid181(h)&&!contact(h,t,.15)&&!hitsCrowd(h)&&!intersects(h,hull(player),.2))assignPose(t,q,t.p,off,h)
   }
   return
  }
@@ -191,12 +194,15 @@ function stepOne(t,dt){
    if(Math.abs(t.lane+candidate)>limit+.01||(!t.r.oneway&&(t.lane+candidate)*t.dir<extents[t.type][0]+.075))continue;
    let q=roadPose(t,p,candidate),h=hull(q,t.type);
    if(candidate!==offset&&t.r.width<9&&Math.abs(candidate)>.37)continue;
-   if(ride&&busMerge15(t,here,h)||contact(h,t)||hitsCrowd(h)||(!vehicle&&intersects(h,hull(player),.17)))continue;
+   const hit=contact(h,t);if(hit)t.waitFor=hit;
+   if(ride&&busMerge15(t,here,h)||hit||((candidate!==0||offset!==0)&&solid181(h))||hitsCrowd(h)||(!vehicle&&intersects(h,hull(player),.17)))continue;
    assignPose(t,q,p,candidate,h);escaped=true;break
   }
   if(!escaped){t.speedNow=0;break}
   travelled+=step;remaining-=step
  }
+ t.jam=travelled<dt*.2&&!t.red?t.jam+dt:0;
+ if(t.jam>12&&!stop&&!waiting&&!onScreenQueue(t)){retire(t);return}
  if(!stop&&!waiting&&line>.25){
   t.stuck=travelled<dt*.18?t.stuck+dt:Math.max(0,t.stuck-dt*3);
   if(t.stuck>4.5){
@@ -212,12 +218,13 @@ function stepTraffic(fleet,walkers,dt){
  flowTime=(flowTime+dt)%15;
  for(const t of fleet){
   // The distant fleet uses a lower update rate. Near traffic always uses the full timestep.
-  t.pendingDt=(t.pendingDt||0)+dt;
+  if(t.pendingDt==null)t.pendingDt=dist(t.pose||player,player)<135?0:-(fleet.indexOf(t)%9)*.016;
+  t.pendingDt+=dt;
   const local=t===requested||!t.pose||Math.abs(t.pose.x-player.x)<90&&Math.abs(t.pose.z-player.z)<90;
-  if(local||t.pendingDt>=(t.pose&&dist(t.pose,player)>165?.36:.23)){let elapsed=t.pendingDt;t.pendingDt=0;stepOne(t,elapsed)}
+  if(t.pendingDt>0&&(local||t.pendingDt>=(t.pose&&dist(t.pose,player)>165?.36:.23))){let elapsed=t.pendingDt;t.pendingDt=0;stepOne(t,elapsed)}
  }
- stepPeople(dt);
- if(requested&&((stopTime-=dt)<=0||dist(requested.pose,player)>46))releaseRide();
+ cycle181(fleet,dt);stepPeople(dt);
+ if(requested&&((stopTime-=dt)<=0||!requested.pose||dist(requested.pose,player)>46))releaseRide();
  for(let i=leaving.length-1;i>=0;i--){
   let d=leaving[i];if(d.fall)continue;d.time+=dt;let x=d.x-Math.sin(d.a)*dt*1.24,z=d.z-Math.cos(d.a)*dt*1.24;if(footClear(x,z,d)&&pavementGap(x,z)>Math.min(.48,pavementGap(d.x,d.z)))moveBody(d,x,z,d);else d.a+=1.5;
   if(d.time>5){crowdCells.get(d.cell)?.delete(d);leaving.splice(i,1)}
@@ -251,7 +258,11 @@ function impact(q,step){
  if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(Math.round(35+110*severity))
 }
 function movePlayer(dt,turn){
- let rotation=-turn*dt*(vehicle?1.65:2.5)*(vehicle?Math.min(1,Math.abs(player.speed)/2+.25):1);
+ if(vehicle){
+  v16.steer+=(turn-v16.steer)*(1-Math.exp(-dt*(turn?14:21)));
+  turn=v16.steer*v16.settings.steering*(player.speed<-.15?-1:1)/(1+Math.abs(player.speed)*.018)
+ }else v16.steer=0;
+ let rotation=-turn*dt*(vehicle?1.86:2.5)*(vehicle?Math.min(1,Math.abs(player.speed)/2+.25):1);
  let n=Math.max(1,Math.ceil((Math.abs(player.speed*dt)+Math.abs(rotation)*4)/.22));
  let step=player.speed*dt/n;
  for(let i=0;i<n;i++){
@@ -290,7 +301,7 @@ function hail(kind='',pick=null){
  if(requested&&!pick&&(!kind||requested.type===kind)){releaseRide();toast('Vehicle released');return}
  let best=Infinity;
  if(!pick)for(const t of traffic){
-  if(!t.pose||t.service&&role!=='police'||(!rideNames[t.type]&&role!=='police'&&!(kind==='bus'&&t.type==='bus'))||(kind&&t.type!==kind))continue;
+  if(!t.pose||t.variant==='school'&&role!=='police'||t.service&&role!=='police'||(!rideNames[t.type]&&role!=='police'&&!(kind==='bus'&&t.type==='bus'))||(kind&&t.type!==kind))continue;
   let q=t.pose,d=dist(q,player);if(d>32)continue;
   let forward=(player.x-q.x)*Math.sin(player.a+cam)+(player.z-q.z)*Math.cos(player.a+cam);
   let score=d+(forward<0?4:0)+t.speedNow*.11+(d>7?6:0);
@@ -309,7 +320,7 @@ function stopPrompt(){
 function collectRide(){
  if(requested.speedNow>.1||dist(player,requested.pose)>7){toast(stopPrompt());return}
  const t=requested,q=t.pose;if(t.type==='bus')return timetable(null,t);
- let v={type:t.type,x:q.x,z:q.z,a:q.a,c:q.c,damage:q.damage||0,damageEnd:q.damageEnd};
+ let v={type:t.type,variant:t.variant,x:q.x,z:q.z,a:q.a,c:q.c,damage:q.damage||0,damageEnd:q.damageEnd};
  dropBody(t);traffic.splice(traffic.indexOf(t),1);parked.push(v);placeBody(v);
  let side=(Math.sin(q.a)*q.z-Math.cos(q.a)*q.x)>0?-1:1;
  let w=extents[q.type][0]+.53;
@@ -389,7 +400,7 @@ function boxOccupied15(t,j){
    if(o===t||o.r===own||!o.pose&&o!==ride)continue;
    const h=footprints.get(o);
    if(t===ride&&!t.preview?.some(b=>intersects(h,b,.15)))continue;
-   if(Math.hypot(h.x-origin.x,h.z-origin.z)<own.width*.5+h.l+.5)return true
+   if(Math.hypot(h.x-origin.x,h.z-origin.z)<own.width*.5+h.l+.5){t.waitFor=o;return true}
   }
  }
  return false

@@ -1,12 +1,7 @@
 let nearestAmbulance=500,serviceTimer=0,workNoise=0;
 function assignService(fleet){
  for(let [i,r] of roads.entries()){
-  const t=fleet.filter(t=>t.r===r),cars=t.filter(t=>t.type==='car'),small=t.filter(t=>t.type==='scooter');
-  if(cars.length>1&&r.width>=9.8&&i%3!==0){
-   let c=cars.at(-1);c.service=i%4===1?'ambulance':i%4===2?'refuse':'delivery';
-   c.speed=c.service==='ambulance'?18:c.service==='delivery'?10:6;c.collection=0
-  }
-  if(small.length>=3){small[1].service='cycle';small[1].speed=4.3}
+  const t=fleet.filter(t=>t.r===r);
   r.routine={};for(let kind of ['metro','shop','visit','bus','food','park','campus']){
    let best=Infinity;
    for(let p of places)if(p.kind===kind||
@@ -72,7 +67,7 @@ function serviceBody(v){
    beam11(pt(0,.4,d),pt(0,.76,0),.065,'e37544')
   }
   B(0,.81,-.56,.075,.39,.09,'3d413f');B(0,1.18,-.56,.71,.061,.08,'3a4344');
-  seatedDriver({...v,bare:false},true);return
+  if(v.rider||v.controlled)seatedDriver({...v,bare:false},true);return
  }
  B(0,.37,-1.27,1.91,1.14,1.43,ambulance?'efe6db':'d6a74c');
  B(0,1.4,-1.22,1.87,.7,1.36,'364856');B(0,2.08,-1.26,1.96,.11,1.42,color1);
@@ -119,9 +114,9 @@ function addSignals(avoid){
 }
 function drawServices(inView){
  for(let q of signalPoles)if(inView(q,1)&&dist(player,q)<64){
-  let green=q.j.ns?flowTime<7.5:flowTime>=9&&flowTime<13.5;
+  let green=junctionGreen15(q.j);
   let amber=q.j.ns?flowTime>=7.5&&flowTime<8.5:flowTime>=13.5&&flowTime<14.5;
-  let active=green?0:amber?1:2;
+  let active=green?0:amber&&!ride?.signals?.has(q.j.key)?1:2;
   for(let k=0;k<3;k++)q.B(0,2.64+.34*k,.18,.23,.22,.05,k===active?['53f19b','ffbd36','ff4637'][k]:'393938')
  }
 

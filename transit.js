@@ -30,13 +30,14 @@ function busGuide(){
  let bus=traffic.filter(t=>t.type==='bus'&&t.pose&&dist(t.pose,player)<31).sort((a,b)=>dist(a.pose,player)-dist(b.pose,player))[0];
  workPanel('City bus · ₹15','Follow a route to a shelter or flag a passing bus.',[[p.area+' stop · '+Math.ceil(dist(player,p))+' m',()=>setPoint(p)],...(bus&&role!=='police'?[['Flag nearby bus',()=>hail('bus',bus)]]:[]),['All stops',()=>{showMap(false);$('placeSearch').value='· Bus';refreshRoutes()}]])
 }
-function timetable(stop,service){
+function timetable(stop,service){return busList17(stop,service)}
+function direct17(stop,service){
  if(vehicle||ride||life.meal||life.height)return toast('Board on foot');
  let choices=busStops.filter(q=>q!==stop).sort((a,b)=>dist(player,a)-dist(player,b));
  workPanel('PMPML · '+(stop?.area||'Flagged bus'),'Direct service · ₹15 per trip · Wallet ₹'+money+'\nChoose your stop. Routes and fares are fictional.',choices.map(p=>[p.area+' · '+Math.ceil(dist(player,p))+' m',()=>boardBus(stop||service.pose,p,service)]))
 }
 // Route only the passenger service over directed road segments. Walking directions stay unchanged.
-function busRoute15(from,to){
+function busRoute15(from,to,guideOnly=false){
  const first=nearestStreet(from.x,from.z),last=nearestStreet(to.x,to.z);
  const graph=new Map(),key=(x,z)=>x+','+z;
  const legal=(s,dir)=>{
@@ -46,7 +47,7 @@ function busRoute15(from,to){
   return !roadSegments.some(o=>o.r.oneway&&o.ax===s.bx&&o.az===s.bz&&o.bx===s.ax&&dir===allowed(o.r))
  };
  function add(a,b,s,u,v,dir){
-  if(!legal(s,dir))return;
+  if(Math.abs(v-u)>.001&&!legal(s,dir))return;
   if(!graph.has(a))graph.set(a,[]);
   graph.get(a).push({b,s,u,v,dir,len:Math.abs(v-u)})
  }
@@ -66,14 +67,19 @@ function busRoute15(from,to){
   queue.sort((a,b)=>b.cost-a.cost);
   const node=queue.pop(),prev=node.path.at(-1);
   if(node.b==='end'){edges=node.path;break}
-  const state=node.b+'@'+(prev?roadSegments.indexOf(prev.s)*2+(prev.dir>0):'');
+  const state=guideOnly?node.b:node.b+'@'+(prev?roadSegments.indexOf(prev.s)*2+(prev.dir>0):'');
   if(seen.has(state))continue;
   seen.add(state);
   for(const e of graph.get(node.b)||[]){
    const turn=prev?(prev.s.dx*e.s.dx+prev.s.dz*e.s.dz)*prev.dir*e.dir:1;
-   if(turn<-.92&&prev.len>.01&&e.len>.01)continue;
-   queue.push({b:e.b,cost:node.cost+e.len*(e.s.r.width<9?2.4:1)+10*(1-turn),path:node.path.concat(e)})
+   if(!guideOnly&&turn<-.92&&prev.len>.01&&e.len>.01)continue;
+   queue.push({b:e.b,cost:node.cost+e.len*(!guideOnly&&e.s.r.width<9?2.4:1)+(guideOnly?0:10)*(1-turn),path:node.path.concat(e)})
   }
+ }
+ if(guideOnly){
+  if(!edges)return [];
+  const points=[from,{x:first.px,z:first.pz},...edges.map(e=>({x:e.s.ax+e.v*e.s.dx,z:e.s.az+e.v*e.s.dz})),to];
+  return points.filter((p,i)=>!i||dist(points[i-1],p)>.02)
  }
  if(!edges)return null;
  edges=edges.filter(e=>e.len>.01);
@@ -168,29 +174,29 @@ function busBends15(run){
   p.x-=p.shift*Math.cos(p.yaw);p.z+=p.shift*Math.sin(p.yaw)
  }
 }
-function boardBus(from,to,service){
- if(ride||money<15)return toast('You need ₹15 to board');
- const run=busRoute15(from,to);
+function boardBus(from,to,service,ticket=null,transfer=false,auto=null){
+ const fee=transfer?0:auto?.fare??15;
+ if(ride||money<fee)return toast('You need ₹'+fee+' to board');
+ const run=auto?.run||busRoute15(from,to);
  if(!run||run.length<2)return toast('No direct bus lane · choose another stop');
  // Only take the fare when there is space to board.
- let start=0;
- while(start<Math.min(16,run.length)&&contact(hull(ridePose15(run,start),'bus'),service,.1))start+=.5;
- if(start>=Math.min(16,run.length))return toast('Bus lane busy · try again shortly');
- if(service)retire(service);releaseRide();money-=15;player.speed=0;keysReset();cam=0;portraitMode=false;life.sitting=null;
- ride={type:"bus",r:run,dir:1,retired:0,delay:0,to,run,d:start,wait:1.25,speed:0,view:0};document.body.classList.add('riding');$('busHud').hidden=false;$('busView').textContent='Outside';
+ const start=pickup181(run,auto?'auto':'bus',service);
+ if(start===null)return toast('Parked vehicle at pickup · Walk to a clear stop');
+ if(service)retire(service);releaseRide();money-=fee;player.speed=0;keysReset();cam=0;portraitMode=false;life.sitting=null;
+ ride={type:auto?"auto":"bus",ticket,auto,r:run,dir:1,retired:0,delay:0,clock:0,mark:start,to,run,d:start,wait:transfer?1.25:ticket?.wait||1.25,speed:0,view:0};document.body.classList.add('riding');$('busHud').hidden=false;$('busView').textContent='Outside';$('busFinish').textContent=ticket?.remaining.length?'Next stop':'Skip to stop';
  $('prompt').style.display='none';resetFollow();advanceBus(0)
 }
 // Preview the bus corridor only as far as its current signal permits.
 // A vehicle already in the corridor must be allowed to leave it.
 function busPreview15(r){
  r.preview=[];
- let end=Math.min(r.run.length,r.d+Math.max(18,12+1.25*r.speed));
+ let end=Math.min(r.run.length,r.d+Math.max(30,16+1.6*r.speed));
  for(const j of r.run.crossings){
-  const stop=j.p-j.radius-extents.bus[1];
+  const stop=j.p-j.radius-extents[r.type][1];
   if(stop>=r.d-.28&&!junctionGreen15(j))end=Math.min(end,Math.max(r.d,stop))
  }
  for(let d=r.d+1;d<end+1;d+=1){
-  const h=hull(ridePose15(r.run,Math.min(end,d)),'bus');
+  const h=hull(ridePose15(r.run,Math.min(end,d)),r.type);
   h.l+=.51;r.preview.push(h)
  }
 }
@@ -226,16 +232,15 @@ function busYield15(t,here){
  return gap
 }
 function advanceBus(dt){
- const r=ride,L=r.run.length;
- r.p=r.d;r.reason='';r.blocker=null;
+ const r=ride,L=r.run.length;if(r.dwell)return dwell17(r,dt);
+ r.p=r.d;r.reason='';r.blocker=null;r.waitFor=null;r.red=false;r.clock+=dt;priority181(r);
  const line=redApproach(r);
- const manual=r.run.crossings.some(j=>j.manual&&trafficLight({r:j.road},player));
- let space=Math.min(L-r.d,manual?0:line),pace=0;
+ let space=Math.min(L-r.d,line),pace=0;
  if(space<L-r.d)r.reason='signal';
  // Follow a moving queue, braking at the bumper instead of demanding a whole free lane.
- for(let u=.25;u<=Math.min(16,space);u+=.5){
-  const h=hull(ridePose15(r.run,r.d+u),'bus');
-  h.x-=h.s*2;h.z-=h.c*2;h.l-=1.75;
+ for(let u=.25;u<=Math.min(22,space);u+=.5){
+  const h=hull(ridePose15(r.run,r.d+u),r.type);
+  if(!r.auto){h.x-=h.s*2;h.z-=h.c*2;h.l-=1.75;}
   const other=contact(h,r,.1);
   if(!other)continue;
   const b=footprints.get(other);
@@ -244,42 +249,45 @@ function advanceBus(dt){
  }
  if(r.wait>0){r.wait-=dt;r.reason='boarding'}
  else{
-  const target=Math.min(9.2,Math.sqrt(pace*pace+11*space),pace+space*2);
-  r.speed+=clamp(target-r.speed,-dt*9,dt*4.6);
+  const target=Math.min(r.auto?15:13.5,Math.sqrt(pace*pace+17*space),pace+space*2);
+  r.speed+=clamp(target-r.speed,-dt*9,dt*6);
   const goal=Math.min(L,r.d+line,r.d+dt*r.speed);
-  while(!manual&&r.d<goal){
+  while(r.d<goal){
    const next=Math.min(goal,r.d+.2),q=ridePose15(r.run,next);
-   const blocker=contact(hull(q,'bus'),r,.08);
+   const blocker=contact(hull(q,r.type),r,.08);
    if(blocker){r.speed=0;r.blocker=blocker;r.reason=blocker.type;break}
    r.d=next
   }
-  if(L-r.d<.12||r.blocker&&L-r.d<=extents.bus[1])return getOff();
-  const b=r.blocker;
-  r.delay=b&&b===r.last&&r.speed<.15&&b.speedNow<.1?r.delay+dt:0;r.last=b;
-  if(r.delay>25&&b.pose&&traffic.includes(b)&&!trafficLight(b,b.pose)&&redApproach(b)>.3){
-   retire(b);r.retired++;r.delay=0
-  }
+  if(L-r.d<.12||r.blocker&&L-r.d<=extents[r.type][1])return endLeg17();
+  unblock181(r,dt);
+
  }
  Object.assign(player,ridePose15(r.run,r.d),{speed:r.speed});
- r.speedNow=r.speed;placeBody(r,hull(player,'bus'));busPreview15(r);
- stepTraffic(traffic,people,dt);time+=dt*1.45;
- $('busNow').textContent=(r.wait>0?'Boarding · ':r.reason==='signal'&&r.speed<.2?'Signal · ':'')+r.to.area+'  ·  '+Math.ceil(L-r.d)+' m';
+ r.speedNow=r.speed;placeBody(r,hull(player,r.type));busPreview15(r);
+ stepTraffic(traffic,people,dt);
+ $('busNow').textContent=(r.auto?'Auto · ₹'+Math.min(r.auto.fare,20+Math.ceil(r.d/15))+' / '+r.auto.fare+' · ':r.ticket?r.ticket.num+' · ':'')+(r.wait>0?'Boarding · ':r.reason==='signal'&&r.speed<.2?'Signal · ':'')+ (r.to.area||r.to.name)+'  ·  '+Math.ceil(L-r.d)+' m';
  $('busProgress').style.width=(100*r.d/L)+'%'
 }
 function getOff(){
  if(!ride)return;
  let dest=ride.to;dropBody(ride);ride=null;let p=findSpace(dest,true);
  if(!p){p=findSpace({x:dest.x-Math.sin(dest.a)*2,z:dest.z-Math.cos(dest.a)*2},true)}
- Object.assign(player,p||dest,{speed:0,a:dest.a});keysReset();cam=0;resetFollow();
- if(waypoint?.kind==='bus')waypoint=null;
- $('busHud').hidden=true;document.body.classList.remove('riding');promptClock=0;updateHUD();toast('Arrived · '+dest.area)
+ Object.assign(player,p||dest,{speed:0,a:Number.isFinite(dest.a)?dest.a:0});keysReset();cam=0;resetFollow();
+ if(waypoint===dest||waypoint?.kind==='bus')waypoint=null;
+ $('busHud').hidden=true;document.body.classList.remove('riding');promptClock=0;updateHUD();toast('Arrived · '+(dest.area||dest.name))
 }
 function seatCamera(){
  const {pt}=model(player.x,player.z,player.a),eye=pt(-.48,2.12,-1.88),a=player.a+cam;
+ if(ride.auto){let q=pt(-.37,1.54,1.19);return [q,[q[0]-Math.sin(a)*9,1.2,q[2]-Math.cos(a)*9]]}
  return [eye,[eye[0]-Math.sin(a)*9,1.39,eye[2]-Math.cos(a)*9]]
 }
 function busInterior(){
  const {B,pt}=model(player.x,player.z,player.a);
+ if(ride.ticket&&(ride.dwell||ride.wait>0)){
+  let progress=ride.dwell?1-ride.dwell/3.4:clamp(1-ride.wait/1.5,0,1);
+  let q=pt(-1.95+progress*1.8,.55,-3.1+progress*.9);
+  person(q[0],q[2],player.a-Math.PI/2,'b97542',life.clock*2,false,7)
+ }
  B(0,.52,0,2.68,.1,9,'505856');B(0,3.07,0,2.66,.16,9,'d5d5c7');
  B(0,.59,-4.44,2.65,1,.13,'2a4e43');B(0,1.53,-4.24,2.65,.11,.57,'303b37');
  B(0,.6,4.4,2.66,2.55,.13,'476d61');
@@ -291,7 +299,7 @@ function busInterior(){
   for(let i=0;i<4;i++){
    B(side*.88,.62,i+.3,.74,.51,.59,'1b6668');B(side*.88,1.13,i+.56,.76,.72,.13,'215454');
    B(side*.52,.53,i+.57,.055,2.24,.055,'f8b949');
-   if(i%2===(side>0?1:0)){
+   if(ride.ticket?i*2+(side>0?1:0)<ride.ticket.people:i%2===(side>0?1:0)){
     let q=pt(side*.88,0,i+.25);upperBody(actor(q[0],q[2],player.a,.98,1),1.19,0,outfit('',false,i+4),i,false,.03)
    }
   }

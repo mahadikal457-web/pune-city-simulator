@@ -1,12 +1,71 @@
-# Pune City Simulator V15
+# Pune City Simulator V18.1
 
-See GRAPHICS-INTEGRATION.md for current graphics settings and model details. The gameplay guide below describes the inherited V14 controls.
+Extract the full ZIP into a fresh folder. Open index.html on desktop or serve the complete folder over HTTPS for phones. No build step is required. Enter the game and press G or open Menu / Options → City guide.
 
-## Play
+## V18.1 · Traffic and rides
 
-Open the hosted page on a phone or laptop, or open `index.html` on a desktop. Choose Male or Female, select a start location and then choose a role. Each new run starts with ₹500. Use Resume in the role menu to keep your current run. Refreshing or selecting a role starts over. There is no cloud save.
+The fleet has 300 traffic slots. There are 70 autos, 100 cars, 20 PMPML buses, 3 school buses, 43 motorcycles, 42 scooters, 14 cycles and 8 service vehicles. Shift changes and safe respawns affect the live count. Street parking starts with 36 motorcycles, 18 cycles and 2 autos. Owned, duty and special start vehicles can increase the count. Older saves refresh the public parking layout and retain the active vehicle, owned vehicles, duty fleet and marked parking spot.
 
-## Two heritage walks in V14
+Find Pune Motors at a fuel or wash yard on foot. Hatchbacks, SUVs, jeeps, motorcycles and two-tone luxury saloons are available for purchase. Models share base collision classes. School buses are traffic scenery. Bicycles need no fuel.
+
+Booked rides request coordinated signals and check junction exits. A blocked NPC may be recycled and a parked obstruction moved to a nearby free position. Boarding may still be refused if the pickup area is entirely occupied by parked vehicles. See Ride-checks.md for the simulation results.
+
+## Phase III · Start at Flat 18
+
+Choose Flat 18 · FC Road and Citizen. Open Menu → Phone or press Y. Select Missions → Story → First keys. Use Work at this stop to enter. At a distance choose Follow route, then press F or tap Task when you arrive. In the flat, Use shows a room guide. Walk to the pin and use the room. Exit with E or Leave. To return outside a mission, choose Phone → Home → Go home again when you reach FC Road.
+
+The phone holds 25 sequential story chapters, 50 career assignments across 12 trades, 30 neighbourhood errands, 25 encounters, 10 photo stops and 10 tastings. Extra dispatches repeat separately. Assignments share mechanics. Careers are shifts available to any starting role. They do not replace the original role systems. Switching discards the unfinished phone assignment. If another journey takes over navigation, select Active job → Follow route. Stop before using a vehicle task. Request duty vehicle from the assignment on foot near a clear road. Tight streets can require moving to a wider road. Emergency and official tasks are simplified game scenarios.
+
+Every third career shift credits a salary bonus to savings. Promotions occur at 3, 10 and 25 shifts. Cash and UPI savings are separate. Pay rent or maintenance through Bank & UPI. Unpaid charges carry forward and block buying the flat. The café sells one stocked batch each game midnight. Collect revenue from Business. There are no real payments or background charges while the game is closed.
+
+## Quick tour
+
+1. Choose Civil Court and enter the Metro. Select Aqua and Yerawada. Buy a single ticket for ₹10 or buy a five-ride card for ₹40 and tap the card again to board. Next stop advances one segment. Destination goes straight to the chosen station. Get off once the doors open. Optional spoken announcements use the browser's available voices.
+2. Start at Shaniwar Wada · Bus. Pick a numbered route and choose a destination beyond the first stop. The conductor charges ₹15 once. At intermediate stops, get off during the pause or stay aboard. Use Express to retain direct travel. S services from Swargate travel directly.
+3. For a passenger auto, select a map waypoint and use City guide → Book an auto. Confirm the quote before boarding. The displayed meter tracks distance within the prepaid fare. A crowded lane can delay pickup.
+4. Start at Pune Junction or Swargate and use the entrance. Walk to the left ticket desk, select a destination and follow the marker to the platform or bay. The local train advances game time and takes you to the destination. There is no continuous rail journey outside the platform. The luggage desk on the right offers a ₹120 transfer to the airport baggage counter.
+5. At the airport, check in, clear security and board at Gate 01. Walk down the aisle, use seat 3A, buckle up and use again to depart. The flight is a local scene. Arrivals links to auto bookings.
+6. Inside Shaniwar Wada, use Camera at Dilli Darwaza, Hazari Karanje and the Nagarkhana gallery. The journal awards ₹150 after three views. Photos download locally where supported.
+7. Find a flower vendor in Explore Pune. Buy a garland, visit Dagdusheth and use the Temple menu. Follow the queue, offer flowers at the rail or take free darshan, then collect prasad. The footwear token and queue are simulated. Aarti advances the game clock to the next 07:00 or 19:00 event.
+8. Visit Garden Vada Pav for table service. Collect your order after preparation. Visit the far end of the mall for the lift or escalator. The first floor offers bowling, the reaction game and a cinema with seat selection.
+9. On foot, use the petrol or wash yard to buy a vehicle. While driving, open City guide → Parking & service. Repairs and paint are available at yards. Electric scooters use charging at fuel bays. Mark a parked vehicle to find it later. Clothing and trainers are in Bag → Purchases. Ordinary shopfronts open 08:00–21:40 in game time.
+10. Approach pedestrians for Talk or animals for Care. Look for Cross here near marked zebra crossings. Wait for clearance before walking. Use the clinic, municipal office and district court police desk through Explore Pune. The latter two offer a waterworks complaint and a lost wallet case. These services use interactive desks. The animal rescue is a call with a reputation reward.
+
+The language selector changes selected pedestrian conversations and station announcements. The rest of the interface remains primarily in English. Station names, schedules, official roles, offices, animal interactions, fares and payments are illustrative game mechanics.
+
+## Upgrading and testing
+
+V18.1 uses a separate save slot. On the same origin, Continue checks V18.1, V18, V17 and V16 in that order. If changing hosts, first export a backup from the old game and use Import backup on V18. Mission steps, finances, furniture and vehicle purchases persist. Reloading a flat returns you to its entrance. Keep an external backup, particularly before changing hosts or clearing storage. New saves include card balance, outfits, errands, photo stamps and purchased vehicles. Travel, in-progress meals and interiors are transient. Finish them before saving. Run Keep game offline again for V18.1 on supported hosted sites.
+
+Checks used Chromium with software WebGL, desktop and emulated touch layouts. Selected routes and scenarios were exercised using both UI and direct simulation. Performance on physical devices, browser-specific speech voices and all traffic conditions remain unverified.
+
+## First drive
+
+Choose Petrol pump · Car, then Citizen. Brake to stop and keep holding to reverse. Use Menu or Options → Recover vehicle if stuck. This searches nearby road segments for a clear position and keeps existing fuel, dirt and damage.
+
+Press O or open Display & controls. Balanced is the default. Try Performance for driving on integrated graphics or on a phone. Battery reduces detail further. Quality targets a sharper image. Cinematic is demanding and drops to lighter effects when sustained frame times rise. The FPS display shows estimated frame rate and the current resolution limit. Actual resolution depends on screen size. Steering & touch lets you adjust steering, swipe speed, pad size, opacity, camera return and handedness.
+
+## Saving your game
+
+The game stores one local checkpoint per browser origin. Choose Continue on the start screen to reload it. Starting a new role replaces the checkpoint after confirmation. Autosave runs about every 20 seconds during eligible play, with extra attempts when leaving the page. F6 or Save & backup → Save now makes a manual checkpoint. The menu is the safest choice if the browser uses F6.
+
+Indoor saves resume outside the building. When riding public transit, paying, eating, jumping, fighting, receiving a service or removing an obstruction, the previous checkpoint remains in place. Complete the activity before saving. Saved progress includes the wallet, clock, role, active delivery or shift, inventory, parked vehicles, vehicle condition, progress at stalls and district scores. Passing traffic and pedestrians respawn. Interior sequences, temporary animations, unmarked waypoints and individual traffic stops are transient.
+
+Export a JSON backup before switching browsers, moving the folder, clearing site data or trying a new role. Import it from the title screen or Save & backup. Local file storage varies by browser. Private browsing can discard saves.
+
+## Offline play on a phone
+
+On a supported HTTPS deployment, choose Save & backup → Keep game offline and wait for confirmation. Reopen the same URL in the same browser. Storage pressure or clearing website data can remove this cache. Install in its own folder or origin to avoid conflicts with other web apps. The desktop archive also runs locally without internet.
+
+## Navigation and time
+
+Driving directions use directed road segments, including one-way restrictions. Walking routes can go either way. Gold markers and the mission display show the route. Times are rough estimates using walking or driving speed and exclude traffic. All activities advance the simulation clock at the same rate during active play. Menus pause it. One game minute takes 0.8 simulated seconds.
+
+## Testing notes
+
+Browser checks used Chromium with software WebGL and touch emulation. Physical device frame rates and Safari compatibility remain unverified. Some checks advanced simulation state directly. The bundled renderer uses a second Three.js version alongside the earlier engine. Chromium may report the duplicate library and the legacy build warning.
+
+## Heritage walks
 
 Choose Shaniwar Wada or Dagdusheth Ganpati under Start location, then select any role. Both sites also work during free roam. Approach the gate on foot and press F or tap Use. The 3D spaces load locally, with no streaming or external map service.
 
@@ -15,7 +74,7 @@ Choose Shaniwar Wada or Dagdusheth Ganpati under Start location, then select any
 - Use WASD, the arrow keys or the joystick. Drag to turn. B or the camera button switches between first and third person. Press F or move to leave a close-up. E or Leave takes you back to the street.
 - Both visits use compressed, illustrative layouts and fixed lighting. The ticket price and visit sequence are game choices. The temple idol is an original textured relief. The distant streets from the gallery are scenery. These spaces are artistic interpretations and should not be used for real-world navigation or admission information.
 
-## Graphics in V13
+## City scenes
 
 Start as a Citizen at the default location to see Dilli Darwaza at Shaniwar Wada. Select Options → Weather & light → Night to see the facade lit up. Press H on desktop for a clear view. Press H again to restore the controls. Open Map for full landmark names. On phones, Menu contains the graphics and lighting controls.
 
@@ -36,19 +95,19 @@ Choose a start location before choosing a role. Menu on phones and Options on de
 - **Petrol pump · Car** — Start in a car at the fuel bay. Tap Use or F and choose an amount. Watch the attendant connect the hose, fill the tank and put the nozzle back. When arriving in your own vehicle, stop in the marked bay first. At zero fuel you can crawl to a pump.
 - **Wash bay · Scooter** — Choose a wash, wait for the foam, brushes and rinse, then drive out. Each vehicle tracks its own dirt and fuel. Both the Camp and Deccan yards serve cars, autos and scooters. The service camera automatically aligns the vehicle. Charges and litres are simulated.
 - **Street encounters** — Look for roaming dogs and cats around the pavements. Walk near a moving pedestrian for Punch (P) and Kick (K). Opponents can counterattack. Move away to stop. Fighting costs reputation and taking hits uses energy.
-- **Graphics** — Use Graphics → Ultra for the highest detail, up to 1920 pixels on the long edge with WebGL, finer geometry and up to 2048-pixel shadows. Auto is the default for lower-powered hardware. Low disables live shadows. Physical frame rates depend on the device.
+- **Graphics** — Open Display & controls to change the preset or show the frame-rate meter.
 
 There are 496 signed storefronts using 24 shop types, plus market counters and street carts. Interiors and product displays are shared by shop type. Shops load as separate rooms. Repeated signs on the same building refer to one business. Utilities, service stations, signs, inventories and prices are fictional. No real purchase occurs.
 
-## First five minutes in V13
+## First five minutes
 
 1. Choose Citizen at the default starting point. The amber marker at Wada Chai offers a ₹95 delivery to Dagdusheth. Press F or tap Use for a delivery or a snack. The bell repeats when you stay nearby without an active job.
 2. For a street comparison start in Rasta Peth or Kasba Peth. Swipe left to look left. On foot your character turns with the view. In a vehicle you can look around without steering. Try Menu on mobile or Options on desktop, then Weather & light for golden hour, night, rain and seasonal colours. The clock also changes lighting as you play.
 3. For the bus choose Shaniwar Wada · Bus as your start. On foot press F or tap Use. Choose one of the other 17 stops for ₹15. Try Outside or V to switch views, drag to look around and use F or Skip to stop to complete the trip early. At other locations press U or select Bus routes in Menu or Options. Follow the marker to the closest shelter or flag a passing green bus, approach when stopped and press E or Board. Traffic officers can board at shelters and inspect vehicles on the street.
 4. Try Neighbourhood to see the fictional local indicators. Complete work to improve the condition of nearby shopfronts. Visit the utility yard or take a bus to River tram for the experimental tram promenade. Only buses and metro trains carry the player.
-5. Auto adjusts drawing resolution and can drop live shadows during slow frames. Use Low for maximum headroom or Medium or High for live shadows on WebGL. The software renderer has reduced detail.
+5. Try Performance for driving or Balanced for automatic detail control.
 
-The new street renderer uses the existing WebGL engine with 3 × 3 filtered shadow sampling at 512, 896, 1536 or up to 2048 pixels. The rain effect approximates reflected light on asphalt. The transport map is compressed. Bus routes are direct scripted connections with simplified interactions with traffic. Stops, fares, the tram, utility locations, district indicators, jobs and daily routines are game inventions. This is a stylised prototype. The numbers for noise, education, land value and crime do not describe real neighbourhoods.
+See GRAPHICS-INTEGRATION.md for the V17 graphics pipeline.
 
 ## Sound and characters
 
@@ -77,7 +136,7 @@ Every role begins in free roam. Use Jobs (J on desktop, tap the location panel o
 
 ## Quick start on a phone
 
-Rotate to landscape for more space. Drag the larger left stick to walk and turn. Auto graphics dynamically adjusts resolution to help maintain responsiveness. Push it all the way to run. Swipe the scene to look around. Tap Jump to jump, Use to interact or Ride to stop a car, scooter or auto. When it stops, walk up and tap Drive. Use the stick to steer and the pedals to accelerate, brake or reverse. Open the menu for controls, the Metro map, time of day and graphics. Try Low if movement feels jerky.
+Rotate to landscape for more space. Drag the larger left stick to walk and turn. Adaptive graphics adjust resolution to help maintain responsiveness. Push it all the way to run. Swipe the scene to look around. Tap Jump to jump, Use to interact or Ride to stop a car, scooter or auto. When it stops, walk up and tap Drive. Use the stick to steer and the pedals to accelerate, brake or reverse. Open the menu for controls, the Metro map, time of day and graphics. Try Low if movement feels jerky.
 
 - Choose Camp Burger as your starting point, then Citizen. Tap Use to enter, open the food menu, buy a burger and choose Eat now. To save a snack, choose Keep in bag. Your bag holds eight items. Use a green bin for wrappers and sit on a nearby bench to rest.
 - Choose Kalyani Nagar · Publiq, L-7 Club, Ballr, Gilt or Her Highness as a starting location or find them on the map. Tap Use to enter, Dance to join the crowd, and Menu to order wine, vodka, beer or a soft drink. Use the options menu to mute the music. Club names are included at the user’s request. Layouts, menus and prices are fictional game interpretations.
@@ -99,11 +158,11 @@ Rotate to landscape for more space. Drag the larger left stick to walk and turn.
 
 ## Host the ZIP
 
-For an existing Vercel deployment linked to GitHub, extract the ZIP and upload the contents to the repository root. Replace matching files and commit to the connected production branch, normally main. Check the new deployment in Vercel. Keep index.html, its styles, scripts, heritage.jpg, materials.jpg, horizon.jpg, THREE-LICENSE.txt and pune.png together. No build step, API key, package installation, map service or backend is required.
+Deploy the extracted contents together in a dedicated static directory with index.html at its root. Keep a copy of your previous deployment and clear old cached files when switching releases.
 
 - For GitHub Pages, publish from the main branch and root folder.
 - For Vercel, import the repository as a static project with the Other preset, leave build and install commands empty and use the repository root as the output.
-- Hosting provider usage limits may apply. Rendering uses WebGL when available and a lower resolution software fallback. V14 was tested using automated simulation and scene geometry checks at phone-sized viewport dimensions. It has not been benchmarked on a physical phone or Dell Latitude 7310.
+- Choose a static host with HTTPS to enable the optional offline cache.
 
 ## Visual references for V14
 
@@ -137,10 +196,10 @@ Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an unde
 
 ## Project files
 
-- heritage.js and heritage.jpg provide both visits, the Dagdusheth exterior, the entrance logic, and original texture art.
+- heritage.js and heritage16.js provide both visits, the Dagdusheth exterior, the entrance logic, and original texture art.
 
 - cinema.js supplies V13 geometry, contact shadows, material uploads and light selection.
-- cinema.css styles desktop and touch views. materials.jpg contains the original generated architecture and road atlas.
+- cinema.css styles desktop and touch views. v14-assets.js contains the original generated architecture and road atlas.
 - three.min.js is the self-hosted Three.js dependency.
 
 - retail.js connects shop signs to doors, menus, bookcases, purchases and salon services.
@@ -164,5 +223,5 @@ Aqua connects Vanaz and Ramwadi. Purple connects PCMC and Swargate, with an unde
 - work.js defines jobs and the economy.
 - metro.js contains station and carriage scenes, controls, fares and motion.
 - game.js and renderer.js handle simulation, WebGL and the software fallback.
-- art.js, paint.js and horizon.jpg supply the city models, bundled texture sheet and sky.
+- art.js, paint.js and v14-assets.js supply the city models, bundled texture sheet and sky.
 - index.html, menu.js, style.css and pune.png provide the interface and launch art.

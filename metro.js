@@ -21,7 +21,7 @@ function metroInteract(){if(!metro)return;if(metro.mode==='train'){if(metro.stat
 function openMetroChooser(){if(!metro||metro.mode!=='station')return;keysReset();let chooser=$('metroChooser'),tabs=$('metroLineTabs'),options=$('metroDest');chooser.classList.remove('hidden');tabs.replaceChildren();options.replaceChildren();$('metroStationTitle').textContent=metro.station.name;for(const id of metro.station.lines){const b=document.createElement('button');b.textContent=GEO.lines[id].name+' · '+metroLevel(metro.station,id);b.className=id===metro.line?'line-active '+id:id;b.onclick=()=>{metro.line=id;openMetroChooser();};tabs.append(b);}
  let l=GEO.lines[metro.line],start=l.ids.indexOf(metro.station.id);for(let i=0;i<l.ids.length;i++){if(i===start)continue;let opt=document.createElement('option');opt.value=i;let st=stById[l.ids[i]];opt.textContent=st.name+(st.id==='civil'?' • interchange':'')+' · '+Math.abs(i-start)+' stop'+(Math.abs(i-start)>1?'s':'');options.append(opt);}
  $('metroPlatformText').textContent=metroLevel(metro.station,metro.line)+' platform · Choose destination and board. Fare ₹10 (game fare).';
- $('metroBoard').onclick=()=>{let target=Number(options.value);if(!Number.isInteger(target)||target===start)return;if(money<10){$('metroPlatformText').textContent='You need ₹10 for a Metro ticket. Complete a job to earn more.';return;}money-=10;metro.mode='train';metro.index=start;metro.destination=target;metro.dir=target>start?1:-1;Object.assign(metro,{state:'open',leaveNext:false,doorView:false,elapsed:0,ride:0,duration:6,door:1,seated:true,walk:{x:0,z:2.5,a:0,speed:0}});chooser.classList.add('hidden');keysReset();updateMetroHUD();toast('Train boarded · Doors closing shortly.');};
+ ticket17();$('metroBoard').onclick=()=>{let target=Number(options.value);if(!Number.isInteger(target)||target===start)return;if(!metro.card&&money<10){$('metroPlatformText').textContent='You need ₹10 for a Metro ticket. Complete a job to earn more.';return;}if(metro.card)life.city.rides--;else money-=10;metro.card=false;metro.said=null;metro.mode='train';metro.index=start;metro.destination=target;metro.dir=target>start?1:-1;Object.assign(metro,{state:'open',leaveNext:false,doorView:false,elapsed:0,ride:0,duration:6,door:1,seated:true,walk:{x:0,z:2.5,a:0,speed:0}});chooser.classList.add('hidden');keysReset();updateMetroHUD();toast('Train boarded · Doors closing shortly.');};
 }
 function metroAlight(){if(!metro||metro.mode!=='train'||metro.state!=='open')return;let s=stById[GEO.lines[metro.line].ids[metro.index]];metro.mode='station';metro.leaveNext=false;metro.station=s;metro.walk={x:0,z:-9,a:Math.PI,speed:0};metro.ticket=false;metro.seated=false;$('seat').hidden=true;player.x=s.entryX;player.z=s.entryZ;player.speed=0;keysReset();updateMetroHUD();toast('Alighted at '+s.name+(s.id==='civil'?' · Change lines here.':''));}
 function commuters(dt=0){
@@ -61,7 +61,7 @@ function updateMetro(dt){
   }
  }
  
- if(train)advanceRide(dt);time+=dt*.75
+ if(train){advanceRide(dt);announce17(metro)}
 }
 function stationGeometry(elevated,line){
  let accent=line==='aqua'?'278fa7':'8356b2';
@@ -97,7 +97,7 @@ function stationGeometry(elevated,line){
 function cabin(m){
  const aqua=m.line==='aqua',a=aqua?'189cac':'8051a0',l=GEO.lines[m.line],motion=m.state==='moving',outside=metroLevel(m.station,m.line)==='Elevated';
  const slide=m.dir*ease(m.ride)*44;
- plane(0,0,4.3,23,'929fa8',0);
+ plane(0,0,4.3,23,'667c85',0);
  for(let z=-11;z<11;z+=1)plane(0,z,4.25,.017,'798591',.009);
  for(const side of [-1,1]){
   let X=side*2.1;
@@ -156,7 +156,17 @@ function cabin(m){
    B(-1,0,5,42,'232f38',2);for(let j=0;j<10;j++){let z=((j*4+slide+80)%40)-20;B(1.8,z,.22,.9,'ebcc8c',1.9);B(-.2,z,4,.23,'36454c',1.7)}
   }
  }
- box(0,3.12,0,4.25,.14,22.3,'e3e8e9');
+ box(0,3.12,0,4.25,.14,22.3,'afbfc5');
+ for(let j=-10;j<=10;j+=2){
+  box(0,3.085,j,3.9,.035,.023,'6a838d');
+  for(let x of [-.99,.99]){
+   box(x,3.04,j, .38,.055,1.84,'435968');
+   box(x,3.032,j,.27,.02,1.74,'fffef0')
+  }
+  for(let x of [-.23,-.115,0,.115,.23])box(x,3.064,j,.052,.036,1.54,'455863')
+ }
+ for(let x of [-.83,.83])strip(x,-11,x,11,.05,.017,a);
+ 
  for(let end of [-11,11]){box(0,0,end,4.2,3.2,.14,'b5c5cd');box(0,0,end*.99,1.45,2.4,.09,'526472');box(0,2.53,end*.99,1.65,.25,.12,a)}
  for(let [s,z,c] of [[1,-3,'c78b47'],[1,3.73,'447885'],[-1,-3.73,'a35953'],[1,2.27,'ad657c'],[-1,3.73,'839472'],[-1,-7.6,'8785ae']])passenger(s,z,c,'b97a53');
  if(m.seated)passenger(-1,1.54,role==='police'?'eeeae1':role==='municipal'?'e6993d':'2f80a0','b57a56',true);
@@ -214,6 +224,8 @@ function updateMetroHUD(){
  $('speed').textContent=train?Math.round(68*4*m.ride*(1-m.ride)):Math.round(Math.abs(m.walk.speed)*3.6);
  $('mode').textContent=train?'METRO':'ON FOOT';$('metroLineName').textContent=l.name+' · '+level;$('metroLineName').style.color=l.color;
  $('metroNow').textContent=status;$('metroInfo').textContent=train?(m.index===m.destination?'Destination reached · Exit when doors open.':'To '+stById[l.ids[m.destination]].name+' · '+Math.abs(m.destination-m.index)+(Math.abs(m.destination-m.index)===1?' stop left':' stops left')):s.id==='civil'?'Interchange · Aqua above, Purple below':'Choose a platform and destination.';
+ for(let id of ['next17','dest17'])$(id).hidden=!train||m.index===m.destination;
+ $('next17').onclick=()=>skip17(false);$('dest17').onclick=()=>skip17(true);
  $('nearby9').hidden=train;$('nearby9').onclick=()=>localMenu(s);
  $('metroAction').textContent=train?(stop?'Get off here':m.leaveNext?'Cancel exit':'Get off next'):'Choose train';$('metroAction').disabled=false;$('metroAction').onclick=metroInteract;
  $('metroExit').classList.toggle('hidden',train);$('metroExit').onclick=exitMetro;$('seat').hidden=!train;$('seat').textContent=m.seated?'Stand':'Sit';$('seat').onclick=toggleSeat;

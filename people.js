@@ -145,6 +145,7 @@ function outfit(c,hero,id){
  let shirt=style==='police'?'eee9de':style==='municipal'?'fa932f':hero?(f?'9f3858':'19506a'):wardrobe[id%12];
  let pants=style==='police'?'816044':hero?'304057':['303547','34323c','45403a','e3c895'][id%4];
  if(club){shirt=['171a28','f3e8db','b22f75','254e74','6d47a1','f4bb8c','374e3f','d3c6f4','41495b','bb475f','2e2f32','d19c34'][hero?0:id%12];pants=['292d37','171923','313141','d7d3ce'][id%4]}
+ if(hero&&!style&&life.city?.shirt)shirt=life.city.shirt;
  return {style,shirt,pants,f,skin:skins[f],club}
 }
 function upperBody(r,root,v,look,id,hero,tilt){
@@ -221,7 +222,7 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
  const praying=room?.heritage&&!room.fort;
  if(praying&&!stride&&z<3&&(!hero||z< -4.75&&Math.cos(a)>.7))pose={namaste:true};
  if(!room&&!metro&&duel)pose=fightPose(hero,x,z)||pose;
- const seated=hero&&life.sitting&&!metro,dancing=pose?.dance,beat=(room?.beatTime??life.clock)*4*Math.PI+id*.13;
+ const seated=hero&&(life.sitting||room?.table||room?.belt)&&!metro,dancing=pose?.dance,beat=(room?.beatTime??life.clock)*4*Math.PI+id*.13;
  if(dancing){a+=(.16+.035*(id%5))*Math.sin(beat*.5+id);x+=.096*Math.sin(beat*.5+id)}
  let d=metro?Math.abs(z-metro.walk.z):Math.hypot(player.x-x,player.z-z);
  let quality=hero||d<(cap>1500?10:cap<850?3.7:5.4)?2:d<(cap>1500?22:cap<850?9:14)?1:0;
@@ -252,6 +253,10 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
    limb(shirt,[s*.18,1.37,0],[s*.24,.83,-s*move*.22],.067,.045,1,4)
   }
   return
+ }
+ if(hero&&!seated&&life.landing>0&&!life.height){
+  const bend=Math.sin(Math.PI*life.landing/.24);
+  base-=.094*bend;tilt+=.082*bend
  }
  let {shoulder,w,front}=upperBody(r,base,0,look,id,hero,tilt);
  form(pants,[[base-.104,0,.016,.154,.101],[base-.036,0,.019,.176,.121],[base+.032,0,0,.167,.113]]);

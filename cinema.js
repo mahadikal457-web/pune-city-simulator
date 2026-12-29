@@ -30,7 +30,7 @@ function loadStone(){
   }else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([152,121,97,255]));
   gl.activeTexture(gl.TEXTURE0)
  }
- upload();let img=new Image();img.onload=()=>upload(img);img.src=window.v14Materials||'materials.jpg'
+ upload();let img=new Image();img.onload=()=>upload(img);img.src=window.v14Materials
 }
 function finish13(a,b,c,d,n,gain=1,x=0,y=0,w=1,h=1){
  if(soft){surface(a,b,c,d,n===2?7:n===7?6:1,gain);return}
@@ -330,7 +330,7 @@ function bus13(v){
  for(let s of [-1,1]){
   B(1.343*s,1.515,0,.051,1.39,8.715,'243344');
   B(1.35*s,1.319,0,.059,.135,8.95,'efe4bb');
-  B(1.347*s,.561,0,.065,.196,8.96,'45ba78');
+  B(1.347*s,.561,0,.065,.196,8.96,v.variant==='school'?'202124':'45ba78');
   for(let k=-3;k<=3;k++){
    B(1.38*s,1.624,1.214*k,.051,1.16,1.14,soft?'526772':[6.25,.36,.4]);
    B(1.415*s,2.39,1.214*k,.027,.038,1.14,'253742')

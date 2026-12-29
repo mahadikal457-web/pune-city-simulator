@@ -19,7 +19,15 @@ function init14(){
   let ctx=c.getContext('2d');ctx.drawImage(image,0,0,2048,2048);
   window.paper15=c;if(soft)pixels14=new Uint32Array(ctx.getImageData(0,0,2048,2048).data.buffer);
   else upload(c)
- };image.src=window.atlas15||'heritage.jpg'
+ };
+ window.loadHeritage16=()=>{
+  if(image.src||window.pending16)return;
+  window.pending16=true;
+  const script=document.createElement('script');script.src='heritage16.js';
+  script.onload=()=>{image.src=window.atlas15;window.atlas15=null};
+  script.onerror=()=>{window.pending16=false;toast('Could not load heritage artwork. Try again.')};
+  document.head.append(script)
+ }
 }
 function panel14(a,b,c,d,n,gain=1,x=0,y=0,w=1,h=1){
  let L=n%2*.5+.004+.492*x,T=Math.floor(n/2)*.5+.004+.492*y,R=L+w*.492,B=T+h*.492,i=-12-gain;
@@ -90,12 +98,13 @@ function flag14(){
  }
 }
 function visitGate(p){
+ window.loadHeritage16?.();
  if(vehicle)return toast('Park and step out first');
  let fort=p.id==='wada',cost=fort?20:0;
  workPanel(fort?'Shaniwar Wada  ·  Dilli Darwaza':'Dagdusheth Halwai Ganpati',
   fort?'Explore the ruined palace, walk the gardens and climb to the timber gallery. One entry costs ₹20 in game currency.':'Leave your shoes at the entrance. Walk through the sabhamandap for darshan. Entry is free.',
   [[fort?'Buy ticket  ·  ₹20':'Leave shoes & enter',()=>{
-    if(room||vehicle||!playing||dist(player,p)>10.5)return;
+    if(room||vehicle||!playing||nearPlace()!==p&&dist(player,p)>10.5)return;
     if(!completion.has(p.id)&&money>=cost){completion.add(p.id);rep++;$('rep').textContent=rep}
     if(money<cost)return toast('You need ₹20 for a fort ticket');
     money-=cost;releaseRide();if(waypoint===p)waypoint=null;
@@ -123,7 +132,7 @@ function prompt14(){
  else if(z>5.75&&Math.abs(x)<2.7){area='Temple bell';action=room.bell>0?'Bell ringing':'Ring the bell'}
  else{area='Sabhamandap';action='Temple guide'}
  if(room.focus)action='Return to walk';
- room.area=area;let pr=$('prompt');if(pr.style.display!=='block')pr.style.display='block';pr.onclick=interact;
+ $('visit17').textContent=room.fort?'Camera':'Temple';room.area=area;let pr=$('prompt');if(pr.style.display!=='block')pr.style.display='block';pr.onclick=interact;
  let text=(compact()?'':'F  ·  ')+action;
  if(pr.textContent!==text)pr.textContent=text;
  let toggle=room.first?'Third person':'First person';if($('eye14').textContent!==toggle)$('eye14').textContent=toggle;
@@ -148,7 +157,7 @@ function visitAction(){
     [['Continue walking',()=>{}],['Leave the fort',exitClub]])
   }
  }else if(room.area==='Temple bell'){if(room.bell<=0){room.bell=3.25;cityAudio.bell14()}}
- else if(room.area==='Sanctum'){room.focus='idol';if(!room.offered)room.flowersAt=life.clock;room.offered=true}
+ else if(room.area==='Sanctum'){if(!room.offered&&life.goods.some(n=>/garland|roses|flowers/i.test(n)))return temple17();room.focus='idol';if(!room.offered)room.flowersAt=life.clock;room.offered=true}
  else return workPanel('Sabhamandap','Follow the central carpet to the brass rail. Offer flowers there and pause for darshan. The bell hangs near the entrance.',[['Continue walking',()=>{}],['Leave temple',exitClub]]);
  prompt14()
 }
@@ -180,6 +189,8 @@ function move14(x,z){
  player.x=x;player.z=z
 }
 function stepVisit(dt){
+ if(room.aarti>0)room.aarti-=dt;
+ if(room.queued){if(player.z<=-5.4||controls().turn||controls().forward)room.queued=false;else player.z-=dt*1.55}
  let {turn,forward}=controls();room.bell=Math.max(0,room.bell-dt);
  if(forward||turn||keys.q||keys.r)room.focus='';
  player.a-=turn*dt*2.42;
@@ -536,6 +547,10 @@ function ritual14(){
  for(let s of [-1,1])for(let x of [2.25,3.76,5.97])for(let h of [1.14,1.6,2.07])for(let j=0;j<5;j++){
   let a=j*1.257;
   cylinder14(s*x+Math.sin(a)*.24,h,-9.45+Math.cos(a)*.24,.043,.002,.123+.04*Math.sin(8*t+x*2+h*6+j),'ffffac',6)
+ }
+ if(room.aarti>0){
+  let x=Math.sin(life.clock*3)*.7,y=1.5+.26*Math.cos(life.clock*3);
+  box(x,y,-7.3,.55,.06,.28,'e7ad34');for(let k=-2;k<=2;k++)pyramid(x+k*.1,y+.03,-7.3,.07,.17+.04*Math.sin(life.clock*14+k),.07,'fff2a4')
  }
  if(room.offered){
   let now=clamp((life.clock-room.flowersAt)/.87,0,1);

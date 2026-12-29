@@ -1,5 +1,6 @@
 // Project start and finish onto the connected street graph, including partial segments.
 function routeBetween(a,b) {
+ if(vehicle)return busRoute15(a,b,true);
  if(dist(a,b)<14)return [a,b];
  const s=nearestStreet(a.x,a.z), e=nearestStreet(b.x,b.z);
  const from={x:s.px,z:s.pz},to={x:e.px,z:e.pz};
@@ -20,8 +21,8 @@ let zoom=1,mapX=0,mapZ=0,drag=null,dragged=false,navPoints=[],navDistance=0;
 let routeCache={end:null,x:0,z:0,at:0};
 function recalcPath(){
  let end=target(),now=performance.now();
- if(end&&end===routeCache.end&&navPoints.length&&Math.hypot(player.x-routeCache.x,player.z-routeCache.z)<2.4&&now-routeCache.at<900)return;
- routeCache={end,x:player.x,z:player.z,at:now};navPoints=end&&!metro?routeBetween(player,end):[];
+ if(!metro&&end&&routeCache.driving===!!vehicle&&end===routeCache.end&&navPoints.length&&Math.hypot(player.x-routeCache.x,player.z-routeCache.z)<2.4&&now-routeCache.at<900)return;
+ routeCache={driving:!!vehicle,end,x:player.x,z:player.z,at:now};navPoints=end&&!metro?routeBetween(player,end):[];
  navDistance=navPoints.reduce((sum,p,i)=>sum+(i?dist(p,navPoints[i-1]):0),0)
 }
 function guide(){
