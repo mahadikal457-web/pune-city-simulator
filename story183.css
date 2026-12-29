@@ -1,0 +1,17 @@
+body.scene183 #dock182{display:none!important}
+body.scene183 #guide182{max-width:80vw;top:74px}
+body.scene183 #guide182 #skip182{display:none}
+body.scene183 #guide182 #goal182{pointer-events:none}
+body.scene183 #toast{top:124px!important}
+#workDialog.chat183{align-items:flex-end;background:linear-gradient(0deg,#0817227a,transparent 80%);padding:12px}
+#workDialog.chat183 .dialog{max-width:560px;width:min(560px,96vw);padding:16px;border-color:#88ded7;max-height:80dvh;border-radius:19px}
+#workDialog.chat183 #workTitle{font-size:18px;color:#ffd27f}
+#workDialog.chat183 #workText{font-size:16px;color:white;line-height:1.4}
+#workDialog.chat183 #workActions{grid-template-columns:1fr 1fr}
+#workDialog.chat183 #workActions>button:only-of-type{grid-column:1/-1}
+#workDialog.chat183 .speech183{grid-column:1/-1;display:flex;gap:6px}
+#workDialog.chat183 .speech183 button{font-size:12px;min-height:34px;padding:6px;color:#91e7d9;text-align:center}
+#workDialog.chat183 #workClose{margin-top:6px;min-height:36px;padding:7px}
+#metroChooser .dialog{max-height:94dvh;overflow:auto}
+#qty183{color:white;background:#173c46;border-radius:8px;padding:8px;margin:6px;font-size:16px}
+@media(max-height:540px){#workDialog.chat183 .dialog{max-height:95dvh;padding:10px 14px}#workDialog.chat183 #workText{font-size:14px;max-height:30vh}#workDialog.chat183 button{padding:7px}#workDialog.chat183{padding:4px}}

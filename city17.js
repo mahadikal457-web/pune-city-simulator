@@ -56,6 +56,7 @@ function talk17(o){
  ])
 }
 function venue17(p){
+ if(['area-garware','area-anand'].includes(p.id)){campus183(p);return true}
  const c=life.city;
  if(p.id==='waterworks'&&c.complaint&&!vehicle){workPanel('Waterworks','Inspect the leak and notify the crew.',[['Confirm repair · ₹90',()=>{c.complaint=false;civicAction();money+=90;earned+=90;rep+=2;toast('Complaint resolved')}]]);return true}
  if(c.errand===p.id&&!vehicle){
@@ -147,7 +148,7 @@ function photo17(){
 }
 function temple17(){
  let i=life.goods.findIndex(n=>/garland|roses|flowers/i.test(n)),c=life.city;
- workPanel('Dagdusheth · Visitor desk','Footwear token 17 · Collect your shoes automatically on exit.\n'+(room.offered?'Darshan complete':'Walk along the carpet to the brass rail for free darshan.'),[
+ workPanel('Dagdusheth · Visitor desk','Footwear token '+sim18().shoes183+' · Collect shoes at the rack after darshan.\n'+(room.offered?'Darshan complete':'Walk along the carpet to the brass rail for free darshan.'),[
   ...(room.area==='Sanctum'&&!room.offered?[['Free darshan',()=>{room.focus='idol';room.offered=true;room.flowersAt=life.clock}]]:[]),
   ...(i>=0&&room.area==='Sanctum'&&!room.offered?[['Offer '+life.goods[i],()=>{life.goods.splice(i,1);room.focus='idol';room.offered=true;room.flowersAt=life.clock}]]:[]),
   ...(room.offered&&!c.prasad?[['Collect prasad',()=>{if(life.bag.length>=8)return toast('Make room in your bag');c.prasad=true;life.bag.push('sweet');toast('Prasad placed in your bag')}]]:[]),

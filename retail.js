@@ -201,4 +201,18 @@ function marketCounters(){
    insertBlock({...cart,w:2.55,d:1.83});break
   }
  }
+ // Append only after assigning IDs to existing permit sites.
+ for(const r of roads.filter(r=>r.market||r===roads[0])){
+  let added=0;
+  for(let t=7;t<r.length-4&&added<4;t+=6)for(let side of [-1,1]){
+   let v=roadPoint(r,t,side*(r.width/2+r.walk+.35));
+   if(pavementGap(v.x,v.z)<2.5||obstacle(v.x,v.z,1.62)||
+    places.some(p=>Math.hypot(p.x-v.x,p.z-v.z)<5.8)||
+    fronts.some(p=>Math.hypot(p.x-v.x,p.z-v.z)<3.5))continue;
+   v.a+=Math.PI*.5;v.i=added%2?3:1;
+   add(v,added%2?'Vada pav':'Chai tapri');
+   insertBlock({x:v.x,z:v.z,a:v.a,w:2.55,d:1.83,site:v.site});added++;break
+  }
+ }
+
 }

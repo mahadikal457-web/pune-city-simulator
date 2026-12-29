@@ -32,13 +32,13 @@ const GEO = {
     {name:"Ghole Road",district:"Shivajinagar",width:10,walk:3,busy:.5,p:[[-240,-85],[-180,-85],[-90,-85],[-40,-54],[30,-133],[105,-72],[170,-92]]},
     {name:"Senapati Bapat Road",district:"Deccan",width:13,walk:3.5,busy:.52,p:[[-250,50],[-246,-14],[-240,-85],[-218,-105],[-192,-150],[-130,-210],[-60,-280]]},
     {name:"Karve Road",district:"Deccan / Kothrud",width:15,walk:3.5,busy:.7,p:[[-525,130],[-450,105],[-385,92],[-315,65],[-250,50],[-180,25],[-105,-20],[-90,0]]},
-    {name:"Laxmi Road",district:"Old City",width:8.3,walk:2.1,busy:.8,p:[[-180,25],[-90,0],[-31,15],[0,38],[20,42],[100,40],[210,32],[260,24]]},
+    {name:"Laxmi Road",district:"Old City",width:6.8,market:true,walk:2.1,busy:.8,p:[[-180,25],[-90,0],[-31,15],[0,38],[20,42],[100,40],[210,32],[260,24]]},
     {name:"Shivaji Road",district:"Shaniwar Peth",width:11,walk:2.5,busy:.8,p:[[30,-133],[4,-80],[0,-55],[0,-26],[0,-2],[0,38],[0,80]]},
     {name:"Bajirao Road",district:"Shukrawar Peth",width:10,walk:2.2,busy:.55,p:[[-40,-54],[-31,15],[-28,65],[-15,116],[50,180]]},
     {name:"Tilak Road",district:"Shukrawar Peth",width:13,walk:3,busy:.65,p:[[-190,65],[-108,110],[-15,116],[22,120],[100,160],[210,118],[270,125]]},
-    {name:"Mahatma Phule Mandai Road",district:"Mandai",width:7.7,walk:2.5,busy:.75,p:[[-28,65],[0,80]]},
+    {name:"Mahatma Phule Mandai Road",district:"Mandai",width:6.2,market:true,walk:2.5,busy:.75,p:[[-28,65],[0,80]]},
     {name:"Nana Peth / Laxmi Road",district:"Nana Peth",width:7.8,walk:2.2,busy:.65,p:[[105,-72],[100,0],[100,40],[100,80],[100,160],[115,220]]},
-    {name:"Rasta Peth Road",district:"Rasta Peth",width:7.5,walk:2.65,busy:.88,p:[[170,-92],[155,-35],[100,0],[76,-3],[51,-5],[40,-2],[0,-2]]},
+    {name:"Rasta Peth Road",district:"Rasta Peth",width:6.4,market:true,walk:2.65,busy:.88,p:[[170,-92],[155,-35],[100,0],[76,-3],[51,-5],[40,-2],[0,-2]]},
     {name:"Shaniwar Wada Gate Lane",district:"Shaniwar Peth",width:7.5,walk:2.65,busy:.72,p:[[0,-26],[-24,-20],[-58,-9],[-90,0]]},
     {name:"Mahatma Gandhi Road",district:"Camp",width:13,walk:3.7,busy:.86,p:[[240,-125],[219,-46],[210,32],[210,80],[210,118],[196,190]]},
     {name:"East Street",district:"Camp",width:11,walk:3.4,busy:.65,p:[[270,-105],[260,24],[260,72],[270,125],[266,210]]},
@@ -48,8 +48,8 @@ const GEO = {
     {name:"Kalyani Nagar Link",district:"Kalyani Nagar",width:11,walk:4,busy:.76,p:[[475,-305],[475,-260],[505,-260],[541,-260],[578,-260],[570,-420]]},
     {name:"Station Road",district:"Pune Station",width:14,walk:3.2,busy:.8,p:[[30,-133],[105,-72],[170,-92],[240,-125],[310,-160],[380,-250],[475,-305],[570,-420]]},
     {name:"Old Mumbai–Pune Road",district:"Pimpri–Chinchwad",width:16,walk:3,busy:.65,p:[[-530,-1170],[-470,-1040],[-400,-940],[-360,-825],[-300,-710],[-230,-600],[-170,-485],[-110,-370],[-60,-280],[-50,-180],[-70,-126],[30,-133]]},
-    {name:"Kasba Peth Lane",district:"Kasba Peth",width:6.9,walk:2.45,busy:.82,p:[[-40,-54],[-13,-62],[18,-66],[47,-60],[68,-44],[76,-3]]},
-    {name:"Rasta Peth Market Lane",district:"Rasta Peth",width:6.8,walk:2.3,busy:.85,p:[[100,40],[141,38],[159,19],[155,-35]]},
+    {name:"Kasba Peth Lane",district:"Kasba Peth",width:5.8,market:true,walk:2.45,busy:.82,p:[[-40,-54],[-13,-62],[18,-66],[47,-60],[68,-44],[76,-3]]},
+    {name:"Rasta Peth Market Lane",district:"Rasta Peth",width:6,market:true,walk:2.3,busy:.85,p:[[100,40],[141,38],[159,19],[155,-35]]},
     {name:"Swargate / Satara Road",district:"Swargate",width:16,walk:3,busy:.65,p:[[10,80],[10,91],[22,120],[50,180],[115,220],[196,190],[266,210]]}
   ]
 };

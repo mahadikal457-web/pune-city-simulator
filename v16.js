@@ -2,7 +2,7 @@
 const v16=(()=>{
  const modes=['Battery','Performance','Balanced','Quality','Cinematic'];
  const defaults={mode:'Balanced',steering:1,camera:1,lift:0,size:1,opacity:1,left:false,center:true,fps:false,shadows:true};
- const settings={...defaults},slot='pune.v18.2.save',prefs='pune.v16.options';
+ const settings={...defaults},slot='pune.save',prefs='pune.v16.options';
  try{Object.assign(settings,JSON.parse(localStorage.getItem(prefs)))}catch{}
  if(!modes.includes(settings.mode))settings.mode='Balanced';
  const api={store:()=>save(false),shadows(){settings.shadows=shadowsEnabled;configure()},settings,steer:0,look:0,drive,camera,guide:routeInfo,options,tick,saves,recover,reset};
@@ -21,6 +21,7 @@ const v16=(()=>{
   frameAvg=30;tuneAt=performance.now();slow=0;
   document.body.classList.toggle('left16',settings.left);
   $('pad').style.opacity=settings.opacity;$('stick').style.marginBottom=(Number(settings.lift)||0)*80+'px';
+  document.body.style.setProperty('--extraPad',Math.max(0,(settings.size-1)*176)+Number(settings.lift)*80+'px');
   for(const id of ['stick','buttons'])$(id).style.transform='scale('+settings.size+')';
   try{localStorage.setItem(prefs,JSON.stringify(settings))}catch{}
  }
@@ -112,10 +113,10 @@ const v16=(()=>{
  const keep=['cut','case','hunger','water','bag','trash','carryBag','goods','boost','alcohol'];
  const vehicleKeys=['type','x','z','a','c','damage','damageEnd','fuel','capacity','dirt','electric','duty18','variant'];
  const pick=(o,list)=>Object.fromEntries(list.filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]));
- function safe(){return playing&&!ride&&!metro&&!deal&&!servicing&&!room?.treatment&&!room?.preparing&&!room?.served&&!life.meal&&!life.height&&!removal&&!duel}
+ function safe(){return !room?.exchange&&!room?.demo183&&playing&&!ride&&!metro&&!deal&&!servicing&&!room?.treatment&&!room?.preparing&&!room?.served&&!life.meal&&!life.height&&!removal&&!duel}
  function snapshot(){
   let spot=room?.parent?.returnPoint||room?.returnPoint||player;
-  return {version:18.2,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
+  return {version:19.1,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
    vehicles:parked.map(o=>pick(o,vehicleKeys)),current:parked.indexOf(vehicle),life:pick(life,keep),
    done:[...completion],route:waypoint?.id,workCount,earned,publicFines,inspectionCount,gigIndex,guidedWork,phase,light,release,caseIndex,
    stalls:allStalls.filter(s=>s.checked||s.gone).map(s=>pick(s,['id','checked','gone','vacated','waitNotice'])),
@@ -124,7 +125,7 @@ const v16=(()=>{
  function valid(d){
   const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.a)&&p.x>=minX&&p.x<=maxX&&p.z>=minZ&&p.z<=maxZ;
   const arr=Array.isArray;
-  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
+  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2||d?.version===18.3||d?.version===18.4||d?.version===19||d?.version===19.1)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
    [d.date,d.money,d.rep,d.time,d.energy,d.workCount,d.earned,d.publicFines,d.inspectionCount,d.release,d.life?.water,d.life?.hunger,d.life?.trash,d.life?.boost,d.life?.alcohol].every(Number.isFinite)&&
    Number.isInteger(d.gigIndex)&&!!gigs[d.gigIndex]&&Number.isInteger(d.caseIndex)&&!!cases[d.caseIndex]&&[0,1,2,3].includes(d.phase)&&
    arr(d.vehicles)&&d.vehicles.length>=initialParked.length&&d.vehicles.length<=3000&&(d.role!=='municipal'||d.vehicles.some(v=>v?.type==='jcb'))&&
@@ -141,6 +142,22 @@ const v16=(()=>{
    localStorage.setItem(slot,JSON.stringify(d));if(manual)toast('Game saved on this device');return true
   }catch(e){if(manual||!save.warned)toast('Save unavailable · Check browser storage');save.warned=true;return false}
  }
+ // A saved kerb may now contain a stall or a wall. Keep vehicle indices,
+ // upgrades and ownership intact, relocating only an obstructed footprint.
+ function clearSavedParking(){
+  for(const v of parked){
+   if(!solid181(hull(v)))continue;
+   const [half]=extents[v.type];
+   for(let i=0;i<240;i++){
+    const a=i*2.4,r=.12*i,x=v.x+Math.cos(a)*r,z=v.z+Math.sin(a)*r;
+    if(obstacle(x,z,half)||pavementGap(x,z)<half+.14)continue;
+    const n=nearestStreet(x,z),q={x,z,a:Math.atan2(-n.dx,-n.dz)},h=hull(q,v.type);
+    if(solid181(h)||parked.some(p=>p!==v&&intersects(h,hull(p),.18))||
+       places.some(p=>Math.hypot(p.x-x,p.z-z)<1.95))continue;
+    Object.assign(v,q);break
+   }
+  }
+ }
  function restore(d){
   if(!valid(d))return;d=migrate181(d);
   document.querySelector('input[name=avatar][value='+d.avatar+']').checked=true;
@@ -153,6 +170,7 @@ const v16=(()=>{
   for(let [key,care,value] of d.areas)if(districts.has(key))Object.assign(districts.get(key),{care,value});
   waypoint=get(d.route)||null;
   parked.splice(0,parked.length,...d.vehicles.map(v=>pick(v,vehicleKeys)));
+  clearSavedParking();
   vehicle=parked[d.current]||null;
   player={...pick(vehicle||d.player,['x','z','a']),speed:0};
   crowdCells.clear();resetFleet();resetCrowds();startStreet();
@@ -161,26 +179,26 @@ const v16=(()=>{
  }
  function download(){
   let d=safe()?snapshot():read();if(!valid(d))return toast('Save on the street before exporting');
-  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V18.2-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V19.1-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  }
  function upload(){
   let el=document.createElement('input');el.type='file';el.accept='.json';
   el.onchange=async()=>{try{
    const f=el.files[0];if(!f||f.size>2000000)throw Error();
    const d=JSON.parse(await f.text());if(!valid(d))throw Error();
-   if(confirm('Replace this run with the selected V16 through V18.2 backup?')){restore(d);save(true)}
-  }catch{alert('Choose a valid Pune V16 through V18.2 backup file.')}}
+   if(confirm('Replace this run with the selected V16 through V19.1 backup?')){restore(d);save(true)}
+  }catch{alert('Choose a valid Pune V16 through V19.1 backup file.')}}
   el.click()
  }
  async function offline(){
   try{
    toast('Downloading city for offline play…');
-   let reg=await navigator.serviceWorker.register('./offline182.js',{scope:'./'});
+   let reg=await navigator.serviceWorker.register('./offline19.js',{scope:'./'});
    let worker=reg.installing||reg.waiting||reg.active;
    if(worker.state!=='activated')await new Promise((ok,fail)=>{
     worker.addEventListener('statechange',()=>{if(worker.state==='activated')ok();if(worker.state==='redundant')fail()})
    });
-   toast('Ready offline · Reopen this page in the same browser')
+   await pin19(-1)
   }catch{toast('Offline download unavailable. Check storage and connection.')}
  }
  function saves(){
@@ -188,7 +206,22 @@ const v16=(()=>{
    ...(safe()?[['Save now',()=>save(true)]]:[]),['Export '+(safe()?'current game':'last checkpoint'),download],
    ...(d?[['Load last save',()=>{if(confirm('Discard unsaved changes and load this checkpoint?'))restore(d)}]]:[]),['Import backup',upload],...('serviceWorker' in navigator&&location.protocol!=='file:'?[['Keep game offline',offline]]:[])])
  }
- let d=read();if(!d)try{let old181=JSON.parse(localStorage.getItem("pune.v18.1.save"));if(valid(old181))d=old181}catch{}if(!d)try{let last=JSON.parse(localStorage.getItem('pune.v18.save'));if(valid(last))d=last}catch{}if(!d)try{let prev=JSON.parse(localStorage.getItem('pune.v17.save'));if(valid(prev))d=prev}catch{}if(!d)try{let old=JSON.parse(localStorage.getItem('pune.v16.save'));if(valid(old))d=old}catch{}
+ let d=read();
+ if(!d){
+  // Never discard a legacy slot or overwrite an unknown future format on boot.
+  for(const v of [18.3,18.2,18.1,18,17,16]){
+   try{let old=JSON.parse(localStorage.getItem('pune.v'+v+'.save'));
+    if(valid(old)&&(!d||old.date>d.date))d=old
+   }catch{}
+  }
+ }
+ if(d&&d.version!==19.1){
+  const upgraded={...migrate181(d),version:19.1};
+  if(valid(upgraded)){
+   d=upgraded;
+   try{if(!localStorage.getItem(slot)||read())localStorage.setItem(slot,JSON.stringify(d))}catch{}
+  }
+ }
  if(d){$('v16continue').hidden=false;$('v16continue').textContent='Continue · '+roles[d.role].name+' · ₹'+d.money;$('v16continue').onclick=()=>restore(d)}
  $('v16import').onclick=upload;
  for(const b of document.querySelectorAll('[data-role]'))b.onclick=()=>{

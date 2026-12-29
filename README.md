@@ -1,16 +1,92 @@
-# Pune City Simulator V18.2
+# Pune City Simulator V19.1
+
+Extract the whole ZIP to a fresh folder. On desktop open index.html. For phone play, serve the full folder over HTTPS. If you switch folders, browsers or hosts, export your old save first and import it on the title screen. Hosted players should reopen online, verify the V19.1 title and refresh offline downloads before disconnecting.
+
+## Controls
+
+- On phones, steer by sliding the left control sideways. Keep a second finger on Gas or Brake. Moving your steering thumb vertically no longer weakens a turn. Open Menu → Display & controls for size, lift and steering settings.
+- Walk with the stick or WASD. Drag the scene to orbit or tilt. Release while standing to hold the view. Moving recentres the camera. Use the mouse wheel or pinch on the scene to adjust walking distance from 2.2 to 7.5 game metres. Walls may push it closer. Use Menu → Reset camera or press 0 on foot. These changes apply to streets and regional outings. Indoor and train views retain their own controls.
+- Watch for stall names, transport and visit labels. Up to two fit on small screens and four on desktop. Amber pavement markers appear at selected food stalls and delivery points after dusk. Approach Camp Auto Stand as a citizen and press F or Use to request a ride.
+
+## City changes
+
+Clearer long views, layered western and southern hills, tighter market frontages, slower local traffic and extra counters. The ridges are a scenic backdrop. Select Explore → Regions & offline for playable trails. Old-city widths are stylised. The 300 traffic slots and 56 standard parked vehicles are retained. Existing saves keep their vehicle inventory. If a changed building or stall obstructs a stored vehicle, the loader tries to move it to a clear nearby spot.
+
+## Regional guide
+
+Extract the entire ZIP. On a desktop open index.html. On phones serve the folder over HTTPS, open the game and use the browser's install or Add to Home Screen action where offered. For an existing game, export the previous save before changing folders or hosts. Import the JSON at the title screen. Use a fresh folder to avoid mixing releases.
+
+## Start an outing
+
+Open Explore → Regions & offline in the flat or on foot in the city. Jobs → Regional jobs & trails opens the same directory. Choose a route and its first stop. A free shuttle takes you there. Walk with the joystick or WASD. Turn towards the direction arrow and follow the gold markers. Use or F interacts nearby. Route guide can face the next objective or lend you a bicycle outside the Sinhagad hike. Dismount inside the guide. Leave or E returns to your original city street position.
+
+These are compressed, separately loaded scenic routes. Stop order and distance are gameplay choices. This is not a navigation map. Existing city roads, buses, autos and metro remain in the city. Regional paths support walking and cycling. The regional scenes use daylight and the lightweight renderer. Festival graphics are excluded.
+
+| Outing | Activity |
+| --- | --- |
+| Sinhagad | Pack supplies at Donje, follow the ochre trail, refill water, pass the stone gate, rest and take a summit photograph. |
+| Tekdis & forest | Find the white bird at Parvati, Taljai, Vetal, Baner and Durga. Aim and use again while facing it. |
+| Lakes | Cycle between Katraj, Pashan and Khadakwasla. Review each camera shot and record the sighting. |
+| West IT corridor | Visit Aundh, Baner, Balewadi, Wakad and the three Hinjewadi phases. |
+| East IT corridor | Take office shifts across Hadapsar, Magarpatta, Kharadi and EON. |
+| Pimpri-Chinchwad | Stack machine parts, check the manifest and unload in reverse order. |
+| Mulshi valley | Carry produce from Pirangut through terraces and backwaters to the forest pass. |
+
+For a full office route, start at its first stop. Later stops also offer a standalone shift. Remember the number issued at reception, enter the lobby, work through the exceptions at the computer and report to the team lead. Three shifts earn Associate and six earn Lead. Check messages for pay history. A completed regional circuit earns ₹180 on first completion and ₹45 on repeats, plus XP. Office wages are separate.
+
+V19.1 uses pune.save. Route badges, wildlife stamps, staff ID status, shift count and earnings persist. Leaving, switching or reloading ends the current outing. A save made on a route resumes on the city street. Browser storage is local.
+
+## Offline play
+
+The ZIP already contains every pack. Preserve the zones folder. On HTTPS or localhost, use Regions & offline → Offline downloads. Pick a region to save the city plus that region, or Download all for the whole game. Wait for completion before disconnecting and reopen the same address. Use Remove to clear the persistent copy of one pack. Clearing site data may erase offline content and saves.
+
+City proximity triggers small background terrain requests near selected transit points. Choosing a region loads any missing pack. The game keeps two recently loaded terrain datasets in memory plus the active scene. Only explicitly saved regions are guaranteed by the offline worker, subject to browser storage limits. Deploy future builds with fresh cache names.
+
+## Visual sources
+
+Original low-poly geometry and terrain use these photographs as visual references. No external photographs are required to run the game.
+
+- [Sinhagad gateway and bastions](https://www.thrillophilia.com/attractions/sinhagad-fort)
+- [Vetal quarry](https://www.whatshot.in/pune/these-spots-in-pune-offer-the-most-majestic-views-of-the-city-c-17946)
+- [Pashan shoreline](https://www.prokerala.com/news/photos/monsoon-serenity-at-pashan-lake-3732544.html)
+- [Pune IT campus facades](https://www.seepz.gov.in/pune-cluster-about)
+
+## Earlier city guide and release history
+# Pune City Simulator V18.4
 
 Extract the full ZIP into a fresh folder. Open index.html on desktop or serve the complete folder over HTTPS for phones. No build step is required. Enter the game and press G or open Menu / Options → City guide.
 
-## V18.2 · Your first five minutes
+## V18.4 · First keys
+
+Choose Life Mode. Walk up to the bed on the left and close the Rest panel. Choose a shirt at the wardrobe. This completes First keys. Tap Continue story and start A hot breakfast, then cook at the kitchen counter. In later chapters, follow messages from Neha, Sagar and Kabir. Phone, Jobs and Explore put Continue story first. The title screen's Continue button restores a saved run.
+
+Map stall dots and labels appear from 1.8× zoom. Use + twice from the default view. Search and routing remain available. Explore → Places by category groups the map filters.
+
+The street network and collision shapes stay in memory. Interior drawing code is split into four scripts loaded when first needed. Keep the extracted folder together for disk use. On a supported HTTPS host use Save & backup → Keep game offline once while connected and wait for Ready offline. This caches the scripts ahead of time. Only the requested area code runs on entry.
+
+The 300-slot fleet targets about 25 active road vehicles within 90 game metres. Counts vary during travel, after jumping between locations and when lanes have limited safe space. The game reuses distant slots and checks intersections, footprints, pedestrians and ride corridors before spawning.
+
+## Interactive visits
+
+Start Life Mode as Aarav or Anaya. Tap Next to hear each line, Replay to repeat it or Voice to toggle speech. The captions work without speech support. Spoken English uses voices available to the browser. Explore → Replay intro replays the opening.
+
+Open Explore → Interactive visits to start a delivery or set directions. Walk to the entrance, use the displayed action and follow the coloured markers inside. Use Find to turn towards a station. Walk away and back, or press F or Action, to reopen a nearby conversation.
+
+- **Deliveries** — Accept a courier job, approach on foot and use Task. Tell Sagar the customer's name and select the correct label. At the destination, find the recipient and verify their code before handing over the parcel. Bag → Documents & cargo keeps the slip.
+- **Student pass** — Start at the application desk in Garware College, then see the registrar. At Vishwas Library in Anand Nagar, exchange the stamped form for a card. Choose a book, walk to its shelf and return to the librarian for checkout. Return it before borrowing another. Both locations can also be visited outside the story.
+- **Metro** — Join the queue, select your line, destination and quantity, then pay. Use Scan ticket, Walk to platform and Board train. Leaving before scanning refunds unused fares. Group purchases at both counters charge for 1–4 tickets. You control one traveller.
+- **Shaniwar Wada** — Walk to the back of the line. Select quantity, pay the clerk and take the tickets to the gate on the right.
+- **Dagdusheth** — Leave your footwear at the left rack. The stall on the right sells roses for ₹15 and garlands for ₹30. You can visit for free. After darshan, return to the rack and match your token to recover your shoes.
+
+## Your first five minutes
 
 Choose Life Mode for an eight-step introduction inside Flat 18. To start in the flat without the tutorial, choose Flat 18 · FC Road and Free Roam. The location selector applies to Free Roam and the two officer roles. Career Mode opens the profession picker and Challenges opens a choice of short activities. These are entry points to the same city.
 
-Walk to the bed at the far left, kitchen at the far right or wardrobe on the left. Each menu opens on approach. After closing it, step away and return to open it automatically again, or use F or the furniture button while nearby. Rooms gives optional markers. Leave with E or Leave. On the street, choose Home → Go home. If you are far away, follow the route to FC Road and use the entrance.
+Walk to the bed at the far left, kitchen at the far right or wardrobe on the left. Each menu opens on approach. After closing it, step away and return to open it automatically again, or use F or the furniture button while nearby. Rooms gives optional markers. Leave with E or Leave. On the street, choose Phone → Home → Go home. If you are far away, follow the route to FC Road and use the entrance.
 
 Tap the guide for the next task. Skip pauses the introduction and Explore can resume it. The eight rewards total ₹425 before expenses and separate XP level bonuses. Tap Travel → Auto to Shaniwar Wada, confirm the quote and buy the entry ticket on arrival.
 
-The shortcut bar contains Phone, Jobs, Home, Travel, Explore, Map and Bag. Hide collapses it and Show restores it. On desktop Y opens Phone and J opens Jobs. In Jobs choose Careers → a profession → an assignment → Start job. Job distances are straight-line estimates and can be shorter than the road route. Driving jobs request a duty vehicle automatically when starting on foot. If the street is crowded, walk to a wider road and select Request duty vehicle from the active job. Local work includes the original role tasks.
+The shortcut bar contains Phone, Jobs, Travel, Explore and Map. Home and Bag are in Phone. Hide collapses it and Show restores it. On desktop Y opens Phone and J opens Jobs. In Jobs choose Careers → a profession → an assignment → Start job. Job distances are straight-line estimates and can be shorter than the road route. Driving jobs request a duty vehicle automatically when starting on foot. If the street is crowded, walk to a wider road and select Request duty vehicle from the active job. Local work includes the original role tasks.
 
 Use Map to search and filter by activity. Tap a place to see its activities, navigate, book an auto or find nearby public transport stops. Public transport suggestions are nearest stops, not guaranteed direct connections. Explore → Levels & achievements shows progress. My rewards includes a second apartment at level 6 that uses the same floor plan, furnishings and wardrobe. To adjust touch settings use Menu → Display & controls → Steering & touch. Swap sides, pad size, joystick lift and opacity affect the touch layout.
 
@@ -30,13 +106,13 @@ Every third career shift credits a salary bonus to savings. Promotions occur at 
 
 ## Quick tour
 
-1. Choose Civil Court and enter the Metro. Select Aqua and Yerawada. Buy a single ticket for ₹10 or buy a five-ride card for ₹40 and tap the card again to board. Next stop advances one segment. Destination goes straight to the chosen station. Get off once the doors open. Optional spoken announcements use the browser's available voices.
+1. Choose Civil Court and enter the Metro. Join the queue and select Aqua and Yerawada. Buy a single ticket for ₹10 or buy a five-ride card for ₹40 and tap the card again to pay. Scan, go to the platform and board. Next stop advances one segment. Destination goes straight to the chosen station. Get off once the doors open. Optional spoken announcements use the browser's available voices.
 2. Start at Shaniwar Wada · Bus. Pick a numbered route and choose a destination beyond the first stop. The conductor charges ₹15 once. At intermediate stops, get off during the pause or stay aboard. Use Express to retain direct travel. S services from Swargate travel directly.
 3. For a passenger auto, select a map waypoint and use City guide → Book an auto. Confirm the quote before boarding. The displayed meter tracks distance within the prepaid fare. A crowded lane can delay pickup.
 4. Start at Pune Junction or Swargate and use the entrance. Walk to the left ticket desk, select a destination and follow the marker to the platform or bay. The local train advances game time and takes you to the destination. There is no continuous rail journey outside the platform. The luggage desk on the right offers a ₹120 transfer to the airport baggage counter.
 5. At the airport, check in, clear security and board at Gate 01. Walk down the aisle, use seat 3A, buckle up and use again to depart. The flight is a local scene. Arrivals links to auto bookings.
 6. Inside Shaniwar Wada, use Camera at Dilli Darwaza, Hazari Karanje and the Nagarkhana gallery. The journal awards ₹150 after three views. Photos download locally where supported.
-7. Find a flower vendor in Explore Pune. Buy a garland, visit Dagdusheth and use the Temple menu. Follow the queue, offer flowers at the rail or take free darshan, then collect prasad. The footwear token and queue are simulated. Aarti advances the game clock to the next 07:00 or 19:00 event.
+7. Leave your footwear at Dagdusheth. Buy a garland in the courtyard and use the Temple menu. Follow the queue, offer flowers at the rail or take free darshan, then collect prasad. Match the token at the rack when leaving. Aarti advances the game clock to the next 07:00 or 19:00 event.
 8. Visit Garden Vada Pav for table service. Collect your order after preparation. Visit the far end of the mall for the lift or escalator. The first floor offers bowling, the reaction game and a cinema with seat selection.
 9. On foot, use the petrol or wash yard to buy a vehicle. While driving, open City guide → Parking & service. Repairs and paint are available at yards. Electric scooters use charging at fuel bays. Mark a parked vehicle to find it later. Clothing and trainers are in Bag → Purchases. Ordinary shopfronts open 08:00–21:40 in game time.
 10. Approach pedestrians for Talk or animals for Care. Look for Cross here near marked zebra crossings. Wait for clearance before walking. Use the clinic, municipal office and district court police desk through Explore Pune. The latter two offer a waterworks complaint and a lost wallet case. These services use interactive desks. The animal rescue is a call with a reputation reward.
@@ -45,7 +121,7 @@ The language selector changes selected pedestrian conversations and station anno
 
 ## Upgrading and testing
 
-V18.2 uses a separate save slot. On the same origin, Continue checks V18.2, V18.1, V18, V17 and V16 in that order. If changing hosts, first export a backup from the old game and use Import backup on V18.2. Mission steps, finances, furniture and vehicle purchases persist. New apartment saves reopen inside the apartment. Older saves preserve the street position they recorded. Keep an external backup, particularly before changing hosts or clearing storage. New saves include card balance, outfits, errands, photo stamps and purchased vehicles. Travel, in-progress meals and other interiors are transient. Finish them before saving. Run Keep game offline again for V18.2 on supported hosted sites.
+V18.4 writes one checkpoint key, pune.save, with the save format version stored inside it. If missing, it checks V16, V17, V18, V18.1, V18.2 and V18.3 for the most recent valid checkpoint by date and upgrades it. Legacy entries are preserved as read-only fallbacks. Import backup accepts those versions and V18.4. Export your old save first if changing browser, file location or host. Mission steps, finances, furniture and vehicle purchases persist. New apartment saves reopen inside the apartment. Older saves preserve the street position they recorded. Keep an external backup, particularly before changing hosts or clearing storage. New saves include card balance, outfits, errands, photo stamps and purchased vehicles. Travel, in-progress meals and other interiors are transient. Finish them before saving. Run Keep game offline again for V18.4 on supported hosted sites.
 
 Checks used Chromium with software WebGL, desktop and emulated touch layouts. Selected routes and scenarios were exercised using both UI and direct simulation. Performance on physical devices, browser-specific speech voices and all traffic conditions remain unverified.
 
@@ -79,14 +155,14 @@ Browser checks used Chromium with software WebGL and touch emulation. Physical d
 
 Choose Shaniwar Wada or Dagdusheth Ganpati under Start location, then select any role. Both sites also work during free roam. Approach the gate on foot and press F or tap Use. The 3D spaces load locally, with no streaming or external map service.
 
-- **Shaniwar Wada** costs ₹20 in game currency per visit. Walk through Dilli Darwaza, turn back from the gardens and climb either side staircase. Walk around the ramparts, use the gallery viewpoint or descend to explore the basalt foundations and 16-petal Hazari Karanje. Use the prompt near the basin for an overhead look. Walk back out through the gate or use Leave.
+- **Shaniwar Wada** costs ₹20 in game currency per ticket. Walk through Dilli Darwaza, turn back from the gardens and climb either side staircase. Walk around the ramparts, use the gallery viewpoint or descend to explore the basalt foundations and 16-petal Hazari Karanje. Use the prompt near the basin for an overhead look. Walk back out through the gate or use Leave.
 - **Dagdusheth Ganpati** has free entry. Ring the bell, follow the red carpet through the sabhamandap and use the prompt near the brass rail to offer flowers and take darshan. The bell follows the effects volume.
 - Use WASD, the arrow keys or the joystick. Drag to turn. B or the camera button switches between first and third person. Press F or move to leave a close-up. E or Leave takes you back to the street.
 - Both visits use compressed, illustrative layouts and fixed lighting. The ticket price and visit sequence are game choices. The temple idol is an original textured relief. The distant streets from the gallery are scenery. These spaces are artistic interpretations and should not be used for real-world navigation or admission information.
 
 ## City scenes
 
-Start in Free Roam at the default location to see Dilli Darwaza at Shaniwar Wada. Select Options → Weather & light → Night to see the facade lit up. Press H on desktop for a clear view. Press H again to restore the controls. Open Map for full landmark names. On phones, Menu contains the graphics and lighting controls.
+Start in Free Roam at the default location to see Dilli Darwaza at Shaniwar Wada. Select Options → More options → Weather & light → Night to see the facade lit up. Press H on desktop for a clear view. Press H again to restore the controls. Open Map for full landmark names. On phones, Menu contains the graphics and lighting controls.
 
 - The fort has a layered entrance, projecting teak gallery, basalt bastions, tile eaves and an animated flag. The gallery and entry combine geometry and decorative texture art.
 - Buildings combine plaster, railings, shop windows, awnings and upper flats. Shops share a few display textures. The doors lead to the same business types and services as V12.
@@ -96,7 +172,7 @@ Start in Free Roam at the default location to see Dilli Darwaza at Shaniwar Wada
 
 ## Try the activities
 
-Choose a start location before choosing a role. Menu on phones and Options on desktop both include Shops & services. Use that menu to find nearby shops, fuel and vehicle washes. On the city map you can also search for Books, Misal, salon, petrol or wash.
+Choose a start location before choosing a role. Menu on phones and Options on desktop both include More options → Shops & services. Use that menu to find nearby shops, fuel and vehicle washes. On the city map you can also search for Books, Misal, salon, petrol or wash.
 
 - **Running jump** — Hold W and Shift and tap Space. On phones keep the stick pushed forward and tap Jump with your other thumb. You keep forward speed after takeoff.
 - **Moraya Misal** — Use or F to enter, then Use or F again to open the food menu. Select misal pav, pay at the counter and choose Eat now.
@@ -150,7 +226,7 @@ Rotate to landscape for more space. Drag the larger left stick to walk and turn.
 
 - Choose Camp Burger as your starting point, then Free Roam. Tap Use to enter, open the food menu, buy a burger and choose Eat now. To save a snack, choose Keep in bag. Your bag holds eight items. Use a green bin for wrappers and sit on a nearby bench to rest.
 - Choose Kalyani Nagar · Publiq, L-7 Club, Ballr, Gilt or Her Highness as a starting location or find them on the map. Tap Use to enter, Dance to join the crowd, and Menu to order wine, vodka, beer or a soft drink. Use the options menu to mute the music. Club names are included at the user’s request. Layouts, menus and prices are fictional game interpretations.
-- Choose Ramwadi Metro entrance. Tap Use, then Choose train and buy a ticket to Vanaz. Once the train leaves Kalyani Nagar, tap Get off next to leave at Yerawada. Alternatively, tap Stand and walk through a door on the right when fully open, or tap Get off here. Tap Exit to street to leave any station. After leaving a train, you need a new ticket for another ride.
+- Choose Ramwadi Metro entrance. Tap Use, then Join queue and buy a ticket to Vanaz. Once the train leaves Kalyani Nagar, tap Get off next to leave at Yerawada. Alternatively, tap Stand and walk through a door on the right when fully open, or tap Get off here. Tap Exit to street to leave any station. After leaving a train, you need a new ticket for another ride.
 
 ## Keyboard and mouse
 

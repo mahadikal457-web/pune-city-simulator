@@ -17,26 +17,51 @@ function follow11(eye,aim,dt,close,inside,aspect){
  let gain=ride?.028:vehicle?.115*Math.min(1,Math.abs(player.speed)/25):!close&&Math.abs(player.speed)>5?.069:0;
  follow.fov+=(1+gain-follow.fov)*(1-Math.exp(-dt*5));
  follow.x+=f*(eye[0]-follow.x);follow.z+=f*(eye[2]-follow.z);follow.y+=f*(eye[1]-follow.y);
- if(!ride&&!inside&&obstacle(follow.x,follow.z,.25,1.05)){follow.x=eye[0];follow.z=eye[2]}
+ if(!ride&&!inside&&(obstacle(follow.x,follow.z,.25,1.05)||!vehicle&&!close&&Math.hypot(eye[0]-player.x,eye[2]-player.z)<.5)){follow.x=eye[0];follow.z=eye[2]}
  eye[0]=follow.x;eye[2]=follow.z;eye[1]=follow.y;
  if(!vehicle&&!ride&&!close)eye[1]+=.028*Math.cos(2*walkPhase)*strideBlend+.33*life.height;
  const lens=perspective(aspect),zoom=follow.fov*(aspect<.85&&!close&&!ride?1.16:1);lens[0]/=zoom;lens[5]/=zoom;
  return mul(lens,look(eye,aim))
 }
 let shown16=[];
+// Keep the active task visible. Ordinary signs should not show through a building.
+function streetHidden(p,range){
+ for(let i=2;i<range-2.5;i+=1.8){
+  const x=player.x+(p.x-player.x)*i/range,z=player.z+(p.z-player.z)*i/range;
+  for(const b of blocks.get(cell(x,z))||[]){
+   if(b.w>4&&b.d>4&&Math.abs(x-b.x)<b.w*.5&&Math.abs(z-b.z)<b.d*.5)return true
+  }
+ }
+ return false
+}
+function warmMarker(p,pickup){
+ // Broken amber edge and a narrow inner rim leave the pavement visible.
+ const radius=pickup?1.52:1.27;
+ const point=(a,r)=>[p.x+Math.sin(a)*r,.087,p.z+Math.cos(a)*r];
+ for(let i=0;i<20;i++){
+  const a=i*Math.PI/10,b=a+.293;
+  quad(point(a,radius),point(b,radius),point(b,radius-.08),point(a,radius-.08),[1.5,pickup?.52:.26,.12])
+ }
+}
 function labelStreet(m,close){
  for(let label of shown16){label.style.display='none';label.className='world-label'}
  shown16.length=0;
+ if(servicing||ride||scenic||close)return;
  const dest=target(),small=compact(),candidates=[],occupied=[];
- const top=small?61:104,bottom=innerHeight-(small?108:88);
+ const top=small?(innerHeight<480?79:134):104,bottom=innerHeight-(small?111:100);
+ const dark=time%1440>=1080||time%1440<390;
  for(let p of places){
-  const label=p.label;
-  if(p!==dest&&(Math.abs(p.x-player.x)>46||Math.abs(p.z-player.z)>46))continue;
-  if(servicing||ride||scenic||close||!canInteract(p))continue;
+  if(p!==dest&&(Math.abs(p.x-player.x)>80||Math.abs(p.z-player.z)>80))continue;
+  if(!canInteract(p)||p.vacated)continue;
   let range=dist(p,player),goal=p===dest,hook=p.id==='gateChai'&&!guidedWork&&role==='citizen';
-  if(p.id.startsWith('biz-')&&!goal&&range>9)continue;
-  if(!goal&&!hook&&(p.kind==='municipal'||range>12&&p.kind!=='metro'||range>26))continue;
-  if(range>(goal?130:hook?46:small?16:p.kind==='metro'?46:34))continue;
+  const stall=p.kind==='municipal',shop=p.id.startsWith('biz-');
+  const food=p.kind==='food'||stall&&/tea|fruit|snack|chai|pav/i.test(p.name);
+  const transit=p.kind==='bus'||p.kind==='metro'||p.id==='auto';
+  const landmark=['visit','airport','mall'].includes(p.kind);
+  const limit=goal?130:hook?46:landmark?(small?55:80):p.kind==='metro'?(small?40:60):
+   transit?(small?30:42):food?(small?24:42):shop?(small?16:25):stall?(small?13:21):16;
+  if(range>limit)continue;
+  if(dark&&range<29&&(food||goal&&role==='citizen'&&activeTask()?.[0]===p.id))warmMarker(p,goal||hook);
   if(goal)junction(p.x,p.z,goal?1.36:.89,.102,goal?'ffc84b':p.kind==='bus'?'72dcbf':'ffae58');
   if(goal){
    const above=3.64+.084*Math.cos(life.clock*3);
@@ -44,17 +69,24 @@ function labelStreet(m,close){
   }
   let q=project(m,p.x,goal?3.98:hook?3.27:3.16,p.z);
   if(!q||q[2]>=1)continue;
-  let txt=hook?'Delivery ₹95 · '+Math.ceil(range)+' m':(p.short||p.name)+(goal?' · '+Math.ceil(range)+' m':'');
-  candidates.push({p,range,goal,hook,x:q[0],y:q[1],txt,sort:goal?-10:hook?-5:p.kind==='bus'?range*.65:range})
+  if(!goal&&!hook&&streetHidden(p,range))continue;
+  let title=stall&&role!=='municipal'?p.name.replace(/ [0-9]+$/,''):p.short||p.name;
+  let txt=hook?'Delivery ₹95 · '+Math.ceil(range)+' m':title+(goal||range>10?' · '+Math.ceil(range)+' m':'');
+  candidates.push({p,range,goal,hook,x:q[0],y:q[1],txt,sort:goal?-10:hook?-5:transit||landmark?range*.61:food?range*.78:range})
  }
  for(let {p,goal,hook,x,y,txt} of candidates.sort((a,b)=>a.sort-b.sort)){
-  if(occupied.length>=(small?1:2)||!goal&&!hook&&occupied.length)break;
-  let w=Math.min(208,Math.ceil(txt.length*7.1)+24),left=x-w/2,right=x+w/2;
-  if(left<8||right>innerWidth-8||!small&&(right>innerWidth-Math.min(322,innerWidth*.22)||left<221&&y<290))continue;
+  if(occupied.length>=(small?2:4))break;
+  const w=Math.min(222,Math.ceil(txt.length*7.6)+30);
+  if(small&&x>=0&&x<=innerWidth){
+   const fitted=clamp(x,9+w/2,innerWidth-9-w/2);
+   if(Math.abs(fitted-x)<46)x=fitted
+  }
+  const left=x-w/2,right=x+w/2;
+  if(occupied.some(o=>o[3]===txt.split(' · ')[0])||left<8||right>innerWidth-8||!small&&(right>innerWidth-Math.min(322,innerWidth*.22)||left<221&&y<290))continue;
   for(let offset of [0,-36,36]){
    let b=y+offset;
    if(b-31<top||b>bottom||occupied.some(o=>o[1]+6>left&&o[0]-6<right&&Math.abs(o[2]-b)<34))continue;
-   occupied.push([left,right,b]);
+   occupied.push([left,right,b,txt.split(' · ')[0]]);
    let el=p.label;el.textContent=txt;el.style.width=w+'px';el.style.left=x+'px';el.style.top=b+'px';
    el.className='world-label'+(goal?' target':hook?' offer':'');el.style.display='block';shown16.push(el);break
   }

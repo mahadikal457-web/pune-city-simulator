@@ -98,21 +98,19 @@ function flag14(){
  }
 }
 function visitGate(p){
+ if(vehicle||life.meal||life.sitting)return toast('Stand on foot to visit');
+ return scene183(p,p.id==='wada'?'fort':'temple')
+}
+function inside183(p){
  window.loadHeritage16?.();
- if(vehicle)return toast('Park and step out first');
- let fort=p.id==='wada',cost=fort?20:0;
- workPanel(fort?'Shaniwar Wada  ·  Dilli Darwaza':'Dagdusheth Halwai Ganpati',
-  fort?'Explore the ruined palace, walk the gardens and climb to the timber gallery. One entry costs ₹20 in game currency.':'Leave your shoes at the entrance. Walk through the sabhamandap for darshan. Entry is free.',
-  [[fort?'Buy ticket  ·  ₹20':'Leave shoes & enter',()=>{
-    if(room||vehicle||!playing||nearPlace()!==p&&dist(player,p)>10.5)return;
-    if(!completion.has(p.id)&&money>=cost){completion.add(p.id);rep++;$('rep').textContent=rep}
-    if(money<cost)return toast('You need ₹20 for a fort ticket');
-    money-=cost;if(fort)lesson182(6);releaseRide();if(waypoint===p)waypoint=null;
+ let fort=p.id==='wada';
+ if(!completion.has(p.id)){completion.add(p.id);rep++}
+ if(waypoint===p)waypoint=null;
+ if(fort){sim18().fort183=0;lesson182(6)}
     room={...p,kind:'heritage',heritage:true,fort,returnPoint:{...player},blocks:[],visitors:[],first:false,focus:'',bell:0,offered:false,area:''};
     Object.assign(player,{x:0,z:fort?31.85:9.55,a:0,speed:0});
     portraitMode=false;life.phone=false;life.dance=false;cam=0;keysReset();document.body.classList.add('inside');document.body.classList.add('visiting');
     $('toast').style.opacity=0;toastTimer=0;cityAudio.sync();makeShell14();prompt14();updateHUD()
-  }],['Stay outside',()=>{}]])
 }
 function finishVisit(){
  document.body.classList.remove('visiting');

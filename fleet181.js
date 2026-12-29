@@ -7,7 +7,11 @@ function sample181(arr,n){
 function fleet181(pool){
  const fleet=[];
  function take(test,n,assign){
-  const group=sample181(pool.filter(test),n);
+  const eligible=pool.filter(test);
+  if(!eligible.length)return;
+  const group=eligible.length>=n?sample181(eligible,n):Array.from({length:n},(_,i)=>{
+   const t=eligible[i%eligible.length];return {...t,p:(t.p+Math.floor(i/eligible.length)*13)%t.r.length}
+  });
   group.forEach((v,i)=>{assign(v,i);fleet.push(v)})
  }
  take(v=>v.type==='bus',23,(t,i)=>{if(i%8===3){t.variant='school';t.c='f6ba26'}});
@@ -25,7 +29,19 @@ function fleet181(pool){
 function parking181(arr){
  const autos=arr.filter(v=>v.type==='auto');
  const fit=arr.filter(v=>v.type==='scooter'&&!solid181(hull(v)));
- const bikes=sample181(fit,54);
+ // Reserve a few existing parking spaces per market. Keep the 56-vehicle budget.
+ const reserved=[];
+ for(const r of roads.filter(r=>r.market||r===roads[0])){
+  for(let t=5;t<r.length-4&&reserved.filter(v=>v.street===r.name).length<3;t+=7){
+   for(let side of [-1,1]){
+    let p=roadPoint(r,t,side*(r.width/2+.81)),v={x:p.x,z:p.z,a:p.a,street:r.name,type:'scooter',c:'326775'};
+    if(pavementGap(v.x,v.z)<.72||solid181(hull(v))||places.some(a=>Math.hypot(a.x-v.x,a.z-v.z)<3.3)||
+       reserved.concat(arr).some(a=>Math.hypot(a.x-v.x,a.z-v.z)<2.8))continue;
+    reserved.push(v);break
+   }
+  }
+ }
+ const bikes=sample181(fit,54-reserved.length).concat(reserved);
  bikes.forEach((v,i)=>v.variant=i%3===0?'cycle':'motorcycle');
  return autos.concat(bikes)
 }

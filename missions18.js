@@ -2,7 +2,7 @@
 const sections18=['Story','Careers','Neighbourhood','Encounters','Heritage lens','Food trail'],book18=[];
 function add18(g,name,path,pay,data={}){book18.push({g,name,path:path.split(' '),pay,...data})}
 const story18=[
- ['First keys','fc','Move into Flat 18',()=>room?.hub==='home',property18],
+ ['First keys','fc','Check the bed and choose a shirt in Flat 18',()=>room?.hub==='home',property18],
  ['A hot breakfast','fc','Cook at your kitchen',()=>sim18().food,property18],
  ['Rainy day fund','goodluck','Keep ₹100 in savings',()=>sim18().bank>=100,bank18],
  ['Student pass','area-garware area-anand','Collect library forms'],
@@ -67,6 +67,7 @@ function current18(){let s=sim18();return s&&contract18(s.active,s.seed)}
 function goal18(){return get(current18()?.path[sim18().step])}
 function rank18(){return ['Trainee','Regular','Senior','Lead'][[3,10,25].filter(n=>sim18().career>=n).length]}
 function accept18(i){
+ if(room?.scene183)return toast('Leave the visit before switching jobs');
  let s=sim18();if(s.active===i)return brief18();
  const startJob=()=>{s.active=i;s.step=0;log18('Accepted · '+current18().name);startRoute182()};
  if(current18())return app18('Switch assignment?','Progress on '+current18().name+' will reset. Completed work is safe.',[['Switch to '+contract18(i,s.seed).name,startJob]],brief18);startJob()
@@ -76,12 +77,16 @@ function hud18(){
  let j=current18();if(!j)return;
  if(near18()){
   $('touchF').hidden=false;$('touchF').textContent='Task';$('mInfo').textContent='Task · '+j.name;
-  $('missionTitle').textContent=j.name;$('objective').textContent='Press F to complete this stop'
- }else if(waypoint===goal18())$('objective').textContent=j.name+' · Press F at the marker'
+  $('missionTitle').textContent=j.name;$('objective').textContent=(compact()?'Tap Task':'Press F')+' · '+action183()
+ }else if(waypoint===goal18())$('objective').textContent=j.name+(compact()?' · Tap Task at the marker':' · Press F at the marker')
 }
 function brief18(){
  let j=current18(),s=sim18();if(!j)return jobs18();
- app18(j.name,'₹'+j.pay+'   /   '+(s.step+1)+' of '+j.path.length+'\n'+j.path.map((id,i)=>(i<s.step?'✓ ':i===s.step?'→ ':'')+get(id).name).join('  ·  ')+'\n'+(j.test?j.verb+' · Check in at the marker.':j.type?'Use a '+(j.trade==='Ambulance'?'duty ambulance':j.type)+' at each stop.':'Press F or tap Task at the marker.'),[
+ if(s.active<=1&&room?.id==='fc'&&room.hub==='home'){
+  const task=s.active?'Find kitchen':s.bed184?'Find wardrobe':'Find bed';
+  return app18(j.name,chapter184(s.active)+'₹'+j.pay+' · '+task,[[task,flat184],['Pause assignment',()=>{s.active=-1;s.step=0;room.pin=null;jobs18()}]],jobs18)
+ }
+ app18(j.name,(j.g===0?chapter184(s.active):'')+'₹'+j.pay+'   /   '+(s.step+1)+' of '+j.path.length+'\n'+j.path.map((id,i)=>(i<s.step?'✓ ':i===s.step?'→ ':'')+get(id).name).join('  ·  ')+'\n'+(j.test?j.verb+' · Check in at the marker.':j.type?'Use a '+(j.trade==='Ambulance'?'duty ambulance':j.type)+' at each stop.':'Press F or tap Task at the marker.'),[
  ...(near18()?[['Work at this stop',act18]]:[]),
  ['Follow route',()=>leave182(()=>setPoint(goal18()))],...(j.type?[['Request duty vehicle',()=>leave182(duty18)]]:[]),
  ...(j.test?[[j.verb,j.open]]:[]),['Cancel assignment',()=>{if(waypoint===goal18())waypoint=null;s.active=-1;s.step=0;jobs18()}]],jobs18)
@@ -107,12 +112,11 @@ function act18(){
  if(!near18())return brief18();
  if(vehicle&&Math.abs(player.speed)>1)return toast('Stop the vehicle first');
  if(j.type&&(vehicle?.type!==j.type||j.trade==='Ambulance'&&vehicle?.duty18!=='Ambulance'))return app18(j.trade,'Stop here in the assigned vehicle.',[['Request duty vehicle',()=>leave182(duty18)]],brief18);
- if(s.active===0)return enterHome18();
+ if(s.active===0||s.active===1&&!s.food)return enterHome18();
+ if(s.active===3)return campus183(goal18());
+ if(isParcel183())return parcel183(false);
+ if(j.request)return encounter183();
  if(j.test&&!j.test())return app18(j.name,j.verb+' then return to this stop.',[[j.verb,j.open]],brief18);
- if(j.request){
-  let [line,help,give,c]=j.request;
-  return app18(j.name,line,[[help+' · 15 min',()=>{time+=15;advance18()}],[give+' · ₹'+c+' · +2 reputation',()=>pay18(c,()=>{rep+=2;advance18()})]],brief18)
- }
  if(j.dish){
   if(vehicle||life.meal)return toast('Step out and finish any meal first');
   let [n,c]=foodList[j.dish];return app18('Pop-up tasting · '+n,'Pay ₹'+c+' and finish the serving to earn ₹'+j.pay+'.',[[ 'Taste · ₹'+c,()=>pay18(c,()=>{life.meal={item:j.dish,t:0,bite:0,amount:1,trail:s.active};player.speed=0})]],brief18)
@@ -144,6 +148,6 @@ function advance18(){
  money+=j.pay;earned+=j.pay+bonus;s.bank+=bonus;rep+=j.g===0?4:2;
  s.active=-1;s.step=0;waypoint=null;gain182(j.g===0?45:j.g===1?40:25);if(j.g!==0)lesson182(7);
  let msg='Wallet +₹'+j.pay+(bonus?' · Salary +₹'+bonus+' to savings':'')+(prev!==rank18()?' · Promoted to '+rank18():'');
- log18(j.name+' · '+msg);v16.store();
- app18('✓ '+j.name,msg+'\n'+s.done.length+' of 150 completed',[[j.g===0?'Next chapter':'More assignments',()=>list18(j.g)],['Resume play',()=>{}]])
+ if(j.g===0&&i<24){msg+='\n'+chapter184(i+1);log18(chapter184(i+1))}log18(j.name+' · '+msg);v16.store();
+ app18('✓ '+j.name,msg+'\n'+s.done.length+' of 150 completed',[[j.g===0?'Continue story':'More assignments',j.g===0?continue184:()=>list18(j.g)],['Resume play',()=>{}]])
 }

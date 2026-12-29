@@ -288,7 +288,7 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
   }else limb(pants,knee,ankle,.074,.052,1.1);
   if(quality)oval(pants,...knee,.071,.078,.077,7);
   const shoe=style?'241e1d':f%2?'dbd5c8':hero?'234052':'392f2b',ax=ankle[0],ay=ankle[1],az=ankle[2];
-  if(praying){
+  if(praying||hero&&room?.scene183==='temple'&&sim18().shoes183){
    oval(skin,ax,ay-.045,az-.043,.051,.05,.114,7);
    oval(skin,ax,ay-.067,az-.126,.058,.027,.058,7)
   }else{

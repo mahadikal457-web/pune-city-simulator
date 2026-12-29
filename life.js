@@ -37,7 +37,7 @@ function consume(i){
 function bagMenu(){
  if(deal||!playing||paused()||room?.treatment||servicing)return;
  const actions=life.bag.map((k,i)=>['Use '+foodList[k][0],()=>consume(i)]);
- if(!vehicle&&!metro){
+ actions.unshift(['Documents & cargo',bag183]);if(!vehicle&&!metro){
   actions.push([life.carryBag?'Remove backpack':'Wear backpack',()=>{life.carryBag=!life.carryBag}]);
   if(life.goods.length)actions.push(['Purchases ('+life.goods.length+')',items17]);
   actions.push([life.phone?'Put phone away':'Hold phone',()=>{life.phone=!life.phone;life.shopBag=0}]);

@@ -75,11 +75,13 @@ function resetFleet(){
  flowTime=0;cells.clear();footprints.clear();requested=null;leaving.length=0;selectable=[];
  for(const p of parked)placeBody(p);
  if(role==='police')placeBody(dutyScooter);
+ index184();
  traffic=newTraffic();prepareLanes(traffic);traffic=fleet181(traffic);assignService(traffic);
  for(const t of traffic){
   t.pose=null;t.cooldown=1;
   for(let n=0;n<7&&!t.pose;n++)spawnCar(t,n===0?t.p:rnd()*t.r.length,true)
  }
+ balance184(0,true);
 }
 function placeLoaderSafely(loader){
  if(!footprints.has(loader))return;
@@ -157,7 +159,7 @@ function stepOne(t,dt){
    if(!solid181(h)&&!contact(h,t,.16)&&!hitsCrowd(h)&&!(!vehicle&&intersects(h,hull(player),.19))){assignPose(t,q,p,t.offset,h);t.speedNow=0;return}}
   t.recovery=0
  }
- let target=stop||waiting?0:Math.min(line*2.5,t.speed*(t.r.busy>.75?.92:1));
+ let target=stop||waiting?0:Math.min(line*2.5,t.r.market?6.5:Infinity,t.speed*(t.r.busy>.75?.92:1));
  // Look ahead before the hard contact test. A stopped driver holds their place.
  if(target>0){
   const reach=Math.min(8,1.35+.46*t.speedNow);
@@ -215,6 +217,7 @@ function stepOne(t,dt){
  }
 }
 function stepTraffic(fleet,walkers,dt){
+ balance184(dt);
  flowTime=(flowTime+dt)%15;
  for(const t of fleet){
   // The distant fleet uses a lower update rate. Near traffic always uses the full timestep.

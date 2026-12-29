@@ -17,19 +17,26 @@ function syncControls(){
  ($('bag').querySelector?.('span')||$('bag')).textContent='Bag'+(life.bag.length?' · '+life.bag.length:'');
  $('jump').textContent=life.sitting?'Stand':'Jump';
  $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?(role==='police'?'Check':requested.type==='bus'?'Board':'Drive'):(role==='police'?'Stop':'Ride');
- $('touchF').textContent=room?.hub==='home'?(hallNear()?.name||'Rooms'):room?.heritage?'Use':room?'Menu':requested?'Release':'Use';
+ $('touchF').textContent=room?.wild19?'Use':room?.scene183?'Action':room?.hub==='home'?(hallNear()?.name||'Rooms'):room?.heritage?'Use':room?'Menu':requested?'Release':'Use';
  $('touchF').hidden=!!vehicle&&!nearPlace();
  $('touchE').hidden=!!metro;
  $('mplace').textContent=room?room.name:vehicle?Math.round(Math.abs(player.speed)*3.6)+' km/h'+(vehicle.damage>.02?' · '+Math.round(100*(1-vehicle.damage))+'%':''):$('street').textContent;
  $('cash').textContent='₹'+money;
  $('mInfo').textContent=room?(room.district||'Kalyani Nagar'):target()?target().name+' · '+Math.round(navDistance)+' m':'Jobs · Free roam';
+ if(compact()&&vehicle&&!$('gauge12').hidden){
+  const gauge=$('gauge12').textContent;
+  if(target())$('mplace').textContent+=' · '+gauge.split('  ·')[0];
+  else $('mInfo').textContent=gauge
+ }
  window.hud182?.();
  $('mealStatus').textContent=life.meal?foodList[life.meal.item][0]+'   '+(1+Math.floor(life.meal.t/1.52))+'/3':'';
  let night=clamp(Math.min((time%1440-1050)/105,1),0,1);
  if(time%1440<420)night=clamp((420-time%1440)/100,0,1);
  document.body.style.setProperty('--darkness',room||metro?0:night);
 }
+const viewPointers=new Map();
 function resetTouch(){
+ viewPointers.clear();
  Object.assign(touchInput,{forward:0,turn:0,gas:false,brake:false});keys.shift=false;
  $('knob').style.transform='';life.stick=null;life.drag=null
 }
@@ -51,7 +58,7 @@ function setupPad(){
  button('touchF',()=>requested?releaseRide():interact());
  button('mTask',()=>jobs18());button('jobs',()=>jobs18());
  function optionsMenu(){
-  let opts=[['Phone',phone18],['City guide',city17],['Minimap · '+($('mini182').hidden?'Off':'On'),()=>{$('mini182').hidden=!$('mini182').hidden}],['Display & controls',v16.options],['Save & backup',v16.saves],
+  let opts=[['Voice & introduction',()=>intro183(0)],['Phone',phone18],['City guide',city17],['Minimap · '+($('mini182').hidden?'Off':'On'),()=>{$('mini182').hidden=!$('mini182').hidden}],['Display & controls',v16.options],['Save & backup',v16.saves],
    ['Metro map',()=>showMap(true)],['Controls',()=>$('helpOverlay').classList.remove('hidden')],['Choose role or restart',()=>$('roleBtn').click()]];
   if(vehicle&&!servicing)opts.unshift(['Recover vehicle',v16.recover]);if(vehicle)opts.unshift(['Face forward',()=>cam=0]);if(!metro&&!room)opts.unshift(['Jobs',jobs18]);if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time+=(time%1440<1100?1260:1920)-time%1440}],['Front camera',()=>portraitMode=!portraitMode]);
   opts.unshift(['Sound',cityAudio.options]);
@@ -59,33 +66,64 @@ function setupPad(){
   const first=['Phone','City guide','Recover vehicle','Display & controls','Save & backup','Jobs'];
   const rank=label=>{let n=first.findIndex(s=>label.startsWith(s));return n<0?10:n};
   opts.sort((a,b)=>rank(a[0])-rank(b[0]));
-  workPanel('Pune · '+roles[role].name,'₹'+money+' · Energy '+Math.round(energy)+'% · Reputation '+rep,opts)
+  const main=opts.filter(([label])=>rank(label)<10);
+  const other=opts.filter(([label])=>rank(label)===10);
+  workPanel('Pune · '+roles[role].name,'₹'+money+' · Energy '+Math.round(energy)+'% · Reputation '+rep,[
+   ['Continue story',continue184],['Explore Pune',explore182],...(walkingView()?[['Reset camera',centerView]]:[]),['Regions & offline',regions19],...main,
+   ['More options',()=>app18('More options','City, sound and game controls',other,optionsMenu)]
+  ])
  }
  const joy=$('stick'),knob=$('knob');
  function steer(e){
   if(life.stick!==e.pointerId)return;
   let r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width*.39),y=(e.clientY-r.top-r.height/2)/(r.height*.39),m=Math.max(1,Math.hypot(x,y));
-  x/=m;y/=m;knob.style.transform='translate('+x*r.width*.32+'px,'+y*r.height*.32+'px)';
-  touchInput.turn=Math.abs(x)<.14?0:x;touchInput.forward=Math.abs(y)<.14?0:-y;
+  // Pedals control speed. Vertical drift should never steal steering lock.
+  if(vehicle){x=clamp(x*1.13,-1,1);y=0}else{x/=m;y/=m}
+  knob.style.transform='translate('+x*joy.clientWidth*.255+'px,'+y*joy.clientHeight*.255+'px)';
+  touchInput.turn=vehicle?Math.sign(x)*Math.max(0,(Math.abs(x)-.075)/.925):Math.abs(x)<.14?0:x;touchInput.forward=Math.abs(y)<.14?0:-y;
   keys.shift=y<-.76&&!vehicle
  }
- joy.onpointerdown=e=>{if(paused())return;life.stick=e.pointerId;joy.setPointerCapture(e.pointerId);steer(e)};
+ joy.onpointerdown=e=>{if(paused()||life.stick!=null)return;life.stick=e.pointerId;joy.setPointerCapture(e.pointerId);steer(e)};
  joy.onpointermove=steer;joy.onlostpointercapture=joy.onpointercancel=joy.onpointerup=e=>{if(life.stick===e.pointerId){life.stick=null;knob.style.transform='';touchInput.turn=touchInput.forward=0;keys.shift=false}};
  for(let id of ['gas','brake']){
   let el=$(id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);touchInput[id]=true};
   el.onlostpointercapture=el.onpointerup=el.onpointercancel=()=>touchInput[id]=false
  }
- canvas.addEventListener('pointerdown',e=>{if(!playing||paused()||life.meal)return;life.dragged=false;life.drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId)});
+ function span(){
+  const [a,b]=viewPointers.values();
+  return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y))
+ }
+ canvas.addEventListener('wheel',e=>{
+  if(!playing||paused()||!walkingView()||e.ctrlKey)return;
+  e.preventDefault();
+  zoomView(Math.sign(e.deltaY)*Math.min(1.1,Math.abs(e.deltaY)*(e.deltaMode?.25:.006)))
+ },{passive:false});
+ canvas.addEventListener('pointerdown',e=>{
+  if(!playing||paused()||life.meal||viewPointers.size>=2||viewPointers.size&&!walkingView())return;
+  const d={x:e.clientX,y:e.clientY,id:e.pointerId};
+  viewPointers.set(d.id,d);canvas.setPointerCapture(d.id);
+  if(viewPointers.size===1){life.dragged=false;life.drag=d}else life.dragged=true
+ });
  canvas.addEventListener('pointermove',e=>{
-  const d=life.drag;if(!d||e.pointerId!==d.id||paused())return;
-  let diff=e.clientX-d.x;
-  if(!life.dragged&&Math.abs(diff)<5)return;
-  life.dragged=true;d.x=e.clientX;
+  const d=viewPointers.get(e.pointerId);if(!d||paused())return;
+  if(viewPointers.size===2){
+   const before=span();d.x=e.clientX;d.y=e.clientY;
+   if(walkingView())zoomView(5*Math.log(before/span()));
+   return
+  }
+  let diff=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!life.dragged&&Math.hypot(diff,dy)<5)return;
+  life.dragged=true;d.x=e.clientX;d.y=e.clientY;
   v16.look=performance.now();let amount=-diff*v16.settings.camera*(vehicle?6.29:3.85)/Math.max(innerWidth,360);
   if(metro){if(!metro.seated)metro.walk.a+=amount}
-  else if(vehicle||ride||portraitMode)cam+=amount;else player.a+=amount
+  else if(walkingView()){
+   cam=Math.atan2(Math.sin(cam+amount),Math.cos(cam+amount));
+   walkView.tilt=clamp(walkView.tilt+dy*v16.settings.camera*1.1/innerHeight,-.32,.52)
+  }else if(vehicle||ride||portraitMode)cam+=amount;else player.a+=amount
  });
- canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>life.drag=null;
+ canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{
+  if(viewPointers.delete(e.pointerId))life.drag=viewPointers.values().next().value||null
+ };
  window.addEventListener('blur',resetTouch);
  window.addEventListener('resize',()=>{resetTouch();syncControls()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){resetTouch();keysReset()}});

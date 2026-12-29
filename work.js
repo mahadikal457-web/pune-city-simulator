@@ -69,7 +69,7 @@ function shiftPay(amt,msg){
  if(role==='citizen')life.carryBag=false;if(role==='citizen')gigIndex=(gigIndex+1)%gigs.length;lesson182(7);gain182(25);guidedWork=false;nextWork();toast(msg+' · +₹'+amt);updateHUD();
 }
 function workPanel(title,desc,buttons){
- $('workDialog').classList.remove('board182');
+ $('workDialog').classList.remove('board182','chat183');
  $('workDialog').classList.remove('phone18','grid18');keysReset();$('workTitle').textContent=title;$('workText').textContent=desc;let row=$('workActions');row.replaceChildren();row.scrollTop=0;$('workDialog').querySelector('.dialog').scrollTop=0;
  for(const [name,fn] of buttons){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('workDialog').classList.add('hidden');fn();keysReset();updateHUD()};row.append(b)}
  $('workDialog').classList.remove('hidden');
@@ -78,11 +78,7 @@ function takeTask(p){
  let active=activeTask()?.[0]===p.id;
  if(!active)return false;
  if(role==='citizen'){
-  let [a,b,c,d,pay]=gigs[gigIndex%gigs.length];
-  workPanel(p.name,phase?'The customer is waiting. Complete the handoff for ₹'+pay+'.':'Delivery to '+get(b).name+' · ₹'+pay+' on arrival.',[
-   [phase?'Deliver parcel':'Accept delivery',()=>{if(phase)shiftPay(pay,'Delivery completed');else{phase=1;life.carryBag=true;waypoint=null;toast('Collected · '+get(b).name)}}],
-   [p.action,()=>buy(p)]
-  ]);
+  parcel183(true);
  }else if(role==='police'){
   if(phase===0){
    workPanel('Control the junction',light==='jm'?'JM Road has a green light. Release the other queue.':light==='east'?'Laxmi Road has a green light. Release the other queue.':'Release each direction once. The opposing approach will stop.',[['JM Road green',()=>changeLight('jm')],['Laxmi Road green',()=>changeLight('east')]]);
@@ -162,7 +158,8 @@ function interact(){if(servicing||room?.treatment||ride)return;
  if(room)return room.kind==='club'?(player.x>4?buyFood(room):clubActions()):businessMenu();
  if(life.sitting)return sitStreet();
  if(metro){metroInteract();return}
- if(near18())return act18();if(homeDoor182())return door182();let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
+ if(near18())return act18();if(role==='citizen'&&activeTask()&&dist(player,get(activeTask()[0]))<9)return takeTask(get(activeTask()[0]));if(homeDoor182())return door182();let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
+ if(p.id==='auto'&&role==='citizen')return auto17();
  if(p.kind==='metro'){enterMetro(p.station);return}
  if(takeTask(p))return;
  if(p.kind==='police'){if(role==='police')return openJobs();return}

@@ -72,7 +72,7 @@ function drawMap(c){
   line([[a.x,a.z],[b.x,b.z]],l.color,large?3:2,l.underground.includes(b.id)?[6,5]:[])
  }
  if(navPoints.length){let arr=navPoints.map(p=>[p.x,p.z]);line(arr,'#69491a',4);line(arr,'#ffcb54',large?2.5:8)}
- let dest=target();const sorted=places.filter(p=>canInteract(p)&&(!large||filter182(p))&&(!p.id.startsWith("biz-")||p===dest||dist(player,p)<(large?43:18))).sort((a,b)=>Number(b===dest)-Number(a===dest)||Number(a.kind==='metro')-Number(b.kind==='metro')||dist(player,a)-dist(player,b));
+ let dest=target();const sorted=places.filter(p=>(p.kind!=="municipal"||large&&zoom>=1.8)&&canInteract(p)&&(!large||filter182(p))&&(!p.id.startsWith("biz-")||p===dest||dist(player,p)<(large?43:18))).sort((a,b)=>Number(b===dest)-Number(a===dest)||Number(a.kind==='metro')-Number(b.kind==='metro')||dist(player,a)-dist(player,b));
  for(let p of sorted){
   let x=X(p.x),y=Z(p.z);if(x<0||x>w||y<0||y>h)continue;
   const station=p.kind==='metro',highlight=p===dest,cl=highlight?'#ffd063':station?(p.station.lines.includes('aqua')?'#50d8dd':'#cbabff'):p.kind==='food'?'#ff9563':'#d1e6b2';

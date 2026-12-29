@@ -6,7 +6,7 @@ varying vec3 col,world;varying float fog;
 void main(){
  world=p+offset.xyz;
  gl_Position=vp*vec4(world,1.);col=c;
- fog=smoothstep(4.,164.,distance(eye,world));
+ fog=smoothstep(45.,290.,distance(eye,world));
 }`;
 const streetFS=`
 #ifdef GL_OES_standard_derivatives
@@ -53,6 +53,7 @@ void main(){
  }
  if(detail)ink=texture2D(heritageTex,col.gb).rgb*(-col.r-12.);
  else if(crown){
+  if(writeDepth<.5&&distance(eye,world)<5.5)discard;
   vec2 uv=vec2((col.g-.875)*8.12,(col.b-.0728)*13.89);
   vec4 paint=texture2D(art,col.gb);
   float trim=length(uv*vec2(1.,.94))+.13*(.53-paint.g);
@@ -211,7 +212,7 @@ void main(){
  result=1.055*result-.019;
  result+=vec3(.005,.009,.021);
  result-=.28*max(result-.83,0.);
- result=mix(result,sky,clamp((.00152*range+.68*fog)*(1.+wet*.65),0.,1.));
+ result=mix(result,sky,clamp((.00075*range+.68*fog)*(1.+wet*.65),0.,1.));
  gl_FragColor=vec4(result,1.);
 }`;
 let shadow=null,dayState=1,shadowsEnabled=true,autoShadow=true,weather='Clear',spring=0;

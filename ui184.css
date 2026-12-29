@@ -1,0 +1,22 @@
+#workDialog .dialog,#metroChooser .dialog{overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain}
+#workDialog #workActions>button,#workDialog #workClose,#metroChooser button,#bigMap button,#start button,.compact #pad button,.compact #phonebar button,.compact #guide182 button,.compact #busHud button,.compact #metroPanel button{
+ box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.25;height:auto;max-height:none;flex-shrink:0;min-width:0;text-overflow:clip
+}
+#workDialog #workActions>button{min-height:44px;max-width:100%}
+#workDialog.grid18 #workActions>button:first-child{grid-column:1/-1;background:#f6c768;color:#142c36;font-weight:bold}
+#workDialog.grid18 #workActions>button:first-child span{display:inline;font-size:15px;margin-right:8px}
+.compact #pad button{min-width:var(--button);min-height:var(--button);padding:6px;max-width:25vw}
+.compact #phonebar button{min-height:40px;padding:6px}
+.compact #phonebar #mTask{flex:1 1 auto}
+.compact #phonebar #mTask span{white-space:normal;overflow-wrap:anywhere;max-height:none;overflow:visible}
+.compact #dock182{max-width:96vw}
+.compact #dock182 button{min-width:0;width:clamp(42px,14.7vw,60px);padding:4px 1px}
+.compact #goal182{min-width:0;flex-shrink:1}
+.compact #prompt{white-space:normal;max-height:none;overflow-wrap:anywhere;height:auto}
+.compact #busHud,.compact #metroPanel{flex-wrap:wrap}
+@media(max-width:365px){#workDialog.chat183 #workActions{grid-template-columns:1fr}body #start .mode182{grid-template-columns:minmax(0,1fr)}#start .mode182 svg{display:none}#start .mode182 span{grid-column:1}}
+#workDialog #workActions{grid-auto-rows:max-content;align-content:start}
+#workDialog #workActions>button{height:auto;align-self:stretch}
+#workDialog.phone18 #workActions>button{min-height:44px}
+#workDialog.grid18 #workActions>button:not(:first-child){min-height:74px}
+@media(max-width:365px){#workDialog.grid18 #workActions{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -45,10 +45,34 @@ function buildRoads(){
 }
 function roadBuildings(special){
  const lots=[];
- function valid(x,z,w,d){return !special.some(a=>Math.hypot(x-a.x,z-a.z)<a.r+Math.max(w,d)/2)&&!GEO.stations.some(a=>Math.hypot(x-a.x,z-a.z)<17||Math.hypot(x-a.entryX,z-a.entryZ)<16)&&!lots.some(a=>Math.abs(x-a.x)<(w+a.w)/2+1.2&&Math.abs(z-a.z)<(d+a.d)/2+1.2)&&nearestStreet(x,z).dd>nearestStreet(x,z).r.width/2+nearestStreet(x,z).r.walk+Math.max(w,d)*.58}
+ // These shops are axis aligned. Use their projected half-depth on diagonal streets.
+ function fits(x,z,w,d,r){
+  if(special.some(a=>Math.hypot(x-a.x,z-a.z)<a.r+Math.max(w,d)/2)||
+     GEO.stations.some(a=>Math.hypot(x-a.x,z-a.z)<17||Math.hypot(x-a.entryX,z-a.entryZ)<16)||
+     lots.some(a=>Math.abs(x-a.x)<(w+a.w)/2+1.2&&Math.abs(z-a.z)<(d+a.d)/2+1.2))return false;
+  const n=nearestStreet(x,z);
+  if(!r.market&&r!==roads[0])return n.dd>n.r.width/2+n.r.walk+Math.max(w,d)*.58;
+  // Check all four sides against other streets too, especially at junctions.
+  if(n.r!==r)return false;
+  for(let a of [-1,-.5,0,.5,1])for(let b of [-1,-.5,0,.5,1]){
+   if(Math.max(Math.abs(a),Math.abs(b))!==1)continue;
+   let q=nearestStreet(x+a*w/2,z+b*d/2);
+   if(q.dd<q.r.width/2+q.r.walk+.35)return false
+  }
+  return true
+ }
  for(const r of roads){
-  let central=r.length<500&&r.district!=='Pimpri–Chinchwad';let spacing=central?17:24;
-  for(let t=spacing*.6;t<r.length-spacing*.45;t+=spacing)for(let side of [-1,1]){let p=roadPoint(r,t,side*(r.width*.5+r.walk+(central?10:11)));let w=central?12+rnd()*3:11+rnd()*5,d=central?12+rnd()*3:13+rnd()*5;if(p.x>450&&p.z< -480||p.z< -340&&p.x<0&&Math.floor(t/spacing)%3!==0||!valid(p.x,p.z,w,d))continue;lots.push({x:p.x,z:p.z,w,d});if(rnd()<.12)tree(p.x,p.z,1.3);else building(p.x,p.z,w,d,central?6+Math.floor(rnd()*4)*3:5+Math.floor(rnd()*3)*3)}
+  const central=r.length<500&&r.district!=='Pimpri–Chinchwad',spacing=central?17:24;
+  for(let t=spacing*.6;t<r.length-spacing*.45;t+=spacing)for(let side of [-1,1]){
+   const w=central?12+rnd()*3:11+rnd()*5,d=central?12+rnd()*3:13+rnd()*5;
+   const s=roadPoint(r,t).s,half=(Math.abs(s.nx)*w+Math.abs(s.nz)*d)*.5;
+   const setback=r.market?half+.65:r===roads[0]?half+1.35:central?10:11;
+   const p=roadPoint(r,t,side*(r.width*.5+r.walk+setback));
+   if(p.x>450&&p.z< -480||p.z< -340&&p.x<0&&Math.floor(t/spacing)%3!==0||!fits(p.x,p.z,w,d,r))continue;
+   lots.push({x:p.x,z:p.z,w,d});
+   if(rnd()<.12)tree(p.x,p.z,1.3);
+   else building(p.x,p.z,w,d,central?6+Math.floor(rnd()*4)*3:5+Math.floor(rnd()*3)*3)
+  }
  }
  const fc=roads[0];
  for(let d=17,i=0;d<fc.length-12;d+=8.5,i++){let side=i%3===0?1:-1,p=roadPoint(fc,d,side*(fc.width/2+3.6));if(GEO.stations.some(s=>Math.hypot(s.x-p.x,s.z-p.z)<8))continue;vendorSpots.push({...p,i});}
@@ -74,3 +98,31 @@ function newTraffic(){const traffic=[];for(const r of roads){let count=Math.max(
 function newPedestrians(){let p=[];for(const r of roads){if(r.busy<.5)continue;let n=r.name==='Fergusson College Road'?60:Math.min(49,Math.round(r.length*(r.busy>.73?.133:.083)));for(let i=0;i<n;i++){let side=i%2?1:-1;p.push({r,p:rnd()*r.length,off:side*(r.width/2+1.8+rnd()*Math.max(.4,r.walk-2.1)),dir:i%2?1:-1,speed:.75+rnd()*.6,c:['df9f4e','bd7d65','788f9f','b9b1a0','9a634c','e5c67d','646c94'][i%7]})}}return p;}
 function pedestrianPose(p){let q=roadPoint(p.r,p.p,p.off);q.a+=p.dir<0?Math.PI:0;return {...q,c:p.c}}
 function drawSurfaceTrains(player){let now=performance.now()/1000;for(const [id,l] of Object.entries(GEO.lines)){let lineSegments=[];for(let i=1;i<l.ids.length;i++){let a=stById[l.ids[i-1]],b=stById[l.ids[i]];if(id==='purple'&&(l.underground.includes(a.id)||l.underground.includes(b.id)))continue;let len=Math.hypot(b.x-a.x,b.z-a.z);lineSegments.push({a,b,len});}let total=lineSegments.reduce((a,b)=>a+b.len,0);for(let k=0;k<3;k++){let d=((now*19+k*total/3)%total+total)%total,seg=lineSegments[0];for(let s of lineSegments){seg=s;if(d<=s.len)break;d-=s.len;}let dx=(seg.b.x-seg.a.x)/seg.len,dz=(seg.b.z-seg.a.z)/seg.len,x=seg.a.x+dx*d,z=seg.a.z+dz*d;if(Math.hypot(x-player.x,z-player.z)>165)continue;let a=Math.atan2(dx,dz);for(let j=-1;j<=1;j++){let cx=x+dx*j*9,cz=z+dz*j*9;metroCoach(cx,cz,a,id==='aqua',j);}}}}
+
+// Two low-poly skyline layers. South is +Z. Keep this background outside
+// the local street detail radius and out of the collision and routing grids.
+const hillBands=[0,1].map(layer=>{
+ const sections=[];
+ for(let i=0;i<96;i++){
+  const a=i*Math.PI/48,s=Math.sin(a),c=Math.cos(a);
+  const parvati=Math.pow(Math.max(0,c*.96-s*.28),24);
+  const vetal=Math.pow(Math.max(0,-s*.98-c*.2),10);
+  const peak=21+49*parvati+63*vetal+8*Math.sin(7*a+layer)+3*Math.cos(31*a)+6*Math.sin(13*a);
+  const radius=(layer?282:371)+12*Math.cos(a*9);
+  sections.push([s*radius,(layer?.73:1.14)*peak,c*radius])
+ }
+ return sections
+});
+function skyline(eye){
+ for(let k=0;k<2;k++){
+  const ridge=hillBands[k],cx=eye[0]*.96,cz=eye[2]*.97;
+  const point=(v,y,scale)=>[cx+scale*v[0],y,cz+scale*v[2]];
+  for(let i=0;i<ridge.length;i++){
+   const a=ridge[i],b=ridge[(i+1)%ridge.length],h=point(a,a[1],1),g=point(b,b[1],1);
+   const low=point(a,-8,.93),end=point(b,-8,.93);
+   const face=point(a,a[1]*.53,.95);
+   const tint=color(k?'537257':'667f83');
+   tri(low,end,face,shade(tint,.76));tri(face,end,g,shade(tint,.89));tri(face,g,h,shade(tint,.98+.09*Math.sin(i)))
+  }
+ }
+}

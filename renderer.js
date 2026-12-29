@@ -52,7 +52,7 @@ function softwareRender(m,eye,w,h,world=true){
     if(d>=.14){if(painted){U[n]=data[i+j*6+4]/d;V[n]=data[i+j*6+5]/d}px[n]=(1+sx[j]/d)*w*.5;py[n]=(1-sy[j]/d)*h*.5;pz[n++]=1/d}
     if((d>=.14)!==(e>=.14)){let t=(.14-d)/(e-d);if(painted){let o=i+j*6+4,p=i+k*6+4;U[n]=(data[o]*(1-t)+data[p]*t)/.14;V[n]=(data[o+1]*(1-t)+data[p+1]*t)/.14}px[n]=(1+(sx[j]+(sx[k]-sx[j])*t)/.14)*w*.5;py[n]=(1-(sy[j]+(sy[k]-sy[j])*t)/.14)*h*.5;pz[n++]=1/.14}
    }
-   let fog=Math.min(.9,Math.max(0,((sw[0]+sw[1]+sw[2])/3-50)/120)),v=255*(1-fog);
+   let fog=Math.min(.9,Math.max(0,((sw[0]+sw[1]+sw[2])/3-60)/255)),v=255*(1-fog);
    const cl=0xff000000|(Math.min(255,data[i+3]*v+fog*187))|(Math.min(255,data[i+4]*v+fog*202)<<8)|(Math.min(255,data[i+5]*v+fog*210)<<16);
    let hd=data[i+3]<-11;source=hd&&pixels14||ink;let gain=painted?(-data[i+3]-(hd?12:0))*(1-fog):0;if(n>=3)raster(0,1,2,cl,gain,fog);if(n===4)raster(0,2,3,cl,gain,fog)
   }

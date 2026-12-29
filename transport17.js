@@ -63,24 +63,6 @@ function autoInterior17(){
  let q=pt(0,0,-.54);upperBody(actor(q[0],q[2],player.a,.93,1),.88,0,outfit('',false,4),4,false,.05);
  B(.55,1.04,-1.15,.33,.24,.17,'242e37');B(.55,1.09,-1.05,.25,.11,.02,'79c894')
 }
-function ticket17(){
- const m=metro,l=GEO.lines[m.line],start=l.ids.indexOf(m.station.id);
- const field=$('metroDest');
- function update(){
-  const dir=+field.value>start?1:-1;
-  $('metroPlatformText').textContent=metroLevel(m.station,m.line)+' · Platform '+(dir>0?1:2)+' towards '+stById[dir>0?l.ids.at(-1):l.ids[0]].name+' · Wallet ₹'+money;
-  $('pass17').textContent=life.city.rides?'Tap card · '+life.city.rides+' left':'5-ride card · ₹40'
- }
- field.onchange=update;update();
- $('pass17').onclick=()=>{
-  if(m!==metro||metro.mode!=='station')return;
-  if(!life.city.rides){
-   if(money<40)return toast('You need ₹40 for a card');
-   money-=40;life.city.rides=5;update();updateMetroHUD();return
-  }
-  m.card=true;$('metroBoard').click()
- }
-}
 function announce17(m){
  if(!m||m.mode!=='train')return;
  let l=GEO.lines[m.line],next=m.state==='moving',i=next?m.index+m.dir:m.index;

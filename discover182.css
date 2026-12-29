@@ -70,7 +70,7 @@ body.compact.live182 #phonebar #mTask{flex:1;max-width:none}
  .compact #bigMap aside{gap:4px}
 }
 #settings182{font-weight:650;padding:7px 9px;min-height:36px}
-#mini182{display:none;position:fixed;left:12px;bottom:calc(var(--floor,10px) + 182px);width:83px;height:83px;border:2px solid #e7f6fa99;border-radius:50%;z-index:3;box-shadow:0 3px 12px #071c2755;cursor:pointer}
+#mini182{display:none;position:fixed;left:12px;bottom:calc(var(--floor,10px) + 182px + var(--extraPad,0px));width:83px;height:83px;border:2px solid #e7f6fa99;border-radius:50%;z-index:3;box-shadow:0 3px 12px #071c2755;cursor:pointer}
 .compact.live182:not(.inside,.rail,.riding,.paying,.scenic,.dining,.service12) #mini182:not([hidden]){display:block}
 .left16 #mini182{left:auto;right:12px}
 body:has(#bigMap:not(.hidden),#start:not(.hidden),#workDialog:not(.hidden)) #mini182{display:none!important}

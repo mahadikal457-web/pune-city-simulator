@@ -19,7 +19,7 @@ button,select{touch-action:manipulation}
 #metroPanel button{min-height:40px}#metroPanel #metroExit{background:#206f62}
 #metroPanel .rowbuttons{flex-wrap:wrap}
 #metroPanel [hidden],#pad [hidden],#lifeAction[hidden]{display:none!important}
-.compact .top,.compact .bottom,.compact #desk,.compact .mission,.compact .mapbox,.compact #hail,.compact .world-label:not(.target){display:none!important}
+.compact .top,.compact .bottom,.compact #desk,.compact .mission,.compact .mapbox,.compact #hail{display:none!important}
 .compact{--edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--floor:max(12px,env(safe-area-inset-bottom));--button:clamp(44px,13dvh,56px)}
 .compact:not(.scenic) #phonebar{position:absolute;top:max(7px,env(safe-area-inset-top));left:var(--edge);right:var(--edge);display:flex!important;gap:6px;align-items:center}
 #phonebar button,#pad button,.compact #lifeAction{background:#0b202bed;border:1px solid #efffff47;box-shadow:0 2px 5px #07131c22;color:#f4f6f4;padding:0 11px;font-size:13px;font-weight:650;border-radius:16px;height:42px;white-space:nowrap}
@@ -64,7 +64,7 @@ button,select{touch-action:manipulation}
  .compact #metroPanel{flex-direction:column;gap:4px}.compact #metroPanel h3{max-width:82vw}
  .compact #bigMap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) 39%}
  .compact #bigMap aside{grid-column:1;grid-row:3}.compact #bigMap .maphead{flex-wrap:wrap}
- .compact #bigMap .view-toggle{gap:4px}.compact #stick{width:110px}
+ .compact #bigMap .view-toggle{gap:4px}
 }
 @media(max-height:540px){
  .compact #start .launch{width:min(58vw,420px);padding:12px 0 12px 5vw}
@@ -77,7 +77,6 @@ button,select{touch-action:manipulation}
 }
 
 .compact.dining #phonebar,.dining #toast{display:none!important}
-.compact .world-label.target{display:block!important}
 .compact #labels .world-label{top:60px}
 .compact #mealStatus{bottom:6%;font-size:13px}
 .compact #buttons #touchF:last-child{grid-column:2}
@@ -89,14 +88,14 @@ button,select{touch-action:manipulation}
 .compact .right #metroPanel.hidden{display:none!important}
 
 
-/* V7 larger thumb target while retaining a clear central view. */
-.compact #stick{width:clamp(112px,34dvh,154px)}
-.compact #knob{width:44%}
-@media(max-width:570px){.compact #stick{width:132px}.compact #prompt{bottom:calc(var(--floor) + 174px)}}
+
+
+
+@media(max-width:570px){.compact #prompt{bottom:calc(var(--floor) + 174px)}}
 
 #workText{white-space:pre-line}
-.compact #stick{width:clamp(118px,35dvh,158px)}
-@media(max-width:570px){.compact #stick{width:138px}}
+
+@media(max-width:570px){}
 #avatars{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:15px}
 #avatars span{margin-right:6px}
 #avatars label{position:relative;cursor:pointer}
@@ -132,7 +131,6 @@ body.wet:not(.inside):not(.rail) #rain11{display:block}
 body.wet:not(.inside):not(.rail) #game{filter:saturate(.81) brightness(.93)}
 .world-label{overflow:hidden;text-overflow:ellipsis;text-align:center;max-height:31px;line-height:16px;background:#11272ad9;border-radius:14px;border:1px solid #f5efdf7a;box-shadow:0 2px 6px #10262728}
 .world-label.offer{background:#78351bef;color:#fff4c5}
-.compact #labels .world-label.offer{display:block!important}
 .free11 .mission{display:none}
 .free11:not(.rail) .right{top:auto;bottom:99px}
 .free11 .right .mapbox{border-radius:18px;overflow:hidden}
@@ -157,3 +155,11 @@ body.wet:not(.inside):not(.rail) #game{filter:saturate(.81) brightness(.93)}
 .compact #fight12 button{padding:11px 10px}
 .compact #hp12:not(:empty){position:absolute;bottom:46px;right:0;padding:5px 9px}
 .compact.service12:not(.scenic):not(.dining) #pad,.compact.service12:not(.scenic) #phonebar{display:none!important}
+
+/* Allow the steering hand more travel without moving the pedals. */
+.compact #stick{flex:none;width:clamp(134px,41dvh,176px)}
+.compact #knob{width:49%;box-shadow:0 2px 8px #00182066}
+@media(max-width:570px) and (orientation:portrait){
+ .compact #stick{width:clamp(123px,39vw,164px)}
+ .compact.driving #stick{width:clamp(128px,40vw,168px)}
+}
