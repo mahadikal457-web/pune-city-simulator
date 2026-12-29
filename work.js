@@ -66,9 +66,10 @@ function positionLoader(site){
 function shiftPay(amt,msg){
  civicAction();earned+=amt;money+=amt;rep+=10;workCount++;
  if(role==='municipal'&&vehicle){enter()}
- if(role==='citizen')life.carryBag=false;if(role==='citizen')gigIndex=(gigIndex+1)%gigs.length;guidedWork=false;nextWork();toast(msg+' · +₹'+amt);updateHUD();
+ if(role==='citizen')life.carryBag=false;if(role==='citizen')gigIndex=(gigIndex+1)%gigs.length;lesson182(7);gain182(25);guidedWork=false;nextWork();toast(msg+' · +₹'+amt);updateHUD();
 }
 function workPanel(title,desc,buttons){
+ $('workDialog').classList.remove('board182');
  $('workDialog').classList.remove('phone18','grid18');keysReset();$('workTitle').textContent=title;$('workText').textContent=desc;let row=$('workActions');row.replaceChildren();row.scrollTop=0;$('workDialog').querySelector('.dialog').scrollTop=0;
  for(const [name,fn] of buttons){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('workDialog').classList.add('hidden');fn();keysReset();updateHUD()};row.append(b)}
  $('workDialog').classList.remove('hidden');
@@ -161,7 +162,7 @@ function interact(){if(servicing||room?.treatment||ride)return;
  if(room)return room.kind==='club'?(player.x>4?buyFood(room):clubActions()):businessMenu();
  if(life.sitting)return sitStreet();
  if(metro){metroInteract();return}
- if(near18())return act18();let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
+ if(near18())return act18();if(homeDoor182())return door182();let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
  if(p.kind==='metro'){enterMetro(p.station);return}
  if(takeTask(p))return;
  if(p.kind==='police'){if(role==='police')return openJobs();return}

@@ -1,6 +1,18 @@
-# Pune City Simulator V18.1
+# Pune City Simulator V18.2
 
 Extract the full ZIP into a fresh folder. Open index.html on desktop or serve the complete folder over HTTPS for phones. No build step is required. Enter the game and press G or open Menu / Options → City guide.
+
+## V18.2 · Your first five minutes
+
+Choose Life Mode for an eight-step introduction inside Flat 18. To start in the flat without the tutorial, choose Flat 18 · FC Road and Free Roam. The location selector applies to Free Roam and the two officer roles. Career Mode opens the profession picker and Challenges opens a choice of short activities. These are entry points to the same city.
+
+Walk to the bed at the far left, kitchen at the far right or wardrobe on the left. Each menu opens on approach. After closing it, step away and return to open it automatically again, or use F or the furniture button while nearby. Rooms gives optional markers. Leave with E or Leave. On the street, choose Home → Go home. If you are far away, follow the route to FC Road and use the entrance.
+
+Tap the guide for the next task. Skip pauses the introduction and Explore can resume it. The eight rewards total ₹425 before expenses and separate XP level bonuses. Tap Travel → Auto to Shaniwar Wada, confirm the quote and buy the entry ticket on arrival.
+
+The shortcut bar contains Phone, Jobs, Home, Travel, Explore, Map and Bag. Hide collapses it and Show restores it. On desktop Y opens Phone and J opens Jobs. In Jobs choose Careers → a profession → an assignment → Start job. Job distances are straight-line estimates and can be shorter than the road route. Driving jobs request a duty vehicle automatically when starting on foot. If the street is crowded, walk to a wider road and select Request duty vehicle from the active job. Local work includes the original role tasks.
+
+Use Map to search and filter by activity. Tap a place to see its activities, navigate, book an auto or find nearby public transport stops. Public transport suggestions are nearest stops, not guaranteed direct connections. Explore → Levels & achievements shows progress. My rewards includes a second apartment at level 6 that uses the same floor plan, furnishings and wardrobe. To adjust touch settings use Menu → Display & controls → Steering & touch. Swap sides, pad size, joystick lift and opacity affect the touch layout.
 
 ## V18.1 · Traffic and rides
 
@@ -10,9 +22,7 @@ Find Pune Motors at a fuel or wash yard on foot. Hatchbacks, SUVs, jeeps, motorc
 
 Booked rides request coordinated signals and check junction exits. A blocked NPC may be recycled and a parked obstruction moved to a nearby free position. Boarding may still be refused if the pickup area is entirely occupied by parked vehicles. See Ride-checks.md for the simulation results.
 
-## Phase III · Start at Flat 18
-
-Choose Flat 18 · FC Road and Citizen. Open Menu → Phone or press Y. Select Missions → Story → First keys. Use Work at this stop to enter. At a distance choose Follow route, then press F or tap Task when you arrive. In the flat, Use shows a room guide. Walk to the pin and use the room. Exit with E or Leave. To return outside a mission, choose Phone → Home → Go home again when you reach FC Road.
+## Jobs and living costs
 
 The phone holds 25 sequential story chapters, 50 career assignments across 12 trades, 30 neighbourhood errands, 25 encounters, 10 photo stops and 10 tastings. Extra dispatches repeat separately. Assignments share mechanics. Careers are shifts available to any starting role. They do not replace the original role systems. Switching discards the unfinished phone assignment. If another journey takes over navigation, select Active job → Follow route. Stop before using a vehicle task. Request duty vehicle from the assignment on foot near a clear road. Tight streets can require moving to a wider road. Emergency and official tasks are simplified game scenarios.
 
@@ -35,13 +45,13 @@ The language selector changes selected pedestrian conversations and station anno
 
 ## Upgrading and testing
 
-V18.1 uses a separate save slot. On the same origin, Continue checks V18.1, V18, V17 and V16 in that order. If changing hosts, first export a backup from the old game and use Import backup on V18. Mission steps, finances, furniture and vehicle purchases persist. Reloading a flat returns you to its entrance. Keep an external backup, particularly before changing hosts or clearing storage. New saves include card balance, outfits, errands, photo stamps and purchased vehicles. Travel, in-progress meals and interiors are transient. Finish them before saving. Run Keep game offline again for V18.1 on supported hosted sites.
+V18.2 uses a separate save slot. On the same origin, Continue checks V18.2, V18.1, V18, V17 and V16 in that order. If changing hosts, first export a backup from the old game and use Import backup on V18.2. Mission steps, finances, furniture and vehicle purchases persist. New apartment saves reopen inside the apartment. Older saves preserve the street position they recorded. Keep an external backup, particularly before changing hosts or clearing storage. New saves include card balance, outfits, errands, photo stamps and purchased vehicles. Travel, in-progress meals and other interiors are transient. Finish them before saving. Run Keep game offline again for V18.2 on supported hosted sites.
 
 Checks used Chromium with software WebGL, desktop and emulated touch layouts. Selected routes and scenarios were exercised using both UI and direct simulation. Performance on physical devices, browser-specific speech voices and all traffic conditions remain unverified.
 
 ## First drive
 
-Choose Petrol pump · Car, then Citizen. Brake to stop and keep holding to reverse. Use Menu or Options → Recover vehicle if stuck. This searches nearby road segments for a clear position and keeps existing fuel, dirt and damage.
+Choose Petrol pump · Car, then Free Roam. Brake to stop and keep holding to reverse. Use Menu or Options → Recover vehicle if stuck. This searches nearby road segments for a clear position and keeps existing fuel, dirt and damage.
 
 Press O or open Display & controls. Balanced is the default. Try Performance for driving on integrated graphics or on a phone. Battery reduces detail further. Quality targets a sharper image. Cinematic is demanding and drops to lighter effects when sustained frame times rise. The FPS display shows estimated frame rate and the current resolution limit. Actual resolution depends on screen size. Steering & touch lets you adjust steering, swipe speed, pad size, opacity, camera return and handedness.
 
@@ -49,7 +59,7 @@ Press O or open Display & controls. Balanced is the default. Try Performance for
 
 The game stores one local checkpoint per browser origin. Choose Continue on the start screen to reload it. Starting a new role replaces the checkpoint after confirmation. Autosave runs about every 20 seconds during eligible play, with extra attempts when leaving the page. F6 or Save & backup → Save now makes a manual checkpoint. The menu is the safest choice if the browser uses F6.
 
-Indoor saves resume outside the building. When riding public transit, paying, eating, jumping, fighting, receiving a service or removing an obstruction, the previous checkpoint remains in place. Complete the activity before saving. Saved progress includes the wallet, clock, role, active delivery or shift, inventory, parked vehicles, vehicle condition, progress at stalls and district scores. Passing traffic and pedestrians respawn. Interior sequences, temporary animations, unmarked waypoints and individual traffic stops are transient.
+Except for apartments, indoor saves resume outside the building. When riding public transit, paying, eating, jumping, fighting, receiving a service or removing an obstruction, the previous checkpoint remains in place. Complete the activity before saving. Saved progress includes the wallet, clock, role, active delivery or shift, inventory, parked vehicles, vehicle condition, progress at stalls and district scores. Passing traffic and pedestrians respawn. Interior sequences, temporary animations, unmarked waypoints and individual traffic stops are transient.
 
 Export a JSON backup before switching browsers, moving the folder, clearing site data or trying a new role. Import it from the title screen or Save & backup. Local file storage varies by browser. Private browsing can discard saves.
 
@@ -76,7 +86,7 @@ Choose Shaniwar Wada or Dagdusheth Ganpati under Start location, then select any
 
 ## City scenes
 
-Start as a Citizen at the default location to see Dilli Darwaza at Shaniwar Wada. Select Options → Weather & light → Night to see the facade lit up. Press H on desktop for a clear view. Press H again to restore the controls. Open Map for full landmark names. On phones, Menu contains the graphics and lighting controls.
+Start in Free Roam at the default location to see Dilli Darwaza at Shaniwar Wada. Select Options → Weather & light → Night to see the facade lit up. Press H on desktop for a clear view. Press H again to restore the controls. Open Map for full landmark names. On phones, Menu contains the graphics and lighting controls.
 
 - The fort has a layered entrance, projecting teak gallery, basalt bastions, tile eaves and an animated flag. The gallery and entry combine geometry and decorative texture art.
 - Buildings combine plaster, railings, shop windows, awnings and upper flats. Shops share a few display textures. The doors lead to the same business types and services as V12.
@@ -101,7 +111,7 @@ There are 496 signed storefronts using 24 shop types, plus market counters and s
 
 ## First five minutes
 
-1. Choose Citizen at the default starting point. The amber marker at Wada Chai offers a ₹95 delivery to Dagdusheth. Press F or tap Use for a delivery or a snack. The bell repeats when you stay nearby without an active job.
+1. Choose Free Roam at the default starting point. The amber marker at Wada Chai offers a ₹95 delivery to Dagdusheth. Press F or tap Use for a delivery or a snack. The bell repeats when you stay nearby without an active job.
 2. For a street comparison start in Rasta Peth or Kasba Peth. Swipe left to look left. On foot your character turns with the view. In a vehicle you can look around without steering. Try Menu on mobile or Options on desktop, then Weather & light for golden hour, night, rain and seasonal colours. The clock also changes lighting as you play.
 3. For the bus choose Shaniwar Wada · Bus as your start. On foot press F or tap Use. Choose one of the other 17 stops for ₹15. Try Outside or V to switch views, drag to look around and use F or Skip to stop to complete the trip early. At other locations press U or select Bus routes in Menu or Options. Follow the marker to the closest shelter or flag a passing green bus, approach when stopped and press E or Board. Traffic officers can board at shelters and inspect vehicles on the street.
 4. Try Neighbourhood to see the fictional local indicators. Complete work to improve the condition of nearby shopfronts. Visit the utility yard or take a bus to River tram for the experimental tram promenade. Only buses and metro trains carry the player.
@@ -138,7 +148,7 @@ Every role begins in free roam. Use Jobs (J on desktop, tap the location panel o
 
 Rotate to landscape for more space. Drag the larger left stick to walk and turn. Adaptive graphics adjust resolution to help maintain responsiveness. Push it all the way to run. Swipe the scene to look around. Tap Jump to jump, Use to interact or Ride to stop a car, scooter or auto. When it stops, walk up and tap Drive. Use the stick to steer and the pedals to accelerate, brake or reverse. Open the menu for controls, the Metro map, time of day and graphics. Try Low if movement feels jerky.
 
-- Choose Camp Burger as your starting point, then Citizen. Tap Use to enter, open the food menu, buy a burger and choose Eat now. To save a snack, choose Keep in bag. Your bag holds eight items. Use a green bin for wrappers and sit on a nearby bench to rest.
+- Choose Camp Burger as your starting point, then Free Roam. Tap Use to enter, open the food menu, buy a burger and choose Eat now. To save a snack, choose Keep in bag. Your bag holds eight items. Use a green bin for wrappers and sit on a nearby bench to rest.
 - Choose Kalyani Nagar · Publiq, L-7 Club, Ballr, Gilt or Her Highness as a starting location or find them on the map. Tap Use to enter, Dance to join the crowd, and Menu to order wine, vodka, beer or a soft drink. Use the options menu to mute the music. Club names are included at the user’s request. Layouts, menus and prices are fictional game interpretations.
 - Choose Ramwadi Metro entrance. Tap Use, then Choose train and buy a ticket to Vanaz. Once the train leaves Kalyani Nagar, tap Get off next to leave at Yerawada. Alternatively, tap Stand and walk through a door on the right when fully open, or tap Get off here. Tap Exit to street to leave any station. After leaving a train, you need a new ticket for another ride.
 

@@ -61,27 +61,14 @@ const requests18=[
 'vada chai misal bhel mastani burger lime coffee sandwich fruit'.split(' ').forEach((dish,i)=>add18(5,foodList[dish][0],['garden','gateChai','streetFood','mandaiMarket','goodluck','burger','garden','fc','area-garware','area-sambhaji'][i],foodList[dish][1]+55,{dish}));
 function contract18(i,k=0){
  if(i!==150)return book18[i];let a=k%30;
- return {g:1,name:'Dispatch #'+(k+1),trade:'Parcel courier',path:[stops18[a],stops18[(a+5+k%17)%30]],pay:100,verb:'Collect express parcel'}
+ return {g:1,name:'Dispatch #'+(k+1),trade:'Parcel courier',path:[stops18[a],stops18[(a+5+k%17)%30]],pay:level182()>=4?130:100,verb:'Collect express parcel'}
 }
 function current18(){let s=sim18();return s&&contract18(s.active,s.seed)}
 function goal18(){return get(current18()?.path[sim18().step])}
 function rank18(){return ['Trainee','Regular','Senior','Lead'][[3,10,25].filter(n=>sim18().career>=n).length]}
-function jobs18(){
- let s=sim18(),nearby=room||ride||metro?-1:book18.findIndex((j,i)=>j.g===3&&!s.done.includes(i)&&dist(player,get(j.path[0]))<25);
- app18('Missions · '+s.done.length+'/150',rank18()+' · Salary paid every 3 career shifts. Promotions at 3, 10 and 25.',[
- ...(current18()?[['Resume · '+current18().name,brief18]]:[]),
- ...(nearby>=0&&!current18()?[['Nearby · '+book18[nearby].name,()=>accept18(nearby)]]:[]),
- ...sections18.map((n,g)=>[n+'   '+s.done.filter(i=>book18[i].g===g).length+'/'+book18.filter(j=>j.g===g).length,()=>list18(g)]),
- ['Extra dispatch · ₹100',()=>accept18(150)],['Original jobs',()=>street18()&&openJobs()]])
-}
-function list18(g){
- let s=sim18(),next=book18.findIndex((j,i)=>!s.done.includes(i)&&j.g===0);
- if(!book18.some((j,i)=>j.g===g&&!s.done.includes(i)))return app18(sections18[g],'All assignments complete.',[['Take an extra shift',()=>accept18(150)]],jobs18);
- app18(sections18[g],g===0?'Complete chapters in order. You can switch missions and restart the unfinished one later.':'Choose an assignment. Press F or tap Task when you arrive.',book18.flatMap((j,i)=>j.g!==g||s.done.includes(i)||(!g&&i!==next)?[]:[[j.name+' · ₹'+j.pay+'   /   '+get(j.path[0]).name,()=>accept18(i)]]),jobs18)
-}
 function accept18(i){
  let s=sim18();if(s.active===i)return brief18();
- const startJob=()=>{s.active=i;s.step=0;log18('Accepted · '+current18().name);brief18()};
+ const startJob=()=>{s.active=i;s.step=0;log18('Accepted · '+current18().name);startRoute182()};
  if(current18())return app18('Switch assignment?','Progress on '+current18().name+' will reset. Completed work is safe.',[['Switch to '+contract18(i,s.seed).name,startJob]],brief18);startJob()
 }
 function near18(){return !!current18()&&!room&&!ride&&!metro&&dist(player,goal18())<(current18().type?24:12)}
@@ -96,7 +83,7 @@ function brief18(){
  let j=current18(),s=sim18();if(!j)return jobs18();
  app18(j.name,'₹'+j.pay+'   /   '+(s.step+1)+' of '+j.path.length+'\n'+j.path.map((id,i)=>(i<s.step?'✓ ':i===s.step?'→ ':'')+get(id).name).join('  ·  ')+'\n'+(j.test?j.verb+' · Check in at the marker.':j.type?'Use a '+(j.trade==='Ambulance'?'duty ambulance':j.type)+' at each stop.':'Press F or tap Task at the marker.'),[
  ...(near18()?[['Work at this stop',act18]]:[]),
- ['Follow route',()=>street18()&&setPoint(goal18())],...(j.type?[['Request duty vehicle',duty18]]:[]),
+ ['Follow route',()=>leave182(()=>setPoint(goal18()))],...(j.type?[['Request duty vehicle',()=>leave182(duty18)]]:[]),
  ...(j.test?[[j.verb,j.open]]:[]),['Cancel assignment',()=>{if(waypoint===goal18())waypoint=null;s.active=-1;s.step=0;jobs18()}]],jobs18)
 }
 function duty18(){
@@ -119,7 +106,7 @@ function act18(){
  const j=current18(),s=sim18(),last=s.step===j.path.length-1;
  if(!near18())return brief18();
  if(vehicle&&Math.abs(player.speed)>1)return toast('Stop the vehicle first');
- if(j.type&&(vehicle?.type!==j.type||j.trade==='Ambulance'&&vehicle?.duty18!=='Ambulance'))return app18(j.trade,'Stop here in the assigned vehicle.',[['Request duty vehicle',duty18]],brief18);
+ if(j.type&&(vehicle?.type!==j.type||j.trade==='Ambulance'&&vehicle?.duty18!=='Ambulance'))return app18(j.trade,'Stop here in the assigned vehicle.',[['Request duty vehicle',()=>leave182(duty18)]],brief18);
  if(s.active===0)return enterHome18();
  if(j.test&&!j.test())return app18(j.name,j.verb+' then return to this stop.',[[j.verb,j.open]],brief18);
  if(j.request){
@@ -152,9 +139,10 @@ function advance18(){
  if(++s.step<j.path.length){setPoint(goal18());log18('Next · '+goal18().name);return}
  const prev=rank18(),i=s.active;let bonus=0;
  if(i===150){s.seed++;s.jobs++}else s.done.push(i);
- if(j.g===1){s.career++;if(s.career%3===0)bonus=75+25*[3,10,25].filter(n=>s.career>=n).length}
+ if(j.g===1&&level182()>=8)bonus=50;
+ if(j.g===1){s.career++;if(s.career%3===0)bonus+=75+25*[3,10,25].filter(n=>s.career>=n).length}
  money+=j.pay;earned+=j.pay+bonus;s.bank+=bonus;rep+=j.g===0?4:2;
- s.active=-1;s.step=0;waypoint=null;
+ s.active=-1;s.step=0;waypoint=null;gain182(j.g===0?45:j.g===1?40:25);if(j.g!==0)lesson182(7);
  let msg='Wallet +₹'+j.pay+(bonus?' · Salary +₹'+bonus+' to savings':'')+(prev!==rank18()?' · Promoted to '+rank18():'');
  log18(j.name+' · '+msg);v16.store();
  app18('✓ '+j.name,msg+'\n'+s.done.length+' of 150 completed',[[j.g===0?'Next chapter':'More assignments',()=>list18(j.g)],['Resume play',()=>{}]])

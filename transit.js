@@ -182,7 +182,7 @@ function boardBus(from,to,service,ticket=null,transfer=false,auto=null){
  // Only take the fare when there is space to board.
  const start=pickup181(run,auto?'auto':'bus',service);
  if(start===null)return toast('Parked vehicle at pickup · Walk to a clear stop');
- if(service)retire(service);releaseRide();money-=fee;player.speed=0;keysReset();cam=0;portraitMode=false;life.sitting=null;
+ if(service)retire(service);releaseRide();money-=fee;if(auto)lesson182(5);player.speed=0;keysReset();cam=0;portraitMode=false;life.sitting=null;
  ride={type:auto?"auto":"bus",ticket,auto,r:run,dir:1,retired:0,delay:0,clock:0,mark:start,to,run,d:start,wait:transfer?1.25:ticket?.wait||1.25,speed:0,view:0};document.body.classList.add('riding');$('busHud').hidden=false;$('busView').textContent='Outside';$('busFinish').textContent=ticket?.remaining.length?'Next stop':'Skip to stop';
  $('prompt').style.display='none';resetFollow();advanceBus(0)
 }

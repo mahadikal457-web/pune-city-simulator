@@ -1,0 +1,80 @@
+#start{overflow:auto;touch-action:pan-y}
+body #start .launch{width:min(610px,65vw);padding:4vh 0 4vh 5vw;margin:auto 0}
+body #start h1{font-size:clamp(58px,10vh,106px)}
+body #start .subtitle{font-size:16px;margin-bottom:18px}
+body #start .roles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#start .mode182{display:grid;grid-template-columns:31px 1fr;align-items:center;gap:3px 9px;text-align:left;min-width:0;min-height:76px;background:#0d2637ed;color:#fff9ed;border:1px solid #a5c5cb69;border-radius:14px;padding:13px 10px}
+#start .mode182 b{font:700 16px/1.14 system-ui}
+#start .mode182 span{grid-column:2;font:12px/1.24 system-ui;color:#ccdee4}
+#start .mode182 svg,#dock182 svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;width:23px;height:23px;color:#76e4d1;grid-row:1/3}
+#start .mode182:first-child{background:#ffca69;color:#112531}
+#start .mode182:first-child :is(svg,span){color:#193646}
+#start .mode182:hover,#dock182 button:hover{border-color:#ffd580;filter:brightness(1.14)}
+#foot182{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+body #start #foot182 button{position:static;margin:0;background:#112735ed;border-radius:9px;padding:9px;font:600 12px system-ui;color:white}
+#start .spawn{margin-top:12px}
+#dock182,#guide182{position:fixed;display:none;z-index:7;gap:4px;align-items:stretch;pointer-events:auto}
+body.live182:not(.riding,.rail,.dining,.scenic,.service12,.visiting,.paying) :is(#dock182,#guide182){display:flex}
+body:has(#start:not(.hidden),#bigMap:not(.hidden),#workDialog:not(.hidden),#helpOverlay:not(.hidden)) :is(#dock182,#guide182){display:none!important}
+#dock182{bottom:18px;left:50%;transform:translateX(-50%);padding:4px;border-radius:18px;background:#081c29ef;box-shadow:0 5px 18px #08141c40}
+#dock182 button,#guide182 button{color:white;background:#102b3bf5;display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 11px;font:bold 12px/1.2 system-ui;border-radius:13px;border:1px solid #c5f1e61f;min-width:58px}
+#dock182 #quickJobs{color:#122533;background:#ffd179}
+#dock182 #quickJobs svg{color:#122533}
+#dock182.fold182 button:not(#quickMore){display:none}
+#dock182.fold182 svg{transform:rotate(180deg)}
+#guide182{top:94px;left:50%;transform:translateX(-50%);max-width:42vw}
+#guide182 button{font-size:14px;min-height:40px;display:block;white-space:normal;max-height:70px;overflow:auto}
+#guide182 #skip182{color:#ffcf78}
+#guide182 [hidden]{display:none}
+.live182 .keys,.live182 #desk{display:none!important}
+body.live182:not(.compact) #prompt{bottom:108px}
+body.live182:not(.compact) #toast{top:152px}
+#category182{background:#203f4c;color:white;border:1px solid #68848e;border-radius:9px;padding:9px;max-width:100%;font:600 14px system-ui}
+#bigMap .route-list button{flex-shrink:0;min-height:40px}
+@media(max-width:800px){
+ body #start .launch{width:min(94vw,540px);padding:16px 0;margin:auto}
+ #start .mode182{grid-template-columns:22px 1fr;gap:3px 5px;padding:10px 7px}
+ #start .mode182 svg{width:20px}#start .mode182 b{font-size:14px}
+ #start .mode182 span{font-size:11px}
+ body #start .subtitle{font-size:12px}
+ #start .spawn{font-size:13px}
+}
+body.compact.live182 #phonebar #mMap,body.compact.live182 #phonebar #mBag{display:none!important}
+body.compact.live182 #phonebar #mTask{flex:1;max-width:none}
+.compact #dock182{left:50%;top:calc(51px + env(safe-area-inset-top));bottom:auto;padding:3px;gap:2px}
+.compact #dock182 button{font-size:11px;padding:4px;min-width:clamp(38px,11.6vw,63px);min-height:46px;gap:2px}
+.compact #dock182 svg{height:19px;width:19px}
+.compact #guide182{top:calc(108px + env(safe-area-inset-top));max-width:95vw;width:max-content}
+.compact #guide182 button{font-size:12px;min-height:34px;padding:6px 9px}
+.compact.live182:not(.rail,.riding) #toast{top:calc(167px + env(safe-area-inset-top));max-width:70vw}
+@media(max-width:410px){
+ .compact #dock182 button{font-size:10px;min-width:11.45vw;padding:3px 1px}
+ .compact #dock182{gap:1px}
+ .compact #bigMap aside{gap:4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body #start .launch,body.compact #start .launch{width:min(670px,94vw);padding:8px 0;margin:auto}
+ body #start h1{display:inline-block;font-size:38px}body #start .subtitle{display:inline;margin:0 12px;font-size:12px}
+ body #start .roles{grid-template-columns:repeat(3,1fr);gap:5px}
+ body #start .mode182{min-height:54px;padding:7px}
+ body #start .mode182 b{font-size:14px}
+ body #start .mode182 span{font-size:11px}
+ #start #avatars,#start .spawn,#foot182{margin:5px 0}
+ #start #avatars{display:inline-flex}
+ .compact #dock182{top:calc(5px + env(safe-area-inset-top));right:76px;left:auto;transform:none}
+ .compact #dock182 button{min-width:clamp(40px,6.4vw,59px)}
+ body.compact.live182:not(.rail,.riding) #phonebar{right:calc(76px + 55vw)}
+ body.compact.live182:not(.rail,.riding) #phonebar #mMenu{position:fixed;right:8px;top:calc(7px + env(safe-area-inset-top))}
+ .compact #guide182{top:calc(62px + env(safe-area-inset-top));max-width:61vw}
+ .compact.live182:not(.rail,.riding) #toast{top:108px}
+ .compact #bigMap aside{gap:4px}
+}
+#settings182{font-weight:650;padding:7px 9px;min-height:36px}
+#mini182{display:none;position:fixed;left:12px;bottom:calc(var(--floor,10px) + 182px);width:83px;height:83px;border:2px solid #e7f6fa99;border-radius:50%;z-index:3;box-shadow:0 3px 12px #071c2755;cursor:pointer}
+.compact.live182:not(.inside,.rail,.riding,.paying,.scenic,.dining,.service12) #mini182:not([hidden]){display:block}
+.left16 #mini182{left:auto;right:12px}
+body:has(#bigMap:not(.hidden),#start:not(.hidden),#workDialog:not(.hidden)) #mini182{display:none!important}
+@media(orientation:landscape) and (max-height:540px){#mini182{width:64px;height:64px;bottom:auto;top:103px}}
+@media(max-height:360px){#mini182{display:none!important}}
+.compact #guide182 button{line-height:1.25}
+body.compact:is(.rail,.riding,.visiting) #desk{display:none!important}

@@ -31,7 +31,7 @@ function enterClub(c){
 function exitClub(){
  if(!room)return;
  if(room.preparing||room.served)return toast('Collect your meal before leaving');
- if(room.heritage)finishVisit();
+ if(room.hub==='home')lesson182(4);if(room.heritage)finishVisit();
  if(room.parent){
   let p=room;room=p.parent;Object.assign(player,p.returnPoint,{speed:0});keysReset();toast(room.kind==='airport'?'Back at Gate 01':'Back in the mall');return
  }

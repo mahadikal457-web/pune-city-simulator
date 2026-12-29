@@ -107,7 +107,7 @@ function visitGate(p){
     if(room||vehicle||!playing||nearPlace()!==p&&dist(player,p)>10.5)return;
     if(!completion.has(p.id)&&money>=cost){completion.add(p.id);rep++;$('rep').textContent=rep}
     if(money<cost)return toast('You need ₹20 for a fort ticket');
-    money-=cost;releaseRide();if(waypoint===p)waypoint=null;
+    money-=cost;if(fort)lesson182(6);releaseRide();if(waypoint===p)waypoint=null;
     room={...p,kind:'heritage',heritage:true,fort,returnPoint:{...player},blocks:[],visitors:[],first:false,focus:'',bell:0,offered:false,area:''};
     Object.assign(player,{x:0,z:fort?31.85:9.55,a:0,speed:0});
     portraitMode=false;life.phone=false;life.dance=false;cam=0;keysReset();document.body.classList.add('inside');document.body.classList.add('visiting');

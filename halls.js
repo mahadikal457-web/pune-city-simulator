@@ -83,7 +83,7 @@ function updateHall(dt){
   else{p.z=z;p.stride+=dt*1.2}
  }
  let u=hallNear();
- pr.style.display='block';pr.textContent=u?u.name:room.hub==='home'?'Home · Choose a room':room.hub?'Travel information':room.floor===2?'Terminal directory':room.floor?'Level 1 · Directory':'Ground · Directory';pr.onclick=interact
+ pr.style.display='block';pr.textContent=u?u.name:room.hub==='home'?'Flat guide · Optional':room.hub?'Travel information':room.floor===2?'Terminal directory':room.floor?'Level 1 · Directory':'Ground · Directory';pr.onclick=interact
 }
 function drawHall(w,h){
  let f=room.floor,airport=f===2,a=player.a+(life.meal?2.7:0),b=life.meal?1.65:3.75,eye=[clamp(player.x+Math.sin(a)*b,-14.5,14.5),life.meal?1.53:2.6,clamp(player.z+Math.cos(a)*b,-15.6,16.8)],t=life.clock;

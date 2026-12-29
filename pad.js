@@ -17,12 +17,13 @@ function syncControls(){
  ($('bag').querySelector?.('span')||$('bag')).textContent='Bag'+(life.bag.length?' · '+life.bag.length:'');
  $('jump').textContent=life.sitting?'Stand':'Jump';
  $('touchE').textContent=room?'Leave':vehicle?'Exit':requested?(role==='police'?'Check':requested.type==='bus'?'Board':'Drive'):(role==='police'?'Stop':'Ride');
- $('touchF').textContent=room?.heritage?'Use':room?'Menu':requested?'Release':'Use';
+ $('touchF').textContent=room?.hub==='home'?(hallNear()?.name||'Rooms'):room?.heritage?'Use':room?'Menu':requested?'Release':'Use';
  $('touchF').hidden=!!vehicle&&!nearPlace();
  $('touchE').hidden=!!metro;
  $('mplace').textContent=room?room.name:vehicle?Math.round(Math.abs(player.speed)*3.6)+' km/h'+(vehicle.damage>.02?' · '+Math.round(100*(1-vehicle.damage))+'%':''):$('street').textContent;
  $('cash').textContent='₹'+money;
  $('mInfo').textContent=room?(room.district||'Kalyani Nagar'):target()?target().name+' · '+Math.round(navDistance)+' m':'Jobs · Free roam';
+ window.hud182?.();
  $('mealStatus').textContent=life.meal?foodList[life.meal.item][0]+'   '+(1+Math.floor(life.meal.t/1.52))+'/3':'';
  let night=clamp(Math.min((time%1440-1050)/105,1),0,1);
  if(time%1440<420)night=clamp((420-time%1440)/100,0,1);
@@ -48,11 +49,11 @@ function setupPad(){
   actions.push(['Bus routes',busGuide]);workPanel('Choose a vehicle','Stop a ride within 32 m. Approach it and tap Drive.',actions)
  });
  button('touchF',()=>requested?releaseRide():interact());
- button('mTask',openJobs);button('jobs',openJobs);
+ button('mTask',()=>jobs18());button('jobs',()=>jobs18());
  function optionsMenu(){
-  let opts=[['Phone',phone18],['City guide',city17],['Display & controls',v16.options],['Save & backup',v16.saves],
+  let opts=[['Phone',phone18],['City guide',city17],['Minimap · '+($('mini182').hidden?'Off':'On'),()=>{$('mini182').hidden=!$('mini182').hidden}],['Display & controls',v16.options],['Save & backup',v16.saves],
    ['Metro map',()=>showMap(true)],['Controls',()=>$('helpOverlay').classList.remove('hidden')],['Choose role or restart',()=>$('roleBtn').click()]];
-  if(vehicle&&!servicing)opts.unshift(['Recover vehicle',v16.recover]);if(vehicle)opts.unshift(['Face forward',()=>cam=0]);if(!metro&&!room)opts.unshift(['Jobs',openJobs]);if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time+=(time%1440<1100?1260:1920)-time%1440}],['Front camera',()=>portraitMode=!portraitMode]);
+  if(vehicle&&!servicing)opts.unshift(['Recover vehicle',v16.recover]);if(vehicle)opts.unshift(['Face forward',()=>cam=0]);if(!metro&&!room)opts.unshift(['Jobs',jobs18]);if(!metro&&!room)opts.unshift(['Skip to '+(time%1440<1100?'night':'morning'),()=>{time+=(time%1440<1100?1260:1920)-time%1440}],['Front camera',()=>portraitMode=!portraitMode]);
   opts.unshift(['Sound',cityAudio.options]);
   if(!room&&!metro)opts.unshift(['Shops & services',shopsNearby],['Bus routes',busGuide],['Weather & light',skyMenu],['Neighbourhood',districtPanel]);
   const first=['Phone','City guide','Recover vehicle','Display & controls','Save & backup','Jobs'];

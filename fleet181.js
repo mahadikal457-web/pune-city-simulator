@@ -99,7 +99,7 @@ function unblock181(r,dt){
 // Preserve the vehicle in use, owned purchases, duty vehicles and the parking pin.
 // Old street furniture used the first 136 indices in V18.
 function migrate181(d){
- if(d.version===18.1)return d;
+ if(d.version>=18.1)return d;
  const all=d.vehicles,vehicles=initialParked.map(v=>({...v})),city={...d.city},indexes=new Map(),used=new Set();
  const owned=Array.isArray(city.garage)?city.garage:[];
  const loader=all.findIndex(v=>v.type==='jcb');

@@ -1,8 +1,8 @@
 'use strict';
 const v16=(()=>{
  const modes=['Battery','Performance','Balanced','Quality','Cinematic'];
- const defaults={mode:'Balanced',steering:1,camera:1,size:1,opacity:1,left:false,center:true,fps:false,shadows:true};
- const settings={...defaults},slot='pune.v18.1.save',prefs='pune.v16.options';
+ const defaults={mode:'Balanced',steering:1,camera:1,lift:0,size:1,opacity:1,left:false,center:true,fps:false,shadows:true};
+ const settings={...defaults},slot='pune.v18.2.save',prefs='pune.v16.options';
  try{Object.assign(settings,JSON.parse(localStorage.getItem(prefs)))}catch{}
  if(!modes.includes(settings.mode))settings.mode='Balanced';
  const api={store:()=>save(false),shadows(){settings.shadows=shadowsEnabled;configure()},settings,steer:0,look:0,drive,camera,guide:routeInfo,options,tick,saves,recover,reset};
@@ -20,7 +20,7 @@ const v16=(()=>{
   autoShadow=i>1;shadowsEnabled=settings.shadows;window.v14?.setLite(!full);
   frameAvg=30;tuneAt=performance.now();slow=0;
   document.body.classList.toggle('left16',settings.left);
-  $('pad').style.opacity=settings.opacity;
+  $('pad').style.opacity=settings.opacity;$('stick').style.marginBottom=(Number(settings.lift)||0)*80+'px';
   for(const id of ['stick','buttons'])$(id).style.transform='scale('+settings.size+')';
   try{localStorage.setItem(prefs,JSON.stringify(settings))}catch{}
  }
@@ -92,7 +92,7 @@ const v16=(()=>{
   const cycle=(label,k,values)=>[label+' · '+Math.round(settings[k]*100)+'%',()=>{settings[k]=values[(values.indexOf(settings[k])+1)%values.length];configure();controlsPanel()}];
   const toggle=(label,k)=>[label+' · '+(settings[k]?'On':'Off'),()=>{settings[k]=!settings[k];configure();controlsPanel()}];
   workPanel('Steering & touch','Tap a setting to cycle through values. Hold Brake after stopping to reverse.',[
-   cycle('Steering','steering',[.65,.85,1,1.2,1.4]),cycle('Swipe speed','camera',[.65,.8,1,1.25,1.5]),cycle('Pad size','size',[.85,1,1.12]),cycle('Opacity','opacity',[.55,.75,1]),toggle('Swap sides','left'),toggle('Auto-centre camera','center'),['Back',options]])
+   cycle('Steering','steering',[.65,.85,1,1.2,1.4]),cycle('Swipe speed','camera',[.65,.8,1,1.25,1.5]),cycle('Joystick lift','lift',[0,.25,.5]),cycle('Pad size','size',[.85,1,1.12]),cycle('Opacity','opacity',[.55,.75,1]),toggle('Swap sides','left'),toggle('Auto-centre camera','center'),['Back',options]])
  }
  function recover(){
   if(!vehicle||servicing||ride)return;
@@ -115,7 +115,7 @@ const v16=(()=>{
  function safe(){return playing&&!ride&&!metro&&!deal&&!servicing&&!room?.treatment&&!room?.preparing&&!room?.served&&!life.meal&&!life.height&&!removal&&!duel}
  function snapshot(){
   let spot=room?.parent?.returnPoint||room?.returnPoint||player;
-  return {version:18.1,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
+  return {version:18.2,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
    vehicles:parked.map(o=>pick(o,vehicleKeys)),current:parked.indexOf(vehicle),life:pick(life,keep),
    done:[...completion],route:waypoint?.id,workCount,earned,publicFines,inspectionCount,gigIndex,guidedWork,phase,light,release,caseIndex,
    stalls:allStalls.filter(s=>s.checked||s.gone).map(s=>pick(s,['id','checked','gone','vacated','waitNotice'])),
@@ -124,7 +124,7 @@ const v16=(()=>{
  function valid(d){
   const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.a)&&p.x>=minX&&p.x<=maxX&&p.z>=minZ&&p.z<=maxZ;
   const arr=Array.isArray;
-  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
+  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
    [d.date,d.money,d.rep,d.time,d.energy,d.workCount,d.earned,d.publicFines,d.inspectionCount,d.release,d.life?.water,d.life?.hunger,d.life?.trash,d.life?.boost,d.life?.alcohol].every(Number.isFinite)&&
    Number.isInteger(d.gigIndex)&&!!gigs[d.gigIndex]&&Number.isInteger(d.caseIndex)&&!!cases[d.caseIndex]&&[0,1,2,3].includes(d.phase)&&
    arr(d.vehicles)&&d.vehicles.length>=initialParked.length&&d.vehicles.length<=3000&&(d.role!=='municipal'||d.vehicles.some(v=>v?.type==='jcb'))&&
@@ -157,25 +157,25 @@ const v16=(()=>{
   player={...pick(vehicle||d.player,['x','z','a']),speed:0};
   crowdCells.clear();resetFleet();resetCrowds();startStreet();
   if(!vehicle)Object.assign(player,findSpace(player,true)||{});
-  keysReset();resetFollow();updateHUD();toast('Welcome back · '+roles[role].name)
+  keysReset();resetFollow();if(['fc','area-kalyani'].includes(d.atHome)&&!vehicle&&dist(player,get(d.atHome))<18)enterHome18(get(d.atHome));updateHUD();toast('Welcome back · '+roles[role].name)
  }
  function download(){
   let d=safe()?snapshot():read();if(!valid(d))return toast('Save on the street before exporting');
-  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V18.1-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V18.2-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  }
  function upload(){
   let el=document.createElement('input');el.type='file';el.accept='.json';
   el.onchange=async()=>{try{
    const f=el.files[0];if(!f||f.size>2000000)throw Error();
    const d=JSON.parse(await f.text());if(!valid(d))throw Error();
-   if(confirm('Replace this run with the selected V16 through V18.1 backup?')){restore(d);save(true)}
-  }catch{alert('Choose a valid Pune V16 through V18.1 backup file.')}}
+   if(confirm('Replace this run with the selected V16 through V18.2 backup?')){restore(d);save(true)}
+  }catch{alert('Choose a valid Pune V16 through V18.2 backup file.')}}
   el.click()
  }
  async function offline(){
   try{
    toast('Downloading city for offline play…');
-   let reg=await navigator.serviceWorker.register('./offline181.js',{scope:'./'});
+   let reg=await navigator.serviceWorker.register('./offline182.js',{scope:'./'});
    let worker=reg.installing||reg.waiting||reg.active;
    if(worker.state!=='activated')await new Promise((ok,fail)=>{
     worker.addEventListener('statechange',()=>{if(worker.state==='activated')ok();if(worker.state==='redundant')fail()})
@@ -188,13 +188,13 @@ const v16=(()=>{
    ...(safe()?[['Save now',()=>save(true)]]:[]),['Export '+(safe()?'current game':'last checkpoint'),download],
    ...(d?[['Load last save',()=>{if(confirm('Discard unsaved changes and load this checkpoint?'))restore(d)}]]:[]),['Import backup',upload],...('serviceWorker' in navigator&&location.protocol!=='file:'?[['Keep game offline',offline]]:[])])
  }
- let d=read();if(!d)try{let last=JSON.parse(localStorage.getItem('pune.v18.save'));if(valid(last))d=last}catch{}if(!d)try{let prev=JSON.parse(localStorage.getItem('pune.v17.save'));if(valid(prev))d=prev}catch{}if(!d)try{let old=JSON.parse(localStorage.getItem('pune.v16.save'));if(valid(old))d=old}catch{}
+ let d=read();if(!d)try{let old181=JSON.parse(localStorage.getItem("pune.v18.1.save"));if(valid(old181))d=old181}catch{}if(!d)try{let last=JSON.parse(localStorage.getItem('pune.v18.save'));if(valid(last))d=last}catch{}if(!d)try{let prev=JSON.parse(localStorage.getItem('pune.v17.save'));if(valid(prev))d=prev}catch{}if(!d)try{let old=JSON.parse(localStorage.getItem('pune.v16.save'));if(valid(old))d=old}catch{}
  if(d){$('v16continue').hidden=false;$('v16continue').textContent='Continue · '+roles[d.role].name+' · ₹'+d.money;$('v16continue').onclick=()=>restore(d)}
  $('v16import').onclick=upload;
  for(const b of document.querySelectorAll('[data-role]'))b.onclick=()=>{
   if(read()&&!confirm('Start a new game? The next autosave will replace your current checkpoint.'))return;
-  start(b.dataset.role);save(false);
-  if($('spawnAt').value==='default')toast(role==='citizen'?'Walk to Wada Chai · '+(compact()?'Tap Use':'Press F')+' for your first delivery':role==='police'?'Open Jobs to start your junction shift':'Inspect a stall · '+(compact()?'Tap Use':'Press F'))
+  start(b.dataset.role);launch182(b);save(false);
+  if(!b.dataset.mode&&$('spawnAt').value==='default')toast(role==='citizen'?'Walk to Wada Chai · '+(compact()?'Tap Use':'Press F')+' for your first delivery':role==='police'?'Open Jobs to start your junction shift':'Inspect a stall · '+(compact()?'Tap Use':'Press F'))
  };
  $('roleBtn').addEventListener('click',()=>{$('v16continue').hidden=true;$('v16fps').hidden=true});
  document.addEventListener('keydown',e=>{
