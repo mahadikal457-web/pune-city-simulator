@@ -1,5 +1,5 @@
 function stationGeometry(elevated,line){
- let accent=line==='aqua'?'278fa7':'8356b2';
+ let accent=line==='pink'?'cc3274':line==='aqua'?'278fa7':'8356b2';
  plane(0,0,18,38,'d5d6d1',-.02);
  // Surface finishes: tiled concourse with platform edge and tactile strip.
  for(let x=-8;x<=8;x+=2)plane(x,0,.045,38,'a5aba9',.01);
@@ -30,7 +30,7 @@ function stationGeometry(elevated,line){
 }
 // A lower seat, bent knees, relaxed arms and feet resting on the floor.
 function cabin(m){
- const aqua=m.line==='aqua',a=aqua?'189cac':'8051a0',l=GEO.lines[m.line],motion=m.state==='moving',outside=metroLevel(m.station,m.line)==='Elevated';
+ const aqua=m.line==='aqua',a=m.line==='pink'?'ca3574':aqua?'189cac':'8051a0',l=GEO.lines[m.line],motion=m.state==='moving',outside=metroLevel(m.station,m.line)==='Elevated';
  const slide=m.dir*ease(m.ride)*44;
  plane(0,0,4.3,23,'667c85',0);
  for(let z=-11;z<11;z+=1)plane(0,z,4.25,.017,'798591',.009);

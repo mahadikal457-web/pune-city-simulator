@@ -53,3 +53,69 @@ const GEO = {
     {name:"Swargate / Satara Road",district:"Swargate",width:16,walk:3,busy:.65,p:[[10,80],[10,91],[22,120],[50,180],[115,220],[196,190],[266,210]]}
   ]
 };
+
+// Line 3 sequence follows the Pune Metro project diagram (PIB, February 2026,
+// page 7). Street points and service patterns are compressed for this game.
+const pinkStops=[
+ ['maan','Megapolis Circle / Maan',-1450,-754,'Hinjewadi Phase III'],
+ ['quadron','Quadron',-1380,-744,'Hinjewadi Phase III'],
+ ['dohler','Dohler',-1310,-726,'Hinjewadi Phase III'],
+ ['infosys','Infosys Phase II',-1240,-700,'Hinjewadi Phase II'],
+ ['wipro','Wipro Technologies Phase II',-1170,-674,'Hinjewadi Phase II'],
+ ['pall','Pall India',-1100,-660,'Hinjewadi Phase I'],
+ ['shchowk','Shivaji Chowk',-1030,-646,'Hinjewadi Phase I'],
+ ['hinjawadi','Hinjawadi',-960,-632,'Hinjewadi Phase I'],
+ ['wakad','Wakad Chowk',-890,-616,'Wakad'],
+ ['nicmar','NICMAR',-820,-580,'Balewadi'],
+ ['ramnagar','Ram Nagar',-760,-535,'Balewadi'],
+ ['laxminagar','Laxmi Nagar',-700,-490,'Balewadi'],
+ ['stadium','Balewadi Stadium',-640,-445,'Balewadi'],
+ ['balphata','Balewadi Phata',-576,-412,'Balewadi'],
+ ['bgaon','Baner Gaon',-512,-379,'Baner'],
+ ['baner','Baner',-448,-346,'Baner'],
+ ['krushi','Krushi Anusandhan',-384,-313,'Baner'],
+ ['sakal','Sakal Nagar',-320,-280,'Aundh'],
+ ['sppu','Savitribai Phule Pune University',-256,-247,'Ganeshkhind'],
+ ['rbi','RBI',-192,-214,'Ganeshkhind'],
+ ['agri','Agriculture College',-120,-192,'Shivajinagar']
+];
+GEO.lines.pink={name:'Pink Line',color:'#ff79ab',ids:[...pinkStops.map(s=>s[0]),'shivaji','civil'],underground:[]};
+for(const [id,name,x,z,district] of pinkStops)GEO.stations.push({id,name,x,z,district});
+Object.assign(GEO.bounds,{minX:-1580,maxX:1150,minZ:-1320,maxZ:1040});
+function connector(name,district,p,landscape='campus'){
+ GEO.roads.push({name,district,p,landscape,width:14,walk:4.5,busy:.56})
+}
+const westAxis=[...pinkStops.map(s=>s.slice(2,4)),[-50,-180]];
+const westSections=[
+ [0,3,'Megapolis Road','Hinjewadi Phase III'],[3,5,'Hinjewadi Phase II Road','Hinjewadi Phase II'],
+ [5,8,'Hinjewadi IT Park Road','Hinjewadi Phase I'],[8,10,'Wakad Road','Wakad'],
+ [10,13,'Balewadi High Street','Balewadi'],[13,17,'Baner Road','Baner'],
+ [17,19,'University Road','Ganeshkhind'],[19,21,'Ganeshkhind Road','Shivajinagar']
+];
+for(const [a,b,name,district] of westSections)connector(name,district,westAxis.slice(a,b+1));
+connector('District Court Link','Shivajinagar',[[-50,-180],[30,-133]]);
+connector('Aundh Road','Aundh',[[-320,-280],[-335,-390],[-342,-487],[-300,-710]]);
+connector('Wakad–Chinchwad Road','Chinchwad',[[-890,-616],[-838,-800],[-790,-982],[-684,-1100],[-530,-1170]],'industry');
+connector('Pimpri–Bhosari Road','Bhosari',[[-530,-1170],[-368,-1175],[-255,-1080],[-262,-962],[-400,-940]],'industry');
+connector('Pashan Road','Pashan',[[-448,-346],[-512,-235],[-538,-125],[-535,-28],[-525,130]],'green');
+connector('Paud–Pirangut Road','Pirangut',[[-525,130],[-675,142],[-830,155],[-968,205]],'green');
+connector('Mulshi Ghat Road','Mulshi',[[-968,205],[-1120,268],[-1230,325],[-1350,308],[-1470,263]],'valley');
+connector('Parvati Road','Parvati',[[-190,65],[-187,185],[-160,296],[-85,340],[50,328]],'green');
+connector('Katraj Road','Katraj',[[50,180],[50,328],[45,448],[57,580],[45,715]],'green');
+connector('Sinhagad Road','Khadakwasla',[[-160,296],[-286,354],[-407,419],[-532,504],[-615,589]],'valley');
+connector('Donje Ghat Road','Sinhagad',[[-615,589],[-692,697],[-723,823],[-775,946]],'green');
+connector('Hadapsar Road','Hadapsar',[[266,210],[400,204],[542,178],[678,160],[793,140]]);
+connector('Magarpatta Road','Magarpatta',[[793,140],[813,45],[831,-75],[850,-181]]);
+connector('Kharadi Bypass','Kharadi',[[850,-181],[908,-268],[1022,-317],[1080,-420],[917,-420],[747,-420]]);
+// Each entrance has a physical street address, an outing and an arrival stop.
+const regionSites=[
+ [0,0,'Sinhagad · Donje base',-744,875],
+ [1,0,'Parvati steps',-180,215],[1,1,'Taljai forest',-106,328],
+ [1,2,'Vetal Tekdi quarry',-535,-55],[1,3,'Baner ridge',-474,-300],[1,4,'Durga Tekdi',-796,-960],
+ [2,0,'Katraj lake',48,670],[2,1,'Pashan lake',-528,-161],[2,2,'Khadakwasla dam',-545,518],
+ [3,0,'Aundh campus',-337,-426],[3,1,'Baner offices',-475,-360],[3,2,'Balewadi campus',-667,-465],
+ [3,3,'Wakad offices',-861,-601],[3,4,'Hinjewadi Phase I',-994,-639],[3,5,'Hinjewadi Phase II',-1205,-687],[3,6,'Hinjewadi Phase III',-1415,-749],
+ [4,0,'Hadapsar campus',609,169],[4,1,'Magarpatta City',820,-10],[4,2,'Kharadi offices',890,-241],[4,3,'EON IT Park',994,-305],
+ [5,0,'Pimpri depot',-458,-1172],[5,1,'Bhosari works',-257,-1025],[5,2,'Chinchwad yard',-738,-1040],
+ [6,0,'Pirangut market',-905,182],[6,1,'Paddy terraces',-1080,251],[6,2,'Mulshi backwater',-1242,323],[6,3,'Mulshi forest pass',-1425,280]
+].map(([region,stop,name,x,z],i)=>({region,stop,name,x,z,id:'region-'+region+'-'+stop,bus:18+i}));

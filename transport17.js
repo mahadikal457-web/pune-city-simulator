@@ -1,11 +1,18 @@
 'use strict';
 // All routes, prices, schedules and service numbers are fictional.
 const lines17=[
- ['101',[16,5,4,0,2,3,8]],['202',[8,3,2,1,9,6,7]],['303',[9,10,11,12,13]],['404',[15,14,4,5,0,9]],['505',[17,16,5,6,7]]
+ ['101',[16,5,4,0,2,3,8]],['202',[8,3,2,1,9,6,7]],['303',[9,10,11,12,13]],['404',[15,14,4,5,0,9]],['505',[17,16,5,6,7]],
+ ['601',[8,19,20,26,18]],['602',[8,24]],['603',[4,27,28,29,30,31,32,33]],
+ ['604',[9,34,35,36,37]],['605',[15,38,39,40,23]],['606',[16,41,42,43,44]],
+ ['607',[16,21,25,22,28]]
 ];
 function busList17(stop,service){
  if(!stop)return direct17(null,service);
  let actions=[];
+ if(regionalBusPlan?.from===stop){
+  const to=regionalBusPlan.to;
+  actions.push(['Express → '+to.area+' · ₹15',()=>{boardBus(stop,to);if(ride)regionalBusPlan=null}])
+ }
  for(let [num,ids] of lines17){
   let i=ids.indexOf(busStops.indexOf(stop));if(i<0)continue;
   for(let path of [ids.slice(i+1),ids.slice(0,i).reverse()]){

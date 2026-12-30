@@ -2,7 +2,7 @@
 const busStops=[];
 let ride=null;
 function transitStops(){
- for(let [name,x,z] of [['Shaniwar Wada',-27,-18],['Rasta Peth',78,-6],['Kasba Peth',32,7],['Mandai',-12,73],['FC Road',-181,-68],['Deccan',-136,13],['Camp',210,53],['Camp Burger',225,119],['Swargate',35,152],['Pune Station',183,-98],['Kalyani Nagar',514,-260],['Ramwadi',580,-420],['Phoenix Marketcity',705,-420],['Airport',628,-671],['Kasarwadi',-360,-825],['PCMC',-517,-1142],['Vanaz',-502,121],['River tram',-318,64]]){
+ for(let [name,x,z] of [['Shaniwar Wada',-27,-18],['Rasta Peth',78,-6],['Kasba Peth',32,7],['Mandai',-12,73],['FC Road',-181,-68],['Deccan',-136,13],['Camp',210,53],['Camp Burger',225,119],['Swargate',35,152],['Pune Station',183,-98],['Kalyani Nagar',514,-260],['Ramwadi',580,-420],['Phoenix Marketcity',705,-420],['Airport',628,-671],['Kasarwadi',-360,-825],['PCMC',-517,-1142],['Vanaz',-502,121],['River tram',-318,64],...regionSites.map(p=>[p.name,p.x,p.z])]){
   let s=nearestStreet(x,z),stop;
   outer:for(let delta of [0,6,-6,12,-12,19,-19])for(let side of [1,-1]){
    let at=Math.max(.5,Math.min(s.r.length-.5,s.start+s.along+delta));
@@ -274,6 +274,7 @@ function getOff(){
  if(!p){p=findSpace({x:dest.x-Math.sin(dest.a)*2,z:dest.z-Math.cos(dest.a)*2},true)}
  Object.assign(player,p||dest,{speed:0,a:Number.isFinite(dest.a)?dest.a:0});keysReset();cam=0;resetFollow();
  if(waypoint===dest||waypoint?.kind==='bus')waypoint=null;
+ if(dest.siteId)setPoint(get(dest.siteId));
  $('busHud').hidden=true;document.body.classList.remove('riding');promptClock=0;updateHUD();toast('Arrived · '+(dest.area||dest.name))
 }
 function seatCamera(){

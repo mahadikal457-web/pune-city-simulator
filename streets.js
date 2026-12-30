@@ -29,7 +29,7 @@ function vergePoint(x,z,r,clear=()=>true){
  return {x,z}
 }
 function buildRoads(){
- plane(15,-490,1600,1730,'ae9664',-.06);
+ plane(-200,-140,3300,2850,'ae9664',-.06);
  for(let x=-415;x<365;x+=19)for(let z=-247;z<238;z+=19)surface([x,-.052,z],[x+19,-.052,z],[x+19,-.052,z+19],[x,-.052,z+19],15,1.17);
  for(const river of GEO.rivers)for(let i=1;i<river.length;i++){let [ax,az]=river[i-1],[bx,bz]=river[i];strip(ax,az,bx,bz,24,-.025,'638c92');strip(ax,az,bx,bz,30,-.04,'839a7a')}
  // Sidewalk band first, then asphalt and painted details; junctions have rounded corners.
@@ -62,6 +62,7 @@ function roadBuildings(special){
   return true
  }
  for(const r of roads){
+  if(r.landscape)continue;
   const central=r.length<500&&r.district!=='Pimpri–Chinchwad',spacing=central?17:24;
   for(let t=spacing*.6;t<r.length-spacing*.45;t+=spacing)for(let side of [-1,1]){
    const w=central?12+rnd()*3:11+rnd()*5,d=central?12+rnd()*3:13+rnd()*5;
@@ -80,7 +81,12 @@ function roadBuildings(special){
  for(const name of ["Mahatma Phule Mandai Road","Mahatma Gandhi Road"]){let r=roads.find(r=>r.name===name);for(let d=12,i=0;d<r.length-12;d+=15,i++){let p=roadPoint(r,d,r.width/2+r.walk-1);vendorSpots.push({...p,i})}}
 }
 function addStationsToPlaces(places){
- for(const s of GEO.stations){let n=nearestStreet(s.x,s.z),side=s.id==='civil'||s.id==='mandai'?-1:1;let offset=n.r.width/2+n.r.walk+1.3;s.entryX=n.px+n.nx*offset*side;s.entryZ=n.pz+n.nz*offset*side;s.entryA=Math.atan2(-n.dx,-n.dz);if(s.id==="kasba")s.entryZ+=11;let safe=vergePoint(s.entryX,s.entryZ,2.65);s.entryX=safe.x;s.entryZ=safe.z;let lines=Object.entries(GEO.lines).filter(([_,l])=>l.ids.includes(s.id)).map(([id])=>id);s.lines=lines;places.push({id:'metro-'+s.id,name:s.name+' Metro',short:s.id==='civil'?'CIVIL COURT':s.id==='mandai'?'MANDAI':s.name.toUpperCase(),x:s.entryX,z:s.entryZ,kind:'metro',station:s,district:n.r.district,action:'Enter '+s.name+' Metro',desc:lines.map(k=>GEO.lines[k].name).join(' / ')})}
+ for(const s of GEO.stations){let n=nearestStreet(s.x,s.z),side=s.id==='civil'||s.id==='mandai'?-1:1;// At district boundaries use the approach on the station's own street.
+ if(s.district){
+  const seg=roadSegments.find(q=>q.r.district===s.district&&q.ax===s.x&&q.az===s.z);
+  if(seg)n={...seg,px:s.x+seg.dx*12,pz:s.z+seg.dz*12}
+ }
+ let offset=n.r.width/2+n.r.walk+1.3;s.entryX=n.px+n.nx*offset*side;s.entryZ=n.pz+n.nz*offset*side;s.entryA=Math.atan2(-n.dx,-n.dz);if(s.id==="kasba")s.entryZ+=11;let safe=vergePoint(s.entryX,s.entryZ,2.65);s.entryX=safe.x;s.entryZ=safe.z;let lines=Object.entries(GEO.lines).filter(([_,l])=>l.ids.includes(s.id)).map(([id])=>id);s.lines=lines;places.push({id:'metro-'+s.id,name:s.name+' Metro',short:s.id==='civil'?'CIVIL COURT':s.id==='mandai'?'MANDAI':s.name.toUpperCase(),x:s.entryX,z:s.entryZ,kind:'metro',station:s,district:s.district||n.r.district,alias:lines.map(k=>GEO.lines[k].name).join(' ')+(s.district?.startsWith('Hinjewadi')?' Hinjewadi Hinjawadi':''),action:'Enter '+s.name+' Metro',desc:lines.map(k=>GEO.lines[k].name).join(' / ')})}
 }
 function buildMetroSurface(){
  for(const [id,l] of Object.entries(GEO.lines)){for(let i=1;i<l.ids.length;i++){let a=stById[l.ids[i-1]],b=stById[l.ids[i]];if(id==='purple'&&(l.underground.includes(a.id)||l.underground.includes(b.id)))continue;let dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),ang=Math.atan2(dx,dz);box((a.x+b.x)/2,8.3,(a.z+b.z)/2,5.8,1.15,len,'8b8e8a',ang);for(let off of [-1.45,1.45])box((a.x+b.x)/2+dz/len*off,9.48,(a.z+b.z)/2-dx/len*off,.12,.16,len,'4d5152',ang);for(let t=12;t<len;t+=29){let x=a.x+dx*t/len,z=a.z+dz*t/len;let foot=vergePoint(x,z,1.45);
@@ -90,14 +96,14 @@ function buildMetroSurface(){
   x=foot.x;z=foot.z
  }
  addFixture(x,z,1.7,1.7);box(x,0,z,1.7,8.35,1.7,'a4a5a0');box(x,7.4,z,4.8,1,2.2,'a4a5a0',ang)}}}
- for(const s of GEO.stations){let elevated=s.lines.includes('aqua')||!GEO.lines.purple.underground.includes(s.id),c=s.lines.includes('aqua')?'389bb0':'7859ad';let x=s.entryX,z=s.entryZ,a=s.entryA;box(x,.05,z,4.6,.20,5.8,'b9c1bd',a);box(x,0,z,4.6,3.7,.5,'87939a',a);for(let i=-1;i<=1;i+=2)box(x+i*2,0,z,.35,3.6,.35,'d0d2ce',a);box(x,3.4,z,5.7,.45,6,c,a);box(x,2.7,z-2.7,4.1,.75,.12,c,a);if(elevated){box(s.x,9.5,s.z,13,.4,20,'b7b9b6',a);for(let side of [-1,1]){box(s.x+side*5,9.7,s.z,.2,3.2,20,'9aa5aa',a);box(s.x+side*4,12.8,s.z,3, .35,20,'e1e4df',a)}box(s.x,13.1,s.z,13,.55,21,c,a)}
+ for(const s of GEO.stations){let elevated=s.lines.includes('pink')||s.lines.includes('aqua')||!GEO.lines.purple.underground.includes(s.id),c=s.lines.includes('pink')?'c83477':s.lines.includes('aqua')?'389bb0':'7859ad';let x=s.entryX,z=s.entryZ,a=s.entryA;box(x,.05,z,4.6,.20,5.8,'b9c1bd',a);box(x,0,z,4.6,3.7,.5,'87939a',a);for(let i=-1;i<=1;i+=2)box(x+i*2,0,z,.35,3.6,.35,'d0d2ce',a);box(x,3.4,z,5.7,.45,6,c,a);box(x,2.7,z-2.7,4.1,.75,.12,c,a);if(elevated){box(s.x,9.5,s.z,13,.4,20,'b7b9b6',a);for(let side of [-1,1]){box(s.x+side*5,9.7,s.z,.2,3.2,20,'9aa5aa',a);box(s.x+side*4,12.8,s.z,3, .35,20,'e1e4df',a)}box(s.x,13.1,s.z,13,.55,21,c,a)}
  else{for(let i=0;i<5;i++)box(x,.05+i*.14,z-1.8+i*.56,3.8,.14,.55,'b8c1bb',a);}
  }
 }
 function newTraffic(){const traffic=[];for(const r of roads){let count=Math.max(2,Math.min(32,Math.round(r.length*(r.busy>.75?.1:.044))));if(r.name==='Fergusson College Road')count=43;else if(r.busy>.74)count=Math.ceil(count*1.25);for(let i=0;i<count;i++){let dir=r.oneway?(r.name==='Jangli Maharaj Road'?-1:1):i%2?1:-1,lane=r.oneway?(i%3-1)*r.width*.27:dir*r.width*.238,type=i%15===0&&r.width>7?'bus':i%4===1?'auto':i%3!==0?'scooter':'car';traffic.push({r,p:((i+(.25+rnd()*.6))*r.length/count)%r.length,dir,lane,speed:type==='bus'?8:10+rnd()*7,type,c:['bfc6c3','6a929c','a84c42','d3af76','586d7e','263439','ae4233'][i%7],rider:['3c7a99','d1aa60','8d5350','ded3b3'][i%4]})}}return traffic;}
 function newPedestrians(){let p=[];for(const r of roads){if(r.busy<.5)continue;let n=r.name==='Fergusson College Road'?60:Math.min(49,Math.round(r.length*(r.busy>.73?.133:.083)));for(let i=0;i<n;i++){let side=i%2?1:-1;p.push({r,p:rnd()*r.length,off:side*(r.width/2+1.8+rnd()*Math.max(.4,r.walk-2.1)),dir:i%2?1:-1,speed:.75+rnd()*.6,c:['df9f4e','bd7d65','788f9f','b9b1a0','9a634c','e5c67d','646c94'][i%7]})}}return p;}
 function pedestrianPose(p){let q=roadPoint(p.r,p.p,p.off);q.a+=p.dir<0?Math.PI:0;return {...q,c:p.c}}
-function drawSurfaceTrains(player){let now=performance.now()/1000;for(const [id,l] of Object.entries(GEO.lines)){let lineSegments=[];for(let i=1;i<l.ids.length;i++){let a=stById[l.ids[i-1]],b=stById[l.ids[i]];if(id==='purple'&&(l.underground.includes(a.id)||l.underground.includes(b.id)))continue;let len=Math.hypot(b.x-a.x,b.z-a.z);lineSegments.push({a,b,len});}let total=lineSegments.reduce((a,b)=>a+b.len,0);for(let k=0;k<3;k++){let d=((now*19+k*total/3)%total+total)%total,seg=lineSegments[0];for(let s of lineSegments){seg=s;if(d<=s.len)break;d-=s.len;}let dx=(seg.b.x-seg.a.x)/seg.len,dz=(seg.b.z-seg.a.z)/seg.len,x=seg.a.x+dx*d,z=seg.a.z+dz*d;if(Math.hypot(x-player.x,z-player.z)>165)continue;let a=Math.atan2(dx,dz);for(let j=-1;j<=1;j++){let cx=x+dx*j*9,cz=z+dz*j*9;metroCoach(cx,cz,a,id==='aqua',j);}}}}
+function drawSurfaceTrains(player){let now=performance.now()/1000;for(const [id,l] of Object.entries(GEO.lines)){let lineSegments=[];for(let i=1;i<l.ids.length;i++){let a=stById[l.ids[i-1]],b=stById[l.ids[i]];if(id==='purple'&&(l.underground.includes(a.id)||l.underground.includes(b.id)))continue;let len=Math.hypot(b.x-a.x,b.z-a.z);lineSegments.push({a,b,len});}let total=lineSegments.reduce((a,b)=>a+b.len,0);for(let k=0;k<3;k++){let d=((now*19+k*total/3)%total+total)%total,seg=lineSegments[0];for(let s of lineSegments){seg=s;if(d<=s.len)break;d-=s.len;}let dx=(seg.b.x-seg.a.x)/seg.len,dz=(seg.b.z-seg.a.z)/seg.len,x=seg.a.x+dx*d,z=seg.a.z+dz*d;if(Math.hypot(x-player.x,z-player.z)>165)continue;let a=Math.atan2(dx,dz);for(let j=-1;j<=1;j++){let cx=x+dx*j*9,cz=z+dz*j*9;metroCoach(cx,cz,a,id==='pink'?'pink':id==='aqua',j);}}}}
 
 // Two low-poly skyline layers. South is +Z. Keep this background outside
 // the local street detail radius and out of the collision and routing grids.
@@ -123,6 +129,49 @@ function skyline(eye){
    const face=point(a,a[1]*.53,.95);
    const tint=color(k?'537257':'667f83');
    tri(low,end,face,shade(tint,.76));tri(face,end,g,shade(tint,.89));tri(face,g,h,shade(tint,.98+.09*Math.sin(i)))
+  }
+ }
+}
+
+// Street-side gateways share their addresses with navigation and bus arrivals.
+function regionalFronts(){
+ for(const site of regionSites){
+  const s=nearestStreet(site.x,site.z),bus=busStops[site.bus];
+  let gate;
+  outer:for(const shift of [0,4,-4,8,-8,13,-13,19,-19,26,-26])for(const side of [1,-1]){
+   const at=s.start+s.along+shift;
+   if(at<3||at>s.r.length-3)continue;
+   const p=roadPoint(s.r,at,side*(s.r.width/2+s.r.walk+.7));
+   if(pavementGap(p.x,p.z)<3||obstacle(p.x,p.z,1.3)||places.some(q=>Math.hypot(p.x-q.x,p.z-q.z)<7))continue;
+   gate={x:p.x,z:p.z,a:p.a+side*Math.PI/2};break outer
+  }
+  if(!gate)gate={x:site.x,z:site.z,a:bus.a};
+  Object.assign(site,gate,{kind:'region',district:s.r.district,short:site.name,action:'Enter '+site.name});
+  places.push(site);bus.siteId=site.id;
+  const {B,pt}=model(site.x,site.z,site.a),tone=['9c4b32','226045','17718a','275185','275185','92552e','397351'][site.region];
+  for(const i of [-1,1]){
+   B(i*2,0,0,.4,3.6,.48,'f3e3bd');let q=pt(i*2,0,0);
+   insertBlock({x:q[0],z:q[2],w:.4,d:.5,a:site.a})
+  }
+  B(0,2.98,0,4.8,.88,.68,tone);B(0,3.87,0,5,.14,.91,'ffbb53');
+  B(0,3.16,0,.17,.52,.76,'fff9dd');B(0,3.48,0,.46,.17,.76,'fff9dd');
+  junction(site.x,site.z,3,.065,'daa559');junction(site.x,site.z,2.74,.069,tone)
+ }
+ for(const r of roads)if(r.landscape){
+  for(let t=22;t<r.length-10;t+=39)for(const side of [-1,1]){
+   const {x,z,a}=roadPoint(r,t,side*29);
+   if(nearestStreet(x,z).dd<25||obstacle(x,z,10))continue;
+   if(['green','valley'].includes(r.landscape)){
+    tree(x,z,1.25);tree(x+5,z-4,.9);
+    if(r.landscape==='valley'&&side===1)junction(x,z,28,-.024,'488898');
+    else pyramid(x,-.08,z,26,6+t%12,26,'618051',7);
+    continue
+   }
+   const office=r.landscape==='campus',h=office?15+(t*7%19):8;
+   box(x,0,z,17,h,15,office?(side===1?'497589':'386177'):'98776a',a);
+   insertBlock({x,z,w:17,d:15,a});
+   for(let y=3;y<h;y+=office?4:6)box(x,y,z,17.3,.54,15.25,'c3d3d2',a);
+   box(x,h,z,17.6,.6,15.6,office?'e1e0d5':'b96044',a)
   }
  }
 }

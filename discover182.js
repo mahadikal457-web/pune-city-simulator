@@ -97,7 +97,7 @@ function context182(pr,p,v){
  let label='',fn=interact;
  if(homeDoor182())label='Enter home · FC Road shops';
  else if(p&&!guidedWork){
-  label=({temple:'Enter temple',wada:'Enter fort · ₹20',airport:'Airport terminal',mall:'Enter mall'})[p.id]||({restaurant:'Order food',food:'Order food',shop:'Browse products',metro:'Metro tickets',bus:'View bus routes',fuel:vehicle?'Refuel / charge':'Vehicle showroom',wash:vehicle?'Wash vehicle':'Vehicle showroom'})[p.kind]
+  label=({temple:'Enter temple',wada:'Enter fort · ₹20',airport:'Airport terminal',mall:'Enter mall'})[p.id]||({region:vehicle?'Park to enter':p.action,restaurant:'Order food',food:'Order food',shop:'Browse products',metro:'Metro tickets',bus:'View bus routes',fuel:vehicle?'Refuel / charge':'Vehicle showroom',wash:vehicle?'Wash vehicle':'Vehicle showroom'})[p.kind]
  }else if(!p&&!vehicle&&v&&dist(player,v)<5){label='Enter '+(v.variant||v.type);fn=enter}
  if(p&&['area-garware','area-anand'].includes(p.id))label=p.id==='area-garware'?'College office':'Enter library';if(!label)return false;
  pr.style.display='block';pr.textContent=(compact()?'':fn===enter?'E · ':'F · ')+label;pr.onclick=fn;return true
@@ -170,6 +170,7 @@ function hud182(){
  if(compact()&&!room&&!metro&&!vehicle&&!target())$('mInfo').textContent='Jobs · '+Math.round(energy)+'% energy';
 }
 const groups182={
+ 'Regions':p=>p.kind==='region',
  'Food & cafés':p=>['restaurant','food'].includes(p.kind),
  'Heritage':p=>['wada','temple','mandaiMarket','area-garware','area-shivaji'].includes(p.id),
  'Transport':p=>['bus','metro','airport'].includes(p.kind)||['area-pune','area-swargate'].includes(p.id),
@@ -213,7 +214,7 @@ function travel182(){
  app18('Travel','Select an auto destination or follow the route to a stop.',[
  ...(to?[['Auto to '+to.name,()=>book182(to)]]:[]),
  ...(to?.id==='wada'?[]:[['Auto to Shaniwar Wada',()=>book182(get('wada'))]]),
- ['Book another auto',()=>leave182(auto17)],['Bus · '+bus.name,()=>leave182(()=>setPoint(bus))],['Metro · '+rail.name,()=>leave182(()=>setPoint(rail))],
+ ['Regional routes',regionalRoutes],['Book another auto',()=>leave182(auto17)],['Bus · '+bus.name,()=>leave182(()=>setPoint(bus))],['Metro · '+rail.name,()=>leave182(()=>setPoint(rail))],
  ['Bus routes',()=>leave182(busGuide)],['Metro map',()=>leave182(()=>showMap(true))],['Stations & airport',()=>map182('Transport')],['City guide',city17]],null)
 }
 function closestTo182(p,a){return a.reduce((x,y)=>dist(p,x)<dist(p,y)?x:y)}
@@ -225,6 +226,7 @@ function transit182(p){
 }
 function place182(p){
  if(!p)return;
+ if(p.kind==='region'){$('bigMap').classList.add('hidden');return streetTrip(p)}
  const key=$('category182').value;
  $('bigMap').classList.add('hidden');
  let jobs=book18.map((j,i)=>[j,i]).filter(([j,i])=>j.path[0]===p.id&&!sim18().done.includes(i)&&(!i||j.g!==0||sim18().done.includes(i-1)));

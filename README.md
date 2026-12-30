@@ -1,6 +1,10 @@
-# Pune City Simulator V19.1
+# Pune City Simulator V19.2
 
-Extract the whole ZIP to a fresh folder. On desktop open index.html. For phone play, serve the full folder over HTTPS. If you switch folders, browsers or hosts, export your old save first and import it on the title screen. Hosted players should reopen online, verify the V19.1 title and refresh offline downloads before disconnecting.
+**Getting started** extract the entire ZIP into a fresh folder. Open index.html in a browser that can run local JavaScript files. Keep the files together. If your phone blocks local files, access the game over HTTPS. On the hosted game, Explore → Regions & offline → Offline downloads → Download Pune_Offline.html builds a portable copy on demand. The ZIP contains only the modular edition.
+
+**Hosted game** open index.html and check the V19.2 title. For offline use, go to Explore → Regions & offline → Offline downloads → Save whole game offline. Wait for the confirmation, then reopen that address in the same browser. A web host must serve the files with their correct content types. Publish all files together.
+
+**Save first** before switching copies, devices, paths or browsers. Export your existing checkpoint and import it at the new title screen. Leave your old copy intact until you have checked the new save.
 
 ## Controls
 
@@ -8,19 +12,23 @@ Extract the whole ZIP to a fresh folder. On desktop open index.html. For phone p
 - Walk with the stick or WASD. Drag the scene to orbit or tilt. Release while standing to hold the view. Moving recentres the camera. Use the mouse wheel or pinch on the scene to adjust walking distance from 2.2 to 7.5 game metres. Walls may push it closer. Use Menu → Reset camera or press 0 on foot. These changes apply to streets and regional outings. Indoor and train views retain their own controls.
 - Watch for stall names, transport and visit labels. Up to two fit on small screens and four on desktop. Amber pavement markers appear at selected food stalls and delivery points after dusk. Approach Camp Auto Stand as a citizen and press F or Use to request a ride.
 
-## City changes
+## From a city street
 
-Clearer long views, layered western and southern hills, tighter market frontages, slower local traffic and extra counters. The ridges are a scenic backdrop. Select Explore → Regions & offline for playable trails. Old-city widths are stylised. The 300 traffic slots and 56 standard parked vehicles are retained. Existing saves keep their vehicle inventory. If a changed building or stall obstructs a stored vehicle, the loader tries to move it to a clear nearby spot.
+- **Travel → Regional routes** or **Map → Regions** lets you choose from 27 entrances. Walk or drive along the marked road, or request an auto and check its fare.
+- **Bus** directs you to a shelter. Use the suggested Express or select your destination under Express · All destinations. On arrival follow the last marker to the gateway. Numbered routes 601–607 serve intermediate stops. All fares, schedules and route numbers are for gameplay.
+- **At a gateway**, park and step out if driving. Tap Use or press F. Leave the outing to return to the street by your nearest regional stop. The trek returns to Donje, its only road entrance.
+- **Explore → Regions & offline** still offers a free shuttle from home or the street. No extra data download is needed. Start at the first stop to receive the complete route reward. A later cargo stop starts with a prepared load for that portion.
+- **On a trail**, use the joystick or WASD, follow the gold markers and tap Use or press F to interact. Route guide can turn you towards an objective or lend a cycle outside the Sinhagad hike. Use Leave or E to return to the street.
 
-## Regional guide
+## Pink Line
 
-Extract the entire ZIP. On a desktop open index.html. On phones serve the folder over HTTPS, open the game and use the browser's install or Add to Home Screen action where offered. For an existing game, export the previous save before changing folders or hosts. Import the JSON at the title screen. Use a fresh folder to avoid mixing releases.
+Use Travel → Metro map and select Pink Line on small screens. At the station join the ticket queue, choose the line, destination and ticket count, pay, scan and walk to the platform. At District Court, alight and use Change line to return to the ticket office for Aqua, Purple or Pink. Nearby offers a walking route. At Hinjawadi station the exit leads to Hinjewadi IT Park Road.
 
-## Start an outing
+The 23-stop playable route follows the [PMRDA project](https://www.pmrda.gov.in/en/pune-metro-line-3/) and [PIB route diagram, page 7](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/feb/doc2026225803401.pdf#page=7). The simulation uses landmark names, compressed roads, approximate positions and fictional operations. It does not report current passenger service.
 
-Open Explore → Regions & offline in the flat or on foot in the city. Jobs → Regional jobs & trails opens the same directory. Choose a route and its first stop. A free shuttle takes you there. Walk with the joystick or WASD. Turn towards the direction arrow and follow the gold markers. Use or F interacts nearby. Route guide can face the next objective or lend you a bicycle outside the Sinhagad hike. Dismount inside the guide. Leave or E returns to your original city street position.
+## Regional activities
 
-These are compressed, separately loaded scenic routes. Stop order and distance are gameplay choices. This is not a navigation map. Existing city roads, buses, autos and metro remain in the city. Regional paths support walking and cycling. The regional scenes use daylight and the lightweight renderer. Festival graphics are excluded.
+The road network is continuous to the gates. Scenic outings use their own terrain and walking or cycling controls. Cars and public vehicles stay in the street scene.
 
 | Outing | Activity |
 | --- | --- |
@@ -34,13 +42,13 @@ These are compressed, separately loaded scenic routes. Stop order and distance a
 
 For a full office route, start at its first stop. Later stops also offer a standalone shift. Remember the number issued at reception, enter the lobby, work through the exceptions at the computer and report to the team lead. Three shifts earn Associate and six earn Lead. Check messages for pay history. A completed regional circuit earns ₹180 on first completion and ₹45 on repeats, plus XP. Office wages are separate.
 
-V19.1 uses pune.save. Route badges, wildlife stamps, staff ID status, shift count and earnings persist. Leaving, switching or reloading ends the current outing. A save made on a route resumes on the city street. Browser storage is local.
+V19.2 uses pune.save. Route badges, wildlife stamps, staff ID status, shift count and earnings persist. Leaving, switching or reloading ends the current outing. A save made on a route resumes on the city street. Browser storage is local.
 
-## Offline play
+## Installation notes
 
-The ZIP already contains every pack. Preserve the zones folder. On HTTPS or localhost, use Regions & offline → Offline downloads. Pick a region to save the city plus that region, or Download all for the whole game. Wait for completion before disconnecting and reopen the same address. Use Remove to clear the persistent copy of one pack. Clearing site data may erase offline content and saves.
+Keep the web build together, including all earlier asset bundles and the lazy room and metro scripts. The seven grids reside in regions19.js. Only the two most recently loaded grids are kept expanded. No separate zones folder is needed. Clearing site data may remove saves and offline copies. Browser storage and downloaded HTML copies are independent.
 
-City proximity triggers small background terrain requests near selected transit points. Choosing a region loads any missing pack. The game keeps two recently loaded terrain datasets in memory plus the active scene. Only explicitly saved regions are guaranteed by the offline worker, subject to browser storage limits. Deploy future builds with fresh cache names.
+For maintenance, edit the source modules and run `python build_offline.py` in the extracted directory to regenerate the portable HTML. Change the service worker cache version for new deployments.
 
 ## Visual sources
 

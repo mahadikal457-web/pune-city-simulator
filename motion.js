@@ -57,7 +57,7 @@ function labelStreet(m,close){
   const stall=p.kind==='municipal',shop=p.id.startsWith('biz-');
   const food=p.kind==='food'||stall&&/tea|fruit|snack|chai|pav/i.test(p.name);
   const transit=p.kind==='bus'||p.kind==='metro'||p.id==='auto';
-  const landmark=['visit','airport','mall'].includes(p.kind);
+  const landmark=['region','visit','airport','mall'].includes(p.kind);
   const limit=goal?130:hook?46:landmark?(small?55:80):p.kind==='metro'?(small?40:60):
    transit?(small?30:42):food?(small?24:42):shop?(small?16:25):stall?(small?13:21):16;
   if(range>limit)continue;

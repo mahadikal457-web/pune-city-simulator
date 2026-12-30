@@ -22,6 +22,7 @@ function init14(){
  };
  window.loadHeritage16=()=>{
   if(image.src||window.pending16)return;
+  if(window.singleFile&&window.atlas15){image.src=window.atlas15;window.atlas15=null;return}
   window.pending16=true;
   const script=document.createElement('script');script.src='heritage16.js';
   script.onload=()=>{image.src=window.atlas15;window.atlas15=null};

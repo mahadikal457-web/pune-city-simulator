@@ -6,11 +6,12 @@ function keysReset(){if(typeof innerWidth!=='undefined')resetTouch();for(const k
 function exitMetro(){if(!metro)return;if(metro.mode==='train'){toast('Wait for the train to stop or press F at a station.');return;}const refund=metro.ticket&&!metro.scanned;
  if(refund){if(metro.ticket.card)life.city.rides+=metro.ticket.n;else money+=10*metro.ticket.n}
  stop183();const s=metro.station;stationContext='metro-'+s.id;player.x=s.entryX+Math.sin(s.entryA)*5.8;player.z=s.entryZ+Math.cos(s.entryA)*5.8;player.a=s.entryA;player.speed=0;
- if(!footClear(player.x,player.z,null,true)){
+ const clearExit=(x,z)=>pavementGap(x,z)>.55&&footClear(x,z,null,true);
+ if(!clearExit(player.x,player.z)){
   const {x,z}=player;
   for(let i=1;i<=80;i++){
    let q={x:x+.125*i*Math.sin(i*2.4),z:z+.125*i*Math.cos(i*2.4),a:s.entryA};
-   if(footClear(q.x,q.z,null,true)){Object.assign(player,q);break}
+   if(clearExit(q.x,q.z)){Object.assign(player,q);break}
   }
  }
  metro=null;cam=0;
@@ -20,13 +21,13 @@ function exitMetro(){if(!metro)return;if(metro.mode==='train'){toast('Wait for t
 function metroInteract(){if(!metro)return;if(metro.mode==='train'){if(metro.state==='open'){metroAlight();return;}metro.leaveNext=!metro.leaveNext;
  if(metro.leaveNext){metro.seated=false;metro.doorView=false;metro.walk={x:0,z:0,a:-Math.PI/2,speed:0}}
  toast(metro.leaveNext?'Getting off when doors open':'Staying on board');updateMetroHUD();return;}railAction183();}
-function openMetroChooser(){if(!metro||metro.mode!=='station'||metro.q183!==4||metro.ticket)return;keysReset();let chooser=$('metroChooser'),tabs=$('metroLineTabs'),options=$('metroDest');chooser.classList.remove('hidden');tabs.replaceChildren();options.replaceChildren();$('metroStationTitle').textContent=metro.station.name;for(const id of metro.station.lines){const b=document.createElement('button');b.textContent=GEO.lines[id].name+' · '+metroLevel(metro.station,id);b.className=id===metro.line?'line-active '+id:id;b.onclick=()=>{metro.line=id;openMetroChooser();};tabs.append(b);}
- let l=GEO.lines[metro.line],start=l.ids.indexOf(metro.station.id);for(let i=0;i<l.ids.length;i++){if(i===start)continue;let opt=document.createElement('option');opt.value=i;let st=stById[l.ids[i]];opt.textContent=st.name+(st.id==='civil'?' • interchange':'')+' · '+Math.abs(i-start)+' stop'+(Math.abs(i-start)>1?'s':'');options.append(opt);}
+function openMetroChooser(){if(!metro||metro.mode!=='station'||metro.q183!==4||metro.ticket)return;keysReset();let chooser=$('metroChooser'),tabs=$('metroLineTabs'),options=$('metroDest');chooser.classList.remove('hidden');tabs.replaceChildren();options.replaceChildren();$('metroStationTitle').textContent=metro.station.name;for(const id of metro.station.lines){const b=document.createElement('button');b.textContent=GEO.lines[id].name;b.title=metroLevel(metro.station,id);b.className=id===metro.line?'line-active '+id:id;b.onclick=()=>{metro.line=id;openMetroChooser();};tabs.append(b);}
+ let l=GEO.lines[metro.line],start=l.ids.indexOf(metro.station.id);for(let i=0;i<l.ids.length;i++){if(i===start)continue;let opt=document.createElement('option');opt.value=i;let st=stById[l.ids[i]];opt.textContent=st.name+(st.lines.length>1?' • interchange':'')+' · '+Math.abs(i-start)+' stop'+(Math.abs(i-start)>1?'s':'');options.append(opt);}
  $('metroPlatformText').textContent=metroLevel(metro.station,metro.line)+' platform · Choose destination and board. Fare ₹10 (game fare).';
  deskRail183();
 
 }
-function metroAlight(){if(!metro||metro.mode!=='train'||metro.state!=='open')return;let s=stById[GEO.lines[metro.line].ids[metro.index]];metro.mode='station';metro.leaveNext=false;metro.station=s;metro.walk={x:0,z:-9,a:Math.PI,speed:0};metro.ticket=false;metro.travel183=null;metro.q183=0;metro.alighted=true;metro.scanned=false;metro.seated=false;$('seat').hidden=true;player.x=s.entryX;player.z=s.entryZ;player.speed=0;keysReset();updateMetroHUD();toast('Alighted at '+s.name+(s.id==='civil'?' · Change lines here.':''));}
+function metroAlight(){if(!metro||metro.mode!=='train'||metro.state!=='open')return;let s=stById[GEO.lines[metro.line].ids[metro.index]];metro.mode='station';metro.leaveNext=false;metro.station=s;metro.walk={x:0,z:-9,a:Math.PI,speed:0};metro.ticket=false;metro.travel183=null;metro.q183=0;metro.alighted=true;metro.scanned=false;metro.seated=false;$('seat').hidden=true;player.x=s.entryX;player.z=s.entryZ;player.speed=0;keysReset();updateMetroHUD();toast('Alighted at '+s.name+(s.lines.length>1?' · Change lines here.':''));}
 function commuters(dt=0){
  // Two sets of pedestrian lanes leave a central walkway and the gate approaches clear.
  const walkers=metro.walkers??=Array.from({length:6},(_,i)=>({
@@ -94,7 +95,7 @@ function updateMetroHUD(){
  $('street').textContent=s.name;$('travel').textContent=train?(m.seated?'Seated · C to stand':'Standing · C to sit'):'Concourse · E to exit';
  $('speed').textContent=train?Math.round(68*4*m.ride*(1-m.ride)):Math.round(Math.abs(m.walk.speed)*3.6);
  $('mode').textContent=train?'METRO':'ON FOOT';$('metroLineName').textContent=l.name+' · '+level;$('metroLineName').style.color=l.color;
- $('metroNow').textContent=status;$('metroInfo').textContent=train?(m.index===m.destination?'Destination reached · Exit when doors open.':'To '+stById[l.ids[m.destination]].name+' · '+Math.abs(m.destination-m.index)+(Math.abs(m.destination-m.index)===1?' stop left':' stops left')):s.id==='civil'?'Interchange · Aqua above, Purple below':'Use the staffed counter before entering.';
+ $('metroPanel').style.borderTopColor=l.color;$('metroNow').textContent=status;$('metroInfo').textContent=train?(m.index===m.destination?'Destination reached · Exit when doors open.':'To '+stById[l.ids[m.destination]].name+' · '+Math.abs(m.destination-m.index)+(Math.abs(m.destination-m.index)===1?' stop left':' stops left')):s.id==='civil'?'Interchange · Pink, Aqua & Purple':'Use the staffed counter before entering.';
  for(let id of ['next17','dest17'])$(id).hidden=!train||m.index===m.destination;
  $('next17').onclick=()=>skip17(false);$('dest17').onclick=()=>skip17(true);
  $('nearby9').hidden=train;$('nearby9').onclick=()=>localMenu(s);

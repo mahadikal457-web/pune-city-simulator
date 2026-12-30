@@ -20,3 +20,31 @@
 #workDialog.phone18 #workActions>button{min-height:44px}
 #workDialog.grid18 #workActions>button:not(:first-child){min-height:74px}
 @media(max-width:365px){#workDialog.grid18 #workActions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#metroLineTabs button{min-width:0;padding:9px 4px;white-space:normal;line-height:1.2}
+#metroLineTabs .line-active.pink{border:2px solid #ff86b5;background:#642644;color:white}
+@media(max-width:600px),(max-height:480px){
+ #metroChooser .rowbuttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #metroChooser .rowbuttons button{width:100%;padding:9px 4px;overflow-wrap:normal;min-height:42px}
+ #metroChooser #metroBoard{grid-column:1/-1}
+}
+
+/* A scrollable line diagram keeps individual stations large enough to tap. */
+#railMap{display:none}
+@media(max-width:960px),(max-height:560px){
+ #bigMap.network #mapLarge{display:none}
+ #bigMap.network #railMap{display:flex;flex-direction:column;min-height:0;min-width:0;grid-column:1;grid-row:2}
+ #railMap nav{display:flex;gap:5px;padding-bottom:6px}
+ #railMap nav button{flex:1;min-height:40px;color:var(--rail);font-weight:700}
+ #railMap nav button[aria-pressed=true]{background:var(--rail);color:#101f24}
+ #railMap>div{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+ #bigMap #railMap>div button{position:relative;display:block;width:100%;min-height:44px;border:none;border-radius:0;border-bottom:1px solid #ffffff18;background:linear-gradient(to right,transparent 14px,var(--rail) 14px 17px,transparent 17px);padding:8px 6px 8px 34px;text-align:left;font-size:14px}
+ #railMap>div button:before{content:'';position:absolute;left:9px;top:calc(50% - 7px);border:3px solid var(--rail);background:#142e39;width:7px;height:7px;border-radius:50%}
+ #railMap small{display:block;color:var(--rail);margin-top:3px}
+}
+@media(max-width:570px) and (orientation:landscape){
+ .compact #bigMap.network{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,34%);grid-template-rows:auto minmax(0,1fr)}
+ .compact #bigMap.network aside{grid-column:2;grid-row:2;min-height:0}
+ .compact #bigMap.network .route-list{max-height:none}
+ .compact #bigMap.network #placeSearch{width:100%;min-width:0}
+}

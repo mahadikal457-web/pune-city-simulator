@@ -38,12 +38,12 @@ function guide(){
   t-=l;travelled+=l;if(travelled>60)break
  }
 }
-function setPoint(p){waypoint=p;recalcPath();$('bigMap').classList.add('hidden');toast(p?'Route set · '+p.name:(target()?'Following active task':'Route cleared'));updateHUD()}
+function setPoint(p){regionalBusPlan=null;waypoint=p;recalcPath();$('bigMap').classList.add('hidden');toast(p?'Route set · '+p.name:(target()?'Following active task':'Route cleared'));updateHUD()}
 function drawMap(c){
  let large=c.id==='mapLarge';
  if(large){
   const aspect=c.clientHeight?c.clientWidth/c.clientHeight:1.69;
-  c.width=1000;c.height=fullMap?590:Math.max(390,Math.min(1120,Math.round(1000/aspect)));
+  c.width=1000;c.height=fullMap?790:Math.max(390,Math.min(1120,Math.round(1000/aspect)));
  }
  if(large&&fullMap){drawRail(c);return}
  const g=c.getContext('2d'),w=c.width,h=c.height,scale=large?1.72*zoom:3.38;
@@ -75,7 +75,7 @@ function drawMap(c){
  let dest=target();const sorted=places.filter(p=>(p.kind!=="municipal"||large&&zoom>=1.8)&&canInteract(p)&&(!large||filter182(p))&&(!p.id.startsWith("biz-")||p===dest||dist(player,p)<(large?43:18))).sort((a,b)=>Number(b===dest)-Number(a===dest)||Number(a.kind==='metro')-Number(b.kind==='metro')||dist(player,a)-dist(player,b));
  for(let p of sorted){
   let x=X(p.x),y=Z(p.z);if(x<0||x>w||y<0||y>h)continue;
-  const station=p.kind==='metro',highlight=p===dest,cl=highlight?'#ffd063':station?(p.station.lines.includes('aqua')?'#50d8dd':'#cbabff'):p.kind==='food'?'#ff9563':'#d1e6b2';
+  const station=p.kind==='metro',highlight=p===dest,cl=highlight?'#ffd063':station?(p.station.lines.includes('pink')?'#ff79ab':p.station.lines.includes('aqua')?'#50d8dd':'#cbabff'):p.kind==='food'?'#ff9563':'#d1e6b2';
   if(!large&&!highlight){
    if(Math.hypot(x-w/2,y-h/2)<32||p.kind==='municipal'||p.kind==='police')continue;
    if(pts.some(a=>Math.hypot(x-a.x,y-a.y)<37))continue;
@@ -93,15 +93,15 @@ function drawMap(c){
 function drawRail(c){
  let g=c.getContext('2d');c.clickPts=[];g.fillStyle='#152c33';g.fillRect(0,0,c.width,c.height);
  for(const [k,l] of Object.entries(GEO.lines)){
-  let left=k==='aqua',x=left?56:548;
+  let x=24+Object.keys(GEO.lines).indexOf(k)*332;
   g.fillStyle=l.color;g.font='800 20px system-ui';g.textAlign='left';g.fillText(l.name.toUpperCase(),x-12,34);
   for(let i=0;i<l.ids.length;i++){
-   let st=stById[l.ids[i]],y=54+i*30+(left?60:0),active=st.id===metro?.station?.id||target()?.station===st,transfer=st.id==='civil';
+   let st=stById[l.ids[i]],y=66+i*31,active=st.id===metro?.station?.id||target()?.station===st,transfer=st.lines.length>1;
    if(i){g.strokeStyle=l.color;g.setLineDash(l.underground.includes(st.id)?[5,4]:[]);g.lineWidth=4;g.beginPath();g.moveTo(x,y-32);g.lineTo(x,y);g.stroke();g.setLineDash([])}
-   if(transfer){g.fillStyle='#375053';g.fillRect(x+12,y-16,418,31)}
+   if(transfer){g.fillStyle='#375053';g.fillRect(x+12,y-16,286,31)}
    g.fillStyle=active?'#ffcd5c':transfer?'#ffffff':l.color;g.beginPath();g.arc(x,y,transfer?9:6,0,Math.PI*2);g.fill();
-   g.font=(active||transfer?'bold ':'')+'18px system-ui';g.fillStyle=active?'#ffcd5c':'#f1f4f0';g.fillText(transfer?'Civil Court · Change lines':st.name,x+20,y+6);
-   c.clickPts.push({x,y,rect:[x+5,y,415],p:get('metro-'+st.id)})
+   g.font=(active||transfer?'bold ':'')+'18px system-ui';g.fillStyle=active?'#ffcd5c':'#f1f4f0';g.fillText(transfer?(st.id==='civil'?'District Court':'Shivajinagar')+' · Change lines':st.name,x+20,y+6,273);
+   c.clickPts.push({x,y,rect:[x+5,y,290],p:get('metro-'+st.id)})
   }
  }
 }
@@ -111,8 +111,34 @@ function selectMap(c,e){
  const f=c.clickPts?.find(t=>Math.hypot(t.x-x,t.y-y)<11)||c.clickPts?.find(t=>t.rect&&x>=t.rect[0]&&x<t.rect[0]+t.rect[2]&&Math.abs(y-t.rect[1])<14);
  if(f)place182(f.p);else if(c.id==='map')showMap()
 }
+let selectedRail='pink';
+function railList(){
+ const panel=$('railMap'),tabs=panel.firstElementChild,stops=panel.lastElementChild;
+ tabs.replaceChildren();stops.replaceChildren();
+ for(const [key,line] of Object.entries(GEO.lines)){
+  const tab=document.createElement('button');
+  tab.textContent=line.name;tab.style.setProperty('--rail',line.color);
+  tab.setAttribute('aria-pressed',String(selectedRail===key));
+  tab.onclick=()=>{selectedRail=key;railList()};tabs.append(tab)
+ }
+ const line=GEO.lines[selectedRail];
+ stops.style.setProperty('--rail',line.color);
+ line.ids.forEach((id,i)=>{
+  const st=stById[id],b=document.createElement('button');
+  b.textContent=(i+1)+'  ·  '+st.name;
+  b.onclick=()=>place182(get('metro-'+id));
+  if(st.lines.length>1){
+   const note=document.createElement('small');
+   note.textContent='Change for '+st.lines.filter(k=>k!==selectedRail).map(k=>GEO.lines[k].name).join(' / ');b.append(note)
+  }
+  stops.append(b)
+ });
+ stops.scrollTop=0
+}
 function refreshRoutes(){
  let network=fullMap,query=$('placeSearch').value.toLowerCase().trim();
+ $('bigMap').classList.toggle('network',network);$('category182').hidden=network;
+ if(network)railList();
  $('routes').replaceChildren();$('mapScope').textContent=network?'Show streets':'Show Metro';$('zoomTools').hidden=network;
  const list=places.filter(p=>canInteract(p)&&filter182(p)&&(!network||p.kind==='metro')&&(p.name+' '+p.district+' '+p.kind+' '+(p.alias||'')).toLowerCase().includes(query)).sort((a,b)=>dist(player,a)-dist(player,b));
  for(const p of list.slice(0,120)){let b=document.createElement('button');b.textContent=p.name+' · '+Math.round(dist(player,p))+' m';b.onclick=()=>place182(p);$('routes').append(b)}

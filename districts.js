@@ -19,6 +19,11 @@ function board9(i,x,y,z,w,h,a=0){
 const areaLots=[];
 function neighbourhoods(special){
  for(let [i,st] of GEO.stations.entries()){
+  if(st.district){
+   const d=p=>Math.hypot(p.x-st.x,p.z-st.z);
+   const site=regionSites.reduce((a,b)=>d(a)<d(b)?a:b);
+   st.local=site.id;localStops[st.id]=[d(site)<95?site.name:st.district,'region'];continue
+  }
   let [name,kind]=localStops[st.id];st.local=kind;
   if(['mall','temple','wada','fc'].includes(kind))continue;
   const n=nearestStreet(st.x,st.z);
