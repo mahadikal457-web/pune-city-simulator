@@ -1,7 +1,7 @@
 // Playable station and train interiors. Timings/fares and architecture are game-scale approximations.
 let metro=null;
 function metroLevel(st,line){return line==='purple'&&GEO.lines.purple.underground.includes(st.id)?'Underground':'Elevated'}
-function enterMetro(st){if(vehicle){toast('Park and exit your vehicle before entering the metro.');return;}releaseRide();document.body.classList.add('rail');metro={mode:'station',station:st,line:st.lines[0],walk:{x:0,z:13,a:0,speed:0},ticket:false};player.speed=0;waypoint=null;cam=0;keysReset();$('metroPanel').classList.remove('hidden');$('metroChooser').classList.add('hidden');updateMetroHUD();toast('Ticket office on left · Join the queue.');}
+function enterMetro(st){if(vehicle){toast('Park and exit your vehicle before entering the metro.');return;}releaseRide();document.body.classList.add('rail');metro={mode:'station',station:st,line:railLeg(st)?.line||st.lines[0],walk:{x:0,z:13,a:0,speed:0},ticket:false};player.speed=0;waypoint=null;cam=0;keysReset();$('metroPanel').classList.remove('hidden');$('metroChooser').classList.add('hidden');updateMetroHUD();toast('Ticket office on left · Join the queue.');}
 function keysReset(){if(typeof innerWidth!=='undefined')resetTouch();for(const k in keys)keys[k]=false;}
 function exitMetro(){if(!metro)return;if(metro.mode==='train'){toast('Wait for the train to stop or press F at a station.');return;}const refund=metro.ticket&&!metro.scanned;
  if(refund){if(metro.ticket.card)life.city.rides+=metro.ticket.n;else money+=10*metro.ticket.n}
@@ -17,17 +17,19 @@ function exitMetro(){if(!metro)return;if(metro.mode==='train'){toast('Wait for t
  metro=null;cam=0;
  const street=nearestStreet(player.x,player.z);
  player.a+=Math.PI+Math.sign(Math.cos(player.a)*(street.px-player.x)-Math.sin(player.a)*(street.pz-player.z))*.36;
- document.body.classList.remove('rail');$('metroSign').classList.add('hidden');$('metroPanel').classList.add('hidden');$('metroChooser').classList.add('hidden');keysReset();updateHUD();toast((refund?'Unscanned ticket refunded · ':'')+s.name+' · Nearby · '+localStops[s.id][0]);}
+ document.body.classList.remove('rail');$('metroSign').classList.add('hidden');$('metroPanel').classList.add('hidden');$('metroChooser').classList.add('hidden');keysReset();updateHUD();if(plannedRail){const dest=plannedRail.dest;setPoint(dest);return}toast((refund?'Unscanned ticket refunded · ':'')+s.name+' · Nearby · '+localStops[s.id][0]);}
 function metroInteract(){if(!metro)return;if(metro.mode==='train'){if(metro.state==='open'){metroAlight();return;}metro.leaveNext=!metro.leaveNext;
  if(metro.leaveNext){metro.seated=false;metro.doorView=false;metro.walk={x:0,z:0,a:-Math.PI/2,speed:0}}
  toast(metro.leaveNext?'Getting off when doors open':'Staying on board');updateMetroHUD();return;}railAction183();}
 function openMetroChooser(){if(!metro||metro.mode!=='station'||metro.q183!==4||metro.ticket)return;keysReset();let chooser=$('metroChooser'),tabs=$('metroLineTabs'),options=$('metroDest');chooser.classList.remove('hidden');tabs.replaceChildren();options.replaceChildren();$('metroStationTitle').textContent=metro.station.name;for(const id of metro.station.lines){const b=document.createElement('button');b.textContent=GEO.lines[id].name;b.title=metroLevel(metro.station,id);b.className=id===metro.line?'line-active '+id:id;b.onclick=()=>{metro.line=id;openMetroChooser();};tabs.append(b);}
  let l=GEO.lines[metro.line],start=l.ids.indexOf(metro.station.id);for(let i=0;i<l.ids.length;i++){if(i===start)continue;let opt=document.createElement('option');opt.value=i;let st=stById[l.ids[i]];opt.textContent=st.name+(st.lines.length>1?' • interchange':'')+' · '+Math.abs(i-start)+' stop'+(Math.abs(i-start)>1?'s':'');options.append(opt);}
  $('metroPlatformText').textContent=metroLevel(metro.station,metro.line)+' platform · Choose destination and board. Fare ₹10 (game fare).';
+ const leg=railLeg(metro.station);
+ if(leg&&leg.line===metro.line)options.value=String(l.ids.indexOf(leg.stop));
  deskRail183();
 
 }
-function metroAlight(){if(!metro||metro.mode!=='train'||metro.state!=='open')return;let s=stById[GEO.lines[metro.line].ids[metro.index]];metro.mode='station';metro.leaveNext=false;metro.station=s;metro.walk={x:0,z:-9,a:Math.PI,speed:0};metro.ticket=false;metro.travel183=null;metro.q183=0;metro.alighted=true;metro.scanned=false;metro.seated=false;$('seat').hidden=true;player.x=s.entryX;player.z=s.entryZ;player.speed=0;keysReset();updateMetroHUD();toast('Alighted at '+s.name+(s.lines.length>1?' · Change lines here.':''));}
+function metroAlight(){if(!metro||metro.mode!=='train'||metro.state!=='open')return;let s=stById[GEO.lines[metro.line].ids[metro.index]];metro.mode='station';metro.leaveNext=false;metro.station=s;metro.line=railLeg(s)?.line||metro.line;metro.walk={x:0,z:-9,a:Math.PI,speed:0};metro.ticket=false;metro.travel183=null;metro.q183=0;metro.alighted=true;metro.scanned=false;metro.seated=false;$('seat').hidden=true;player.x=s.entryX;player.z=s.entryZ;player.speed=0;keysReset();updateMetroHUD();toast('Alighted at '+s.name+(s.lines.length>1?' · Change lines here.':''));}
 function commuters(dt=0){
  // Two sets of pedestrian lanes leave a central walkway and the gate approaches clear.
  const walkers=metro.walkers??=Array.from({length:6},(_,i)=>({

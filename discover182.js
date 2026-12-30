@@ -12,7 +12,7 @@ const paths182={
  Challenges:'M6 3h12v6a6 6 0 0 1-12 0ZM6 6H2q0 6 5 6m11-6h4q0 6-5 6M12 15v6m-5 0h10',
  More:'M6 8l6 6 6-6'
 };
-function icon182(n){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths182[n]+'"/></svg>'}
+function icon182(n){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths182[n==='Places'?'Explore':n]+'"/></svg>'}
 const levelsList182=['New to Pune','Pune Explorer','Local Citizen','Working Professional','Street Smart','Business Owner','Pune Influencer','City Expert','Pune Legend','Assal Punekar'];
 const thresholds182=[0,50,125,220,360,540,800,1150,1650,2400];
 function level182(){return thresholds182.filter(t=>sim18().xp>=t).length}
@@ -79,7 +79,7 @@ function tutorial182(){
  app18('Your first day · '+s.lessons.length+'/8','Begin with the bed, wardrobe and kitchen. Tap a task for help.',[
  ['Skip tutorial',skip182],...lessons182.map(([n,v,h],i)=>[(s.lessons.includes(i)?'✓ ':'')+n+' · ₹'+v,()=>app18(n,h,[[i<3?'Home':i===3?'Open phone':i===4?'Leave apartment':i===7?'Jobs':'Travel',i<3?property18:i===3?phone18:i===4?()=>{if(room?.hub==='home')exitClub()}:i===7?jobs18:travel182]],tutorial182)])],null)
 }
-function skip182(){sim18().tutorial=false;toast('Free to explore · Resume the guide in Explore')}
+function skip182(){sim18().tutorial=false;toast('Free to explore · Resume in Phone · Activities')}
 function approach182(dt){
  if(life.meal||paused())return false;
  const u=hallNear(),i=room.units.indexOf(u);
@@ -136,18 +136,18 @@ function install182(){
  document.body.append(nav,status);
  const mini=document.createElement('canvas');mini.id='mini182';mini.width=mini.height=300;mini.onclick=()=>map182('');mini.title='Open map';document.body.append(mini);
  const settings=document.createElement('button');settings.id='settings182';settings.textContent='Settings';settings.onclick=()=>$('device').click();document.querySelector('.stats').append(settings);
- for(let [n,f] of [['Phone',phone18],['Jobs',jobs18],['Travel',travel182],['Explore',explore182],['Map',()=>map182('')],['More',()=>{nav.classList.toggle('fold182');$('quickMore').querySelector('span').textContent=nav.classList.contains('fold182')?'Show':'Hide'}]]){
+ for(let [n,f] of [['Phone',phone18],['Jobs',jobs18],['Travel',travel182],['Places',()=>placesGuide()],['Map',()=>map182('')],['More',()=>{nav.classList.toggle('fold182');$('quickMore').querySelector('span').textContent=nav.classList.contains('fold182')?'Show':'Hide'}]]){
   let b=document.createElement('button');b.id='quick'+n;b.innerHTML=icon182(n)+'<span>'+n+'</span>';b.onclick=f;nav.append(b);if(n==='More')b.querySelector('span').textContent='Hide'
  }
  $('skip182').onclick=skip182;
  $('goal182').onclick=()=>room?.wild19?guide19():current18()?brief18():sim18().tutorial?tutorial182():levels182();
  for(const name of ['All places',...Object.keys(groups182)])$('category182').add(new Option(name,name==='All places'?'':name));
- $('category182').onchange=refreshRoutes;
+ $('category182').onchange=()=>{refreshRoutes();if($('category182').value==='Regions')allPune()};
  $('roleBtn').addEventListener('click',()=>document.body.classList.remove('live182'));
  $('resume').addEventListener('click',()=>updateHUD());
  $('mapBtn').onclick=$('mMap').onclick=()=>map182('');
 }
-function settings182(){app18('Settings','Graphics, sound and touch controls',[['Display & controls',v16.options],['Sound & music',cityAudio.options]],null)}
+function settings182(){app18('Settings','Graphics, sound and touch controls',[['Storage · Offline play',downloads19],['Display & controls',v16.options],['Sound & music',cityAudio.options]],null)}
 function help182(){app18('How to play','Life Mode starts inside your flat. Walk up to furniture to use it. Outside, tap a nearby action or press F. Enter or leave vehicles with E.\n\nWalk with the stick or WASD. Swipe to look around. Pinch or scroll to zoom. Use Reset camera in Menu or press 0. While driving, slide left or right to steer and use Gas or Brake. Jobs opens every mission. Use Explore for activities and Travel for rides.',[['Touch & graphics',v16.options],['Sound',cityAudio.options]],null)}
 function hud182(){
  if(!playing||!$('dock182'))return;document.body.classList.toggle('scene183',!!room?.scene183);
@@ -162,7 +162,7 @@ function hud182(){
   let a=Math.atan2(player.x-p.x,player.z-p.z)-player.a;
   name=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(a*4/Math.PI)%8+8)%8]+' '+Math.round(navDistance)+' m · '+(j&&goal18()===waypoint?j.name:waypoint.name)
  }
- if(room?.wild19){goal.textContent=room.names[room.j]+' · '+hint19();$('skip182').hidden=true;return}goal.textContent=(s.tutorial&&!j?(s.lessons.length+1)+'/8':'Lv '+l)+'   '+name;
+ if(room?.wild19){goal.textContent=(room.finished?'':(room.name===room.names[room.j]?'':'Next · ')+room.names[room.j]+' · ')+hint19();$('skip182').hidden=true;return}goal.textContent=(s.tutorial&&!j?(s.lessons.length+1)+'/8':'Lv '+l)+'   '+name;
  const mini=$('mini182');
  if(compact()&&!room&&!metro&&!ride&&!paused()&&!mini.hidden&&performance.now()-(mini.at||0)>550){
   mini.at=performance.now();drawMap(mini)
@@ -188,13 +188,13 @@ function origin182(){return room?.parent?.returnPoint||room?.returnPoint||player
 function leave182(fn){
  if(metro)return toast('Exit the station first');
  if(room){
-  if(room.hub!=='home')return toast('Leave this building first');
+  if(room.hub!=='home'&&!room.wild19)return toast('Leave this building first');
   exitClub();if(room)return
  }
  fn()
 }
-function map182(key){if(room?.wild19)return guide19();
- leave182(()=>{showMap(false);$('category182').value=key;refreshRoutes()})
+function map182(key){if(room?.wild19)return placesGuide();
+ leave182(()=>{showMap(false);$('category182').value=key;refreshRoutes();if(key==='Regions')allPune()})
 }
 function book182(p){
  leave182(()=>{
@@ -214,7 +214,7 @@ function travel182(){
  app18('Travel','Select an auto destination or follow the route to a stop.',[
  ...(to?[['Auto to '+to.name,()=>book182(to)]]:[]),
  ...(to?.id==='wada'?[]:[['Auto to Shaniwar Wada',()=>book182(get('wada'))]]),
- ['Regional routes',regionalRoutes],['Book another auto',()=>leave182(auto17)],['Bus · '+bus.name,()=>leave182(()=>setPoint(bus))],['Metro · '+rail.name,()=>leave182(()=>setPoint(rail))],
+ ['Places · Choose destination',placesGuide],['Book another auto',()=>leave182(auto17)],['Bus · '+bus.name,()=>leave182(()=>setPoint(bus))],['Metro · '+rail.name,()=>leave182(()=>setPoint(rail))],
  ['Bus routes',()=>leave182(busGuide)],['Metro map',()=>leave182(()=>showMap(true))],['Stations & airport',()=>map182('Transport')],['City guide',city17]],null)
 }
 function closestTo182(p,a){return a.reduce((x,y)=>dist(p,x)<dist(p,y)?x:y)}
@@ -240,7 +240,7 @@ function places184(){
 }
 function explore182(){if(room?.wild19)return guide19();
  app18('Explore Pune','What would you like to do?',[
- ['Continue story',continue184],['Regions & offline',regions19],['Interactive visits',visits183],['Jobs',jobs18],['Home',property18],['Travel',travel182],
+ ['Continue story',continue184],['Places',placesGuide],['Interactive visits',visits183],['Jobs',jobs18],['Home',property18],['Travel',travel182],
  ['Places by category',places184],['Levels & achievements',levels182],['Replay intro',()=>intro183(0)],['Controls & sound',settings182],
  ...(sim18().lessons.length<8?[[sim18().tutorial?'First-day guide':'Resume first-day guide',()=>{sim18().tutorial=true;tutorial182()}]]:[])],null)
 }

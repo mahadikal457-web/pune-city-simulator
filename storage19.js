@@ -70,7 +70,7 @@ async function offlineCopy(){
 }
 async function saveOffline(){
  const status=msg=>{
-  if(!paused())app18('Offline play',msg,[['Back to downloads',downloads19],['Choose a region',regions19]],null);
+  if(!paused())app18('Offline play',msg,[['Back to downloads',downloads19],['Settings',settings182]],null);
   else toast(msg)
  };
  toast('Saving city, interiors and all seven regions…');
@@ -85,7 +85,7 @@ async function saveOffline(){
 }
 function downloads19(){
  const text='All 7 regions are included. Start any route now. ';
- if(disk19)return app18('Offline ready',text+(window.singleFile?'This copy works by itself.':'Keep index.html and the extracted game files together.'),[['Choose a region',regions19]],null);
+ if(disk19)return app18('Offline ready',text+(window.singleFile?'This copy works by itself.':'Keep index.html and the extracted game files together.'),[['Settings',settings182]],null);
  app18('Offline play',text+'Save this website for offline use or download one HTML file and open it in a browser. Export your save before switching copies.',[
- ['Save whole game offline',saveOffline],['Download Pune_Offline.html',offlineCopy]],regions19)
+ ['Save whole game offline',saveOffline],['Download Pune_Offline.html',offlineCopy]],settings182)
 }

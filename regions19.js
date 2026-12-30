@@ -11,40 +11,12 @@ async function load19(i){
  return maps19.get(i)
 }
 let regionalBusPlan=null;
-function regionalRoutes(){
- app18('Regional routes','Choose a destination for directions, a metered auto or an express bus.',
- zones19.map(([name],i)=>[name,()=>siteList(i)]),travel182)
-}
-function siteList(i){
- app18(zones19[i][0],'Road entrances · Enter on foot at the gateway.',
- regionSites.filter(p=>p.region===i).map(p=>[p.name,()=>streetTrip(p)]),regionalRoutes)
-}
-function streetTrip(p){
- const a=closestTo182(origin182(),busStops),b=busStops[p.bus];
- app18(p.name,p.district+' · '+Math.round(dist(origin182(),p))+' m away. At the stop choose Express, then '+b.area+'.',[
- ['Walk or drive',()=>leave182(()=>setPoint(p))],
- ['Auto · Get fare',()=>book182(p)],
- [a===b?'Walk from bus stop':'Bus · '+a.area+' → '+b.area,()=>leave182(()=>{
-  if(a===b)return setPoint(p);
-  if(!vehicle&&dist(player,a)<5.6)return boardBus(a,b);
-  setPoint(a);regionalBusPlan={from:a,to:b};toast('Express to '+b.area+' · ₹15')
- })]],()=>siteList(p.region))
-}
+function streetTrip(p){destinationCard(p)}
 const tasks19=['Pack water and climb through Pune Darwaza','Photograph birds along five hill trails','Ride between lakes and frame the birds','Check in and resolve office tickets','Check in and resolve office tickets','Load and deliver machine parts','Take produce to the forest pass'];
 function rank19(){return ['Trainee','Associate','Lead'][Math.min(2,Math.floor(sim18().shifts19/3))]}
-function regions19(){
- let s=sim18();
- app18('Pune · Regions',s.routes19.length+' / 7 routes · '+s.shifts19+' shifts · '+rank19()+'\nChoose a route to see its activities.',[
- ...zones19.map(([name],i)=>[(s.routes19.includes(i)?'✓ ':'')+name,()=>info19(i)]),
- ['Offline downloads',downloads19],...(room?.wild19?[['Resume route',guide19]]:[])],null)
-}
-function info19(i){
- let [name,base,k,stops]=zones19[i];
- app18(name,tasks19[i]+'\n'+stops.join(' → ')+'\nFree shuttle from your flat or street. Switching routes resets the current outing.',[
- ['Start at '+stops[0],()=>travel19(i)],['Road, bus or auto',()=>siteList(i)],...(k==='work'?stops.slice(1).map((n,j)=>['Shift at '+n,()=>travel19(i,j+1)]):[]),
- ['Offline downloads',downloads19]],regions19)
-}
+function regions19(){placesGuide('Regions')}
 async function travel19(i,j=0){
+ if(!zones19[i]?.[3]?.[j]||i===0&&j!==0)return toast('Start at Donje base for the trek');
  const origin=room,token=++request19,run=life.sim;
  const safe=()=>playing&&room===origin&&life.sim===run&&(!room||room.wild19||room.hub==='home')&&!metro&&!vehicle&&!ride&&!deal&&!servicing&&!life.meal&&!life.sitting&&!life.height&&!duel;
  if(!safe())return toast('Finish the visit or ride and stand on the street first');
@@ -57,11 +29,11 @@ async function travel19(i,j=0){
  let [district,,k,names]=zones19[i];
  if(room?.hub==='home')exitClub();
  const site=regionSites.find(s=>s.region===i&&s.stop===j);
- waypoint=null;regionalBusPlan=null;
+ waypoint=null;plannedRail=null;regionalBusPlan=null;
  if(!room)enterHub17(site,'scene');
  room.returnPoint={...player,...(findSpace(site,true)||{x:site.x,z:site.z}),a:site.a,speed:0};
  Object.assign(room,{wild19:true,partial:j>0,exiting:false,hub:'field',id:'region'+i,district,name:names[j],k,i,land,names,j,phase:0,bag:j&&k==='farm'?['Onions','Guavas','Flowers']:j&&k==='cargo'?['Bearings','Gears','Bolts']:[],cycle:false,units:[],blocks:[],seconds:0,photo:false,mesh:null,finished:false,water:0});
- Object.assign(player,{x:0,z:9-64*j,a:0,speed:0});build19();face19(mark19());updateHUD();toast(tasks19[i]);render(0)
+ Object.assign(player,{x:path19(64*j-9),z:9-64*j,a:0,speed:0});build19();face19(mark19());updateHUD();discoverGate(site);render(0)
 }
 function mark19(){
  let {k,i,j,phase,names}=room,t=64*j,job=k==='work',photo=i===1||i===2;
@@ -86,24 +58,42 @@ function guide19(){
  app18(r.district,(r.finished?'Completed in '+Math.round(r.seconds)+' s':hint19())+'\n'+n.map((a,j)=>(pos===j?'● ':'')+(r.j===j?'› ':'')+a).join(' / ')+'\n'+(r.i===0?'Water '+r.water+'/3 · Stay on the ochre trail':r.k==='work'?rank19()+' · '+s.shifts19+' shifts':r.bag.join(' · ')),[
  ...(!r.finished?[['Face objective',()=>face19(aim19())]]:[]),
  ...(r.i!==0?[[r.cycle?'Dismount':'Borrow cycle',()=>{if(!r.cycle&&r.k==='work'&&player.x>7)return toast('Walk outside to the avenue');r.cycle=!r.cycle}]]:[]),
- ['Restart route',()=>travel19(r.i)],['All regions',regions19],['Return to Pune',exitClub]],null)
+ ['Restart route',()=>travel19(r.i)],['Places',placesGuide],['Return to Pune',exitClub]],null)
 }
 function step19(dt){
  stepLife(dt);let r=room,{turn,forward}=controls();
- settleView(dt,forward);if(!r.finished)r.seconds+=dt;
+ settleView(dt,forward);
+ for(let v of r.shuttles){
+  const dir=v.a?1:-1;
+  const gap=dir*(player.z-v.z);
+  v.braking=Math.abs(player.x-v.x)<1.95&&gap>=-2.1&&gap<6;
+  if(v.braking)continue;
+  v.z+=dir*dt*5.4;v.roll+=dt*12;
+  if(v.z>26)v.z=26-r.names.length*64;
+  if(v.z<26-r.names.length*64)v.z=26
+ }
+ if(!r.finished)r.seconds+=dt;
  if(r.exiting&&player.x<=8.1){r.exiting=false;face19(mark19())}
  player.a-=turn*dt*(r.cycle?1.95:2.55);
  let h=ground19(player.x,-player.z),speed=r.cycle?10:keys.shift?6.4:4.6;
  let slope=ground19(player.x-Math.sin(player.a),-player.z+Math.cos(player.a))-h;
  player.speed=forward*speed/(1+Math.max(0,slope*forward)*.7);
  let x=player.x-Math.sin(player.a)*player.speed*dt,z=player.z-Math.cos(player.a)*player.speed*dt;
+ for(const v of r.shuttles){
+  if(Math.abs(x-v.x)<1.37&&Math.abs(player.z-v.z)<2.55)x=player.x;
+  if(Math.abs(x-v.x)<1.37&&Math.abs(z-v.z)<2.55)z=player.z
+ }
  if(clear19(x,player.z))player.x=x;
  if(clear19(player.x,z))player.z=z;
+ if(z>12.6&&Math.abs(player.x-path19(-z))<2.1&&player.z>12.5){exitClub();return}
+ if(r.i>0&&Math.abs(player.x-path19(-player.z))<3&&Math.abs(player.z%64)<4){
+  let p=localGate();if(p&&!sim18().foundPlaces.includes(regionSites.indexOf(p)))discoverGate(p)
+ }
  if(forward)energy=Math.max(5,energy-dt*(.025+Math.max(0,slope)*.17));
  if((toastTimer-=dt)<=0)$('toast').style.opacity=0;
  if((promptClock-=dt)>0)return;promptClock=.1;
  let p=$('prompt'),m=mark19(),near=dist(player,m)<3.5&&!r.finished;
- p.style.display='block';p.onclick=action19;p.textContent=(compact()?'':'F · ')+(near?m.name:'Route guide');
+ p.style.display='block';p.onclick=action19;p.textContent=(compact()?'':'F · ')+(near?m.name:nearAmenity()?.name||'Route guide');
  r.name=r.names[clamp(Math.round(-player.z/64),0,r.names.length-1)]
 }
 function next19(){
@@ -146,7 +136,7 @@ function office19(){
 }
 function action19(){
  let r=room;if(!r?.wild19)return;
- if(r.finished||dist(player,mark19())>=3.5)return guide19();
+ if(r.finished||dist(player,mark19())>=3.5){const p=nearAmenity();return p?useAmenity(p):guide19()}
  r.cycle=false;
  if(r.k==='work')return office19();
  if(r.i===1||r.i===2)return photo19();
@@ -170,7 +160,160 @@ function photo19(){
  room.photo=true;let img=new Image();
  try{draw19(canvas.width,canvas.height);img.src=canvas.toDataURL('image/jpeg',.82)}finally{room.photo=false}
  app18('Field camera',room.names[room.j]+' · Wildlife survey',[['Record sighting',()=>{
-  let s=sim18(),n=room.i*10+room.j;if(!s.stamps19.includes(n))s.stamps19.push(n);s.photos++;next19()
+  let s=sim18(),n=room.i*10+room.j;if(!s.stamps19.includes(n))s.stamps19.push(n);s.photos++;
+  if(n===22&&s.inviteJoined&&!s.invitePaid){s.invitePaid=true;money+=50;log18('Neha · Thanks for the dam photo! +₹50');toast('Neha sent ₹50 for the dam photo')}
+  next19()
  }],['Retake',()=>{}]],null);
  img.style='display:block;max-height:29vh;max-width:100%;margin:8px auto;border-radius:10px';$('workText').append(img)
+}
+
+// Street entrances and arrival state. Only a pedestrian may cross the threshold.
+let plannedRail=null,gateLock=null;
+function localGate(){
+ if(!room?.wild19)return null;
+ const j=room.i===0?0:clamp(Math.round(-player.z/64),0,room.names.length-1);
+ return regionSites.find(p=>p.region===room.i&&p.stop===j)
+}
+function gateExit(p){
+ const r=nearestStreet(p.x,p.z),a=Math.atan2(p.x-r.px,p.z-r.pz);
+ for(let d of [2.7,2,1.4,.8]){
+  const x=p.x-d*Math.sin(a),z=p.z-d*Math.cos(a);
+  if(footClear(x,z,null,true))return {x,z,a}
+ }
+ return {...(findSpace(p,true)||{x:p.x,z:p.z}),a}
+}
+function approachGate(forward){
+ if(vehicle||room||ride||metro||!forward||life.height||life.meal||life.sitting||duel)return;
+ if(gateLock&&dist(player,gateLock)>4)gateLock=null;
+ for(let p of regionSites){
+  if(Math.abs(player.x-p.x)>42||Math.abs(player.z-p.z)>42)continue;
+  if(!maps19.has(p.region)&&dist(player,p)<38)load19(p.region).catch(()=>{});
+  if(p!==gateLock&&dist(player,p)<1.38){travel19(p.region,p.stop);break}
+ }
+}
+function discoverGate(p){
+ const s=sim18(),id=regionSites.indexOf(p),fresh=!s.foundPlaces.includes(id);
+ if(fresh){s.foundPlaces.push(id);gain182(10);log18('Discovered '+p.name+' · +10 XP')}
+ s.recentPlaces=[p.id,...s.recentPlaces.filter(k=>k!==p.id)].slice(0,8);
+ toast((fresh?'+10 XP · ':'')+p.name+' · '+tasks19[p.region])
+}
+function inboxPune(){
+ const s=sim18();
+ app18('Messages','Invitations and recent activity',[
+ ...(s.invitePaid?[]:[['Neha · Sunset by the dam',()=>chat183('Neha','I’m heading to Khadakwasla for sunset. Can you spot a bird above the water? I’ll put ₹50 towards the ride.',[
+ ['Join · View dam',()=>{s.inviteRead=s.inviteJoined=true;destinationCard(regionSites[8],inboxPune)}],
+ ['Maybe later',()=>{s.inviteRead=true;phone18()}]],2)]]),
+ ...s.mail.map(m=>[m,inboxPune])],phone18)
+}
+function railLeg(st){
+ if(!plannedRail)return null;
+ const to=plannedRail.to.station;
+ if(to.id===st.id)return null;
+ const shared=st.lines.find(id=>to.lines.includes(id));
+ return {line:shared||st.lines[0],stop:shared?to.id:'civil'}
+}
+function planBus(p){
+ leave182(()=>{
+  if(vehicle||ride)return toast('Exit your ride first');
+  const from=closestTo182(player,busStops),to=busStops[p.bus];
+  if(from===to)return setPoint(p);
+  if(dist(player,from)<5.6){setPoint(p);return boardBus(from,to)}
+  setPoint(from);regionalBusPlan={from,to};toast('Board at '+from.area+' · Express to '+to.area)
+ })
+}
+function destinationCard(p,back=placesGuide){
+ const s=sim18(),from=localGate()||origin182(),distance=Math.round(dist(from,p));
+ const saved=s.savedPlaces.includes(p.id),here=localGate()===p;
+ const metros=places.filter(q=>q.kind==='metro'),a=closestTo182(from,metros),b=closestTo182(p,metros);
+ const via=a.station.lines.some(id=>b.station.lines.includes(id))?'':' via District Court';
+ const bus=closestTo182(from,busStops),to=busStops[p.bus];
+ const auto=distance>12&&busRoute15(from,p);
+ const eta=Math.max(1,Math.ceil((auto?.length||distance)/240));
+ const detail=[tasks19[0],'Spot a bird and frame it with the camera','Track a bird by the water and record a sighting','Clock in, solve a desk task and report to the lead','Collect a staff badge and work a shift','Check the manifest and deliver parts','Take fresh produce to the forest pass'][p.region];
+ const choices=here?[['Resume outing',()=>{}],['Route guide',guide19],['Exit to street',exitClub]]:[
+ ...(!vehicle?[['Go now · Free shuttle',()=>travel19(p.region,p.stop)]]:[]),
+ ['Walk or drive · Set route',()=>leave182(()=>setPoint(p))],
+ ...(auto?[['Auto · ₹'+(20+Math.ceil(auto.length/15)),()=>book182(p)]]:[]),
+ ...(bus!==to?[['PMPML · ₹15 from '+bus.area,()=>planBus(p)]]:[]),
+ ...(a!==b&&dist(b,p)<320?[['Metro · ₹'+(via?20:10)+' to '+b.station.name+via+' + '+Math.round(dist(b,p))+' m walk',()=>leave182(()=>{
+  if(vehicle||ride)return toast('Exit your ride first');
+  setPoint(a);plannedRail={to:b,dest:p};toast('Enter '+a.station.name+' · '+b.station.name+via)
+ })]]:[])];
+ app18(p.name,zones19[p.region][0]+' · '+distance+' m'+(here?'':' · ~'+eta+' min on foot')+'\n'+detail+(room?.wild19&&!here?'\nLeaving ends this outing.':'')+(p.stop&&!here?'\nStart at '+zones19[p.region][3][0]+' for the full route bonus.':''),[
+ ...choices, [saved?'★ Remove favourite':'☆ Save favourite',()=>{
+  s.savedPlaces=saved?s.savedPlaces.filter(k=>k!==p.id):[p.id,...s.savedPlaces].slice(0,100);destinationCard(p,back)
+ }],...(p.stop?[['Full route · '+zones19[p.region][3][0],()=>travel19(p.region)]]:[])],back)
+}
+
+// Small original postcard illustrations, generated locally even when offline.
+function postcard(p){
+ const n=p.region??7,lake=n===2||n===6&&p.stop===2,urban=n>=3&&n<=5||n===7,fort=!n||p.id==='wada';
+ let sky=lake?'#92cfcf':urban?'#86b9d9':'#efc780',x=37+(p.bus||4)*23%190;
+ let svg='<svg aria-hidden="true" viewBox="0 0 280 94" preserveAspectRatio="xMidYMid slice"><path fill="'+sky+'" d="M0 0h280v94H0z"/><circle fill="#fff3cd" cy="28" r="17" cx="'+x+'"/>';
+ const draw=(color,d)=>svg+='<path fill="'+color+'" d="'+d+'"/>';
+ draw('#668986','M0 46Q40 23 62 36T125 32L165 33Q197 54 215 37L244 26L280 26V94H0Z');
+ draw('#34595b','M0 49L46 43L98 56Q141 55 175 48T280 39V94H0Z');
+ if(lake){
+  draw('#479aa4','M0 59H280V94H0Z');draw('#b9dfcf','M10 68h85l-61 2m56 6h90l-67 2m-29 7h67l-46 2');
+  if(p.stop===2&&n===2)for(let i=0;i<9;i++)draw('#e3c28c','M'+(151+i*14)+' 46h14v3h-10v12h-4Z')
+ }else if(urban&&!fort){
+  for(let i=0;i<9;i++){
+   let h=19+((i+1)*37+(p.bus||2)*5)%49;
+   draw(i%2?'#326779':'#275369','M'+i*33+' 78v-'+h+'h29v'+h+'Z');
+   for(let y=83-h;y<76;y+=7)draw(i%3?'#9cc6c8':'#ffce80','M'+(i*33+3)+' '+y+'h21v2h-21Z')
+  }
+  draw('#1a4144','M0 78h280v16H0Z')
+ }else{
+  if(fort){draw('#914e34','M90 65V32h22v5h52v-5h24v33Z');draw('#382d2a','M132 65V51q6-11 13 0v14Z');draw('#d4521e','M102 32V9l18 6-16 4v13Z')}
+  draw('#72954f','M0 61Q70 50 145 61T280 51V94H0Z');
+  draw('#e7b675','M141 60Q99 68 132 73T90 94H162Q181 81 143 74T147 60Z')
+ }
+ for(let i of [0,12,34,226,242,265,280])svg+='<circle cx="'+i+'" cy="'+(84+13*Math.sin(i))+'" r="21" fill="#163f3b"/>';
+ return svg+'</svg>'
+}
+function placesGuide(category='Popular',query=''){
+ if(typeof category!=='string')category='Popular';
+ if(!playing||ride||metro||deal||servicing)return toast('Finish your ride or visit first');
+ const s=sim18(),from=localGate()||origin182(),main=[0,8,13,3,17,6,2,25,19,20];
+ const tags=['Popular','Nearby','Favourites','Recent','Regions','Treks & hills','Lakes','IT & jobs','Heritage','Food','Nightlife','Shopping'];
+ const groups={Heritage:groups182.Heritage,Food:groups182['Food & cafés'],Nightlife:p=>p.kind==='club',Shopping:groups182.Shopping};
+ const options=places.filter(p=>!p.vacated&&(p.kind==='region'||Object.values(groups).some(fn=>fn(p))||['airport','fc'].includes(p.id)));
+ workPanel('Places','',[]);$('workDialog').classList.add('atlas');
+ const head=$('workText'),row=$('workActions'),bar=document.createElement('span'),input=document.createElement('input');
+ input.type='search';input.placeholder='Search Pune';input.ariaLabel=input.placeholder;input.value=query;
+ input.onkeydown=e=>e.stopPropagation();input.onkeyup=e=>e.stopPropagation();
+ head.append(input,bar);
+ function repaint(){
+  query=input.value;const q=query.trim().toLowerCase();row.replaceChildren();row.scrollTop=0;
+  for(const b of bar.children)b.setAttribute('aria-pressed',!q&&b.textContent===category?'true':'false');
+  const resolve=ids=>ids.map(id=>options.find(p=>p.id===id)).filter(Boolean);
+  let list=q?options.filter(p=>[p.name,p.district,p.alias,zones19[p.region]?.[0],p.kind].join(' ').toLowerCase().includes(q)):
+   category==='Popular'?[...main.map(i=>regionSites[i]),...resolve(['wada','temple','mall','airport'])]:
+   category==='Nearby'?options.slice().sort((a,b)=>dist(from,a)-dist(from,b)).slice(0,18):
+   category==='Favourites'?resolve(s.savedPlaces):category==='Recent'?resolve(s.recentPlaces):
+   groups[category]?options.filter(groups[category]):regionSites.filter(p=>category==='Regions'||(category==='Treks & hills'?p.region<2||p.region===6:category==='Lakes'?p.region===2||p.region===6&&p.stop===2:[3,4,5].includes(p.region)));
+  const back=()=>placesGuide(category,query);
+  if(!list.length)row.textContent=q?'No matches. Try a neighbourhood or lake.':category==='Recent'?'Visit a place to see it here.':'Tap a star to save a place.';
+  for(const p of list){
+   const card=document.createElement('article'),b=document.createElement('button'),star=document.createElement('button'),fav=s.savedPlaces.includes(p.id);
+   b.innerHTML=postcard(p);
+   let title=document.createElement('strong'),meta=document.createElement('small');
+   title.textContent=p.name;meta.textContent=(['Fort trek','Bird walk','Bird survey','Office shift','Office shift','Freight','Farm run'][p.region]||p.district||'Pune')+' · '+Math.round(dist(from,p))+' m  ›';
+   b.append(title,meta);b.onclick=()=>{
+    if(p.kind==='region')return destinationCard(p,back);
+    if(room?.wild19)return app18(p.name,'Going back to the street ends the current outing.',[['Return to Pune · Travel options',()=>{exitClub();place182(p)}]],back);
+    $('workDialog').classList.add('hidden');leave182(()=>{
+     s.recentPlaces=[p.id,...s.recentPlaces.filter(id=>id!==p.id)].slice(0,8);place182(p)
+    })
+   };
+   star.textContent=fav?'★':'☆';star.ariaLabel=(fav?'Remove favourite ':'Save favourite ')+p.name;
+   star.onclick=()=>{s.savedPlaces=fav?s.savedPlaces.filter(k=>k!==p.id):[p.id,...s.savedPlaces].slice(0,100);const top=row.scrollTop;repaint();row.scrollTop=top};
+   card.append(b,star);row.append(card)
+  }
+ }
+ for(let name of tags){
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>{category=name;input.value='';repaint()};bar.append(b);
+  if(name===category)requestAnimationFrame(()=>bar.scrollLeft=Math.max(0,b.offsetLeft-bar.offsetLeft-12))
+ }
+ input.oninput=repaint;repaint()
 }

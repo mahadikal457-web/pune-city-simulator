@@ -1,7 +1,7 @@
 'use strict';
 function new18(d={}){
- const s={routes19:[],stamps19:[],staff19:false,shifts19:0,bed184:false,card183:false,form183:false,book183:0,shoes183:0,fort183:0,bike:false,tutorial:false,lessons:[],xp:0,bank:0,day:0,rent:0,flat:false,shop:false,paid:0,stock:0,till:0,food:0,photos:0,career:0,bonus:0,active:-1,step:0,done:[],decor:[],mail:[],jobs:0,seed:0};
- for(let k in s)if(Array.isArray(s[k]))s[k]=Array.isArray(d?.[k])?d[k].slice(0,150).filter(v=>k==='mail'?typeof v==='string':Number.isInteger(v)&&v>=0&&v<150):[];
+ const s={invitePaid:false,savedPlaces:[],recentPlaces:[],foundPlaces:[],inviteRead:false,inviteJoined:false,routes19:[],stamps19:[],staff19:false,shifts19:0,bed184:false,card183:false,form183:false,book183:0,shoes183:0,fort183:0,bike:false,tutorial:false,lessons:[],xp:0,bank:0,day:0,rent:0,flat:false,shop:false,paid:0,stock:0,till:0,food:0,photos:0,career:0,bonus:0,active:-1,step:0,done:[],decor:[],mail:[],jobs:0,seed:0};
+ for(let k in s)if(Array.isArray(s[k]))s[k]=Array.isArray(d?.[k])?d[k].slice(0,150).filter(v=>['mail','savedPlaces','recentPlaces'].includes(k)?typeof v==='string':Number.isInteger(v)&&v>=0&&v<150):[];
  else if(typeof s[k]==='boolean')s[k]=d?.[k]===true;
  else if(Number.isSafeInteger(d?.[k])&&d[k]>=0&&d[k]<1e9)s[k]=d[k];
  s.done=[...new Set(s.done)];if(s.active===-1)s.step=0;if(s.active>150||s.done.includes(s.active))s.active=-1;
@@ -25,11 +25,11 @@ function phone18(){
  if(!playing||ride||deal||servicing)return;lesson182(3);
  daily18();let s=sim18(),j=current18();
  const apps=[['▶','Continue story',continue184],
- ['⛰','Regions',regions19],['📍','Maps',()=>map182('')],['💼','Missions',jobs18],['💬','Messages',()=>app18('Inbox','Recent activity',s.mail.length?s.mail.map(m=>[m,phone18]):[['Welcome to Pune · Try First keys in Story',jobs18]])],
+ ['⛰','Places',placesGuide],['📍','Maps',()=>map182('')],['💼','Missions',jobs18],['💬',s.inviteRead?'Messages':'Messages •',inboxPune],
  ['🏦','Bank & UPI',bank18],['🏠','Home',property18],['📷','Camera',camera18],
  ['🛵','Garage',garage18],['🍲','Food',food18],['🚇','Transport',travel182],
  ['🌤️','Weather',()=>app18(weather+' · '+clock17(time),'Pune · '+(time%1440>=1200||time%1440<360?'Night':'Daylight')+'\n'+(weather==='Rain'?'Rain on the streets · Allow extra braking distance.':'Clear skies · Good for the photo trail.'),[['Weather & light',skyMenu]])],
- ['🏅','Awards',levels182],['☕','Business',cafe18],['🎒','Bag',bagMenu],['💾','Backup',v16.saves]];
+ ['📖','Activities',explore182],['🛺','Auto',()=>leave182(auto17)],['🚌','PMPML',()=>leave182(busGuide)],['🚇','Metro',()=>leave182(()=>showMap(true))],['🏅','Awards',levels182],['☕','Business',cafe18],['🎒','Bag',bagMenu],['💾','Backup',v16.saves]];
  app18('पुणे   /   '+clock17(time),'Day '+(s.day+1)+'    ·    ₹'+money+' wallet    ·    ₹'+s.bank+' saved\n'+(j?j.name+' → '+goal18().name:s.done.includes(0)?s.done.length+' / 150 complete   ·   '+rank18():'Continue story · First keys'),apps.map(a=>a.slice(1)),null);
  $('workDialog').classList.add('grid18');[...$('workActions').children].forEach((b,i)=>{let icon=document.createElement('span');icon.textContent=apps[i][0];b.prepend(icon)})
 }

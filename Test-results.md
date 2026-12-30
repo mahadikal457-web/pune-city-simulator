@@ -1,3 +1,26 @@
+# Pune City Simulator V19.3 verification
+
+Checked the browser preview with temporary test controls. All test controls were removed before the final cache check and packaging. The V19.2 notes below describe earlier testing only.
+
+## Passed in this release
+
+- Triggered all 27 gateways with a positioned walking character. Checked region and stop, finite scene geometry, spawn clearance, return address within five game metres and standing clearance. Found 27 cards and 27 regional map markers. Searching khadak matched Khadakwasla.
+- Used positioned objectives and normal action buttons to finish all seven circuits. Confirmed 11 shifts and nine wildlife stamps. Checked sample trail points, the fort gate opening and side wall, office doorway, desk, wall and lake boundary.
+- Simulated one bus journey to Hinjewadi Phase I and two autos to Donje and Khadakwasla. All arrived within the 350-second simulation limit and restored the expected regional walking waypoint. Rendering was suspended during timing.
+- At the ticket chooser a planned trip from Vanaz selected Aqua to District Court. Simulated arrival and the second counter suggested Pink to Shivaji Chowk. Alighting and exiting left a 39-game-metre last leg to the Hinjewadi Phase I gate. The full train journey was not timed again.
+- Used the gallery shuttle, a favourite, Neha’s invitation and the photo action. Confirmed ₹50 credited and ₹12 for tea. Checked the persistence fields through a serialisation round trip, then saved and resumed a V19.3 test checkpoint.
+- Reviewed the phone gallery in 390 × 740 and 740 × 340 browser frames. Checked desktop Free Roam controls, gallery, destinations and the regional overview.
+- Installed the clean preview using Settings → Storage · Offline play. The game reported Offline ready. Stopped the preview server, reloaded, resumed the save, selected Places → Khadakwasla dam → Go now and verified the rendered scene and matching survey label.
+- All JavaScript modules passed Node syntax checks. The street shaders compiled and linked with Mesa GLES2. The modular ZIP passed integrity, asset equality and resource coverage checks. The optional Python build produced a single HTML with embedded scripts and styles.
+
+## Limits
+
+The preview used CPU rendering. Hardware WebGL performance, iOS and Android hardware, mobile file managers and a full replay of all existing careers and historic backups were outside this run. Browser caching depends on hosting, storage permissions and available space. The trail and transit tests used scripted controls, game-time steps and positioning.
+
+---
+
+## Historical results from V19.2
+
 # Pune City Simulator V19.2 checks
 
 Tested in Chromium with emulated touch, software WebGL and a WebGL-disabled fallback. Tests combined browser taps, simulated game time, direct positioning and in-game functions. A pass describes the tested scenarios. Physical Android and iOS devices, production hosting, sustained frame rates and OS file preview apps were outside this run.

@@ -1,10 +1,19 @@
-# Pune City Simulator V19.2
+# Pune City Simulator V19.3
 
-**Getting started** extract the entire ZIP into a fresh folder. Open index.html in a browser that can run local JavaScript files. Keep the files together. If your phone blocks local files, access the game over HTTPS. On the hosted game, Explore → Regions & offline → Offline downloads → Download Pune_Offline.html builds a portable copy on demand. The ZIP contains only the modular edition.
+**Getting started** extract the entire ZIP into a fresh folder. Open index.html in a browser that can run local JavaScript files. Keep the files together. If your phone blocks local files, access the game over HTTPS. On the hosted game, Settings → Storage · Offline play → Download Pune_Offline.html builds a portable copy on demand. The ZIP contains only the modular edition.
 
-**Hosted game** open index.html and check the V19.2 title. For offline use, go to Explore → Regions & offline → Offline downloads → Save whole game offline. Wait for the confirmation, then reopen that address in the same browser. A web host must serve the files with their correct content types. Publish all files together.
+**Hosted game** open index.html and check the V19.3 title. For offline use, go to Settings → Storage · Offline play → Save whole game offline. Wait for the confirmation, then reopen that address in the same browser. A web host must serve the files with their correct content types. Publish all files together.
 
 **Save first** before switching copies, devices, paths or browsers. Export your existing checkpoint and import it at the new title screen. Leave your old copy intact until you have checked the new save.
+
+## Getting around V19.3
+
+- Choose Places in the lower bar. Search for a name, browse Popular or Nearby, or swipe the category strip. Tap a star to save a destination. Regions lists all 27 street entrances. Map → Regions fits the whole network. All Pune zooms out manually.
+- On a regional card choose the free shuttle, set a walking or driving route, book a quoted auto or go to a PMPML shelter. Where available, choose Metro to mark the nearest station and suggest a ticket destination at the counter. For a transfer, alight at District Court and use Change line. Normal fares and queues apply. Keep following the route after you leave the train.
+- Walk through the signed entrance on foot. Each region loads as a separate, compressed scene. Walk back down the path at the start, use a street exit sign, or tap the route guide and choose Return to Pune. A switch or a return ends the current outing. The nearest local street exit is used, with Donje as the trail exit for Sinhagad.
+- Earn 10 XP for discovering each new entrance. Open Phone → Messages to accept Neha’s invitation. Use the survey point at Khadakwasla, face the bird and record the sighting for a one-time ₹50 reward. Look for chai counters, free water and benches. The regional guide distinguishes your next stop from the area you are standing in.
+- The new art is stylised. The WebGL path adds textured terrain, ripples and glass highlights. The software fallback uses simpler lighting and surfaces.
+- The included archive keeps all original supporting modules. Run python build_offline.py from the extracted folder if you want a separate portable HTML file.
 
 ## Controls
 
@@ -14,10 +23,10 @@
 
 ## From a city street
 
-- **Travel → Regional routes** or **Map → Regions** lets you choose from 27 entrances. Walk or drive along the marked road, or request an auto and check its fare.
+- **Places → Regions** or **Map → Regions** lets you choose from 27 entrances. Walk or drive along the marked road, or request an auto and check its fare.
 - **Bus** directs you to a shelter. Use the suggested Express or select your destination under Express · All destinations. On arrival follow the last marker to the gateway. Numbered routes 601–607 serve intermediate stops. All fares, schedules and route numbers are for gameplay.
-- **At a gateway**, park and step out if driving. Tap Use or press F. Leave the outing to return to the street by your nearest regional stop. The trek returns to Donje, its only road entrance.
-- **Explore → Regions & offline** still offers a free shuttle from home or the street. No extra data download is needed. Start at the first stop to receive the complete route reward. A later cargo stop starts with a prepared load for that portion.
+- **At a gateway**, park and step out if driving. Walk under the sign, tap Use or press F. Leave the outing to return to the street by your nearest regional stop. The trek returns to Donje, its only road entrance.
+- **Places → destination → Go now** still offers a free shuttle from home or the street. No extra data download is needed. Start at the first stop to receive the complete route reward. A later cargo stop starts with a prepared load for that portion.
 - **On a trail**, use the joystick or WASD, follow the gold markers and tap Use or press F to interact. Route guide can turn you towards an objective or lend a cycle outside the Sinhagad hike. Use Leave or E to return to the street.
 
 ## Pink Line
@@ -42,7 +51,7 @@ The road network is continuous to the gates. Scenic outings use their own terrai
 
 For a full office route, start at its first stop. Later stops also offer a standalone shift. Remember the number issued at reception, enter the lobby, work through the exceptions at the computer and report to the team lead. Three shifts earn Associate and six earn Lead. Check messages for pay history. A completed regional circuit earns ₹180 on first completion and ₹45 on repeats, plus XP. Office wages are separate.
 
-V19.2 uses pune.save. Route badges, wildlife stamps, staff ID status, shift count and earnings persist. Leaving, switching or reloading ends the current outing. A save made on a route resumes on the city street. Browser storage is local.
+V19.3 uses pune.save. Route badges, wildlife stamps, staff ID status, shift count and earnings persist. Leaving, switching or reloading ends the current outing. A save made on a route resumes on the city street. Browser storage is local.
 
 ## Installation notes
 
@@ -68,7 +77,7 @@ Extract the full ZIP into a fresh folder. Open index.html on desktop or serve th
 
 Choose Life Mode. Walk up to the bed on the left and close the Rest panel. Choose a shirt at the wardrobe. This completes First keys. Tap Continue story and start A hot breakfast, then cook at the kitchen counter. In later chapters, follow messages from Neha, Sagar and Kabir. Phone, Jobs and Explore put Continue story first. The title screen's Continue button restores a saved run.
 
-Map stall dots and labels appear from 1.8× zoom. Use + twice from the default view. Search and routing remain available. Explore → Places by category groups the map filters.
+Map stall dots and labels appear from 1.8× zoom. Use + twice from the default view. Search and routing remain available. Phone → Activities → Places by category groups the map filters.
 
 The street network and collision shapes stay in memory. Interior drawing code is split into four scripts loaded when first needed. Keep the extracted folder together for disk use. On a supported HTTPS host use Save & backup → Keep game offline once while connected and wait for Ready offline. This caches the scripts ahead of time. Only the requested area code runs on entry.
 
@@ -76,9 +85,9 @@ The 300-slot fleet targets about 25 active road vehicles within 90 game metres. 
 
 ## Interactive visits
 
-Start Life Mode as Aarav or Anaya. Tap Next to hear each line, Replay to repeat it or Voice to toggle speech. The captions work without speech support. Spoken English uses voices available to the browser. Explore → Replay intro replays the opening.
+Start Life Mode as Aarav or Anaya. Tap Next to hear each line, Replay to repeat it or Voice to toggle speech. The captions work without speech support. Spoken English uses voices available to the browser. Phone → Activities → Replay intro replays the opening.
 
-Open Explore → Interactive visits to start a delivery or set directions. Walk to the entrance, use the displayed action and follow the coloured markers inside. Use Find to turn towards a station. Walk away and back, or press F or Action, to reopen a nearby conversation.
+Open Phone → Activities → Interactive visits to start a delivery or set directions. Walk to the entrance, use the displayed action and follow the coloured markers inside. Use Find to turn towards a station. Walk away and back, or press F or Action, to reopen a nearby conversation.
 
 - **Deliveries** — Accept a courier job, approach on foot and use Task. Tell Sagar the customer's name and select the correct label. At the destination, find the recipient and verify their code before handing over the parcel. Bag → Documents & cargo keeps the slip.
 - **Student pass** — Start at the application desk in Garware College, then see the registrar. At Vishwas Library in Anand Nagar, exchange the stamped form for a card. Choose a book, walk to its shelf and return to the librarian for checkout. Return it before borrowing another. Both locations can also be visited outside the story.
@@ -92,11 +101,11 @@ Choose Life Mode for an eight-step introduction inside Flat 18. To start in the 
 
 Walk to the bed at the far left, kitchen at the far right or wardrobe on the left. Each menu opens on approach. After closing it, step away and return to open it automatically again, or use F or the furniture button while nearby. Rooms gives optional markers. Leave with E or Leave. On the street, choose Phone → Home → Go home. If you are far away, follow the route to FC Road and use the entrance.
 
-Tap the guide for the next task. Skip pauses the introduction and Explore can resume it. The eight rewards total ₹425 before expenses and separate XP level bonuses. Tap Travel → Auto to Shaniwar Wada, confirm the quote and buy the entry ticket on arrival.
+Tap the guide for the next task. Skip pauses the introduction and Phone → Activities can resume it. The eight rewards total ₹425 before expenses and separate XP level bonuses. Tap Travel → Auto to Shaniwar Wada, confirm the quote and buy the entry ticket on arrival.
 
-The shortcut bar contains Phone, Jobs, Travel, Explore and Map. Home and Bag are in Phone. Hide collapses it and Show restores it. On desktop Y opens Phone and J opens Jobs. In Jobs choose Careers → a profession → an assignment → Start job. Job distances are straight-line estimates and can be shorter than the road route. Driving jobs request a duty vehicle automatically when starting on foot. If the street is crowded, walk to a wider road and select Request duty vehicle from the active job. Local work includes the original role tasks.
+The shortcut bar contains Phone, Jobs, Travel, Places and Map. Home and Bag are in Phone. Hide collapses it and Show restores it. On desktop Y opens Phone and J opens Jobs. In Jobs choose Careers → a profession → an assignment → Start job. Job distances are straight-line estimates and can be shorter than the road route. Driving jobs request a duty vehicle automatically when starting on foot. If the street is crowded, walk to a wider road and select Request duty vehicle from the active job. Local work includes the original role tasks.
 
-Use Map to search and filter by activity. Tap a place to see its activities, navigate, book an auto or find nearby public transport stops. Public transport suggestions are nearest stops, not guaranteed direct connections. Explore → Levels & achievements shows progress. My rewards includes a second apartment at level 6 that uses the same floor plan, furnishings and wardrobe. To adjust touch settings use Menu → Display & controls → Steering & touch. Swap sides, pad size, joystick lift and opacity affect the touch layout.
+Use Map to search and filter by activity. Tap a place to see its activities, navigate, book an auto or find nearby public transport stops. Public transport suggestions are nearest stops, not guaranteed direct connections. Phone → Activities → Levels & achievements shows progress. My rewards includes a second apartment at level 6 that uses the same floor plan, furnishings and wardrobe. To adjust touch settings use Menu → Display & controls → Steering & touch. Swap sides, pad size, joystick lift and opacity affect the touch layout.
 
 ## V18.1 · Traffic and rides
 

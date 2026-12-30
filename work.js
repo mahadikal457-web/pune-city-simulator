@@ -69,7 +69,7 @@ function shiftPay(amt,msg){
  if(role==='citizen')life.carryBag=false;if(role==='citizen')gigIndex=(gigIndex+1)%gigs.length;lesson182(7);gain182(25);guidedWork=false;nextWork();toast(msg+' · +₹'+amt);updateHUD();
 }
 function workPanel(title,desc,buttons){
- $('workDialog').classList.remove('board182','chat183');
+ $('workDialog').classList.remove('atlas','board182','chat183');
  $('workDialog').classList.remove('phone18','grid18');keysReset();$('workTitle').textContent=title;$('workText').textContent=desc;let row=$('workActions');row.replaceChildren();row.scrollTop=0;$('workDialog').querySelector('.dialog').scrollTop=0;
  for(const [name,fn] of buttons){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('workDialog').classList.add('hidden');fn();keysReset();updateHUD()};row.append(b)}
  $('workDialog').classList.remove('hidden');

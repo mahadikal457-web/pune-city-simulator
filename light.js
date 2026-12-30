@@ -20,7 +20,7 @@ vec2 repeatUV(vec2 p){return abs(fract(p*.5)*2.-1.);}
 vec3 tile(vec2 slot,vec2 p){return texture2D(stone,(slot+.037+.926*repeatUV(p))*.25).rgb;}
 
 uniform sampler2D art,shadeMap,heritageTex;
-uniform float visit14;
+uniform float visit14,outingClock;
 uniform vec3 sky,eye,sun;uniform vec4 climate;
 uniform float daylight,writeDepth,street,stepPCF;
 varying vec3 col,world;varying float fog;
@@ -66,6 +66,55 @@ void main(){
  if(writeDepth>.5){
   float depth=gl_FragCoord.z;
   gl_FragColor=vec4(floor(depth*255.)/255.,fract(depth*255.),0.,1.);return;
+ }
+ // Outings use the same material atlas and lighting clock as the street.
+ if(outingClock>0.){
+  vec3 normal=vec3(0.,1.,0.);
+#ifdef GL_OES_standard_derivatives
+  normal=normalize(cross(dFdx(world),dFdy(world)));
+#endif
+  vec3 ray=normalize(world-eye);
+  float distEye=distance(eye,world);
+  float dusk=1.-daylight;
+  vec3 haze=mix(vec3(.79,.84,.85),vec3(.42,.49,.62),dusk);
+  vec3 lit=mix(vec3(.38,.50,.74),vec3(.72,.79,.87)+vec3(.55,.46,.32)*max(dot(normal,normalize(vec3(-.6,1.,.4))),0.),daylight);
+  if(col.r>2.8&&col.r<3.1){
+   vec2 p=world.xz*vec2(.63,1.8);
+   float w=outingClock*.57;
+   float n=sin(p.y*4.7+sin(p.x*3.4+w)+w)*.46+sin(p.x*2.1-p.y*7.1-w)*.24+sin(p.y*2.7+p.x+w*.6)*.3;
+   float rough=tile(vec2(0.),p*.24+vec2(.0,w*.032)).r-.3;
+   float r=abs(ray.y)+.047*n+.11*rough;
+   float bank=smoothstep(.025,.14,r+.035*sin(11.*ray.x)+.023*sin(24.*ray.z));
+   vec3 lake=mix(vec3(.12,.29,.29),mix(vec3(.53,.74,.79),vec3(.095,.39,.43),smoothstep(.02,.51,r)),bank);
+   float glint=pow(max(dot(normalize(vec3(.52,.18,-.8)),vec3(ray.x,-ray.y,ray.z)),0.),28.);
+   ink=lake+.072*n+.16*rough+vec3(1.,.88,.59)*glint*(.16+smoothstep(.57,.96,n+rough));
+  }else if(pane){
+   vec2 uv=vec2(abs(normal.z)>.5?world.x:world.z,world.y);
+   vec2 cell=floor(uv/vec2(2.1,3.2)),edge=fract(uv/vec2(2.1,3.2));
+   float f=hash(cell);
+   float reflectY=ray.y+.06*sin(17.*ray.x+13.*ray.z);
+   ink=mix(ink,vec3(.66,.86,.97),.08+.68*smoothstep(-.08,.81,reflectY));
+   ink*=.83+.29*f;
+   if(edge.x<.027||edge.y<.04)ink*=.47;
+   if(f>.69&&edge.y>.23&&edge.y<.85&&edge.x>.12&&edge.x<.88)ink+=vec3(.91,.59,.21)*dusk;
+  }else if(col.r>1.4&&col.r<2.7){
+   vec2 uv=world.xz;
+   bool lawn=col.r<1.97;
+   vec3 grit=tile(vec2(0.),uv*.32);
+   vec3 stoneInk=tile(vec2(2.,3.),uv*.19);
+   float scatter=sin(uv.x*.84+sin(uv.y*.4)*3.)*sin(uv.y*1.6+uv.x*.23);
+   ink=vec3(col.r-1.4,col.gb);
+   if(lawn)ink*=.61+grit*.82+.33*stoneInk.g+.13*scatter;
+   else ink*=.49+.72*stoneInk+.43*grit.r;
+  }else if(leaf){
+   lit=vec3(1.02,1.03,.93)*(.4+.6*daylight);
+  }else if(col.r>0.&&distEye<88.){
+   vec2 uv=vec2(abs(normal.z)>.5?world.x:world.z,world.y);
+   ink*=.92+tile(vec2(0.),mix(uv,world.xz,abs(normal.y))*.32).r*.26;
+   if(ink.r>.86&&ink.g>.64&&ink.b<.53)lit+=dusk*1.35;
+  }
+  float mist=.23*smoothstep(9.,94.,distEye)+.53*smoothstep(62.,285.,distEye);
+  gl_FragColor=vec4(mix(ink*lit,haze,mist),1.);return;
  }
  if(visit14>.5){
   vec3 N=vec3(0.,1.,0.);

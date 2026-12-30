@@ -40,7 +40,7 @@ function exitClub(){
  if(room.wild19){
   const stop=room.i===0?0:clamp(Math.round(-player.z/64),0,room.names.length-1);
   const gate=regionSites.find(p=>p.region===room.i&&p.stop===stop);
-  if(gate)Object.assign(room.returnPoint,findSpace(gate,true)||{x:gate.x,z:gate.z},{a:gate.a})
+  if(gate){gateLock=gate;Object.assign(room.returnPoint,gateExit(gate))}
  }
  if(room.parent){
   let p=room;room=p.parent;Object.assign(player,p.returnPoint,{speed:0});keysReset();toast(room.kind==='airport'?'Back at Gate 01':'Back in the mall');return

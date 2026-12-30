@@ -71,8 +71,9 @@ function labelStreet(m,close){
   if(!q||q[2]>=1)continue;
   if(!goal&&!hook&&streetHidden(p,range))continue;
   let title=stall&&role!=='municipal'?p.name.replace(/ [0-9]+$/,''):p.short||p.name;
+  if(p.kind==='region')title=(vehicle?'↱ ':range<9?'Walk in · ':'◇ ')+title;
   let txt=hook?'Delivery ₹95 · '+Math.ceil(range)+' m':title+(goal||range>10?' · '+Math.ceil(range)+' m':'');
-  candidates.push({p,range,goal,hook,x:q[0],y:q[1],txt,sort:goal?-10:hook?-5:transit||landmark?range*.61:food?range*.78:range})
+  candidates.push({p,range,goal,hook,x:q[0],y:q[1],txt,sort:goal?-10:p.kind==='region'?-6:hook?-5:transit||landmark?range*.61:food?range*.78:range})
  }
  for(let {p,goal,hook,x,y,txt} of candidates.sort((a,b)=>a.sort-b.sort)){
   if(occupied.length>=(small?2:4))break;

@@ -115,8 +115,8 @@ const v16=(()=>{
  const pick=(o,list)=>Object.fromEntries(list.filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]));
  function safe(){return !room?.exchange&&!room?.demo183&&playing&&!ride&&!metro&&!deal&&!servicing&&!room?.treatment&&!room?.preparing&&!room?.served&&!life.meal&&!life.height&&!removal&&!duel}
  function snapshot(){
-  let spot=room?.parent?.returnPoint||room?.returnPoint||player;
-  return {version:19.2,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
+  let spot=room?.wild19?gateExit(localGate()):room?.parent?.returnPoint||room?.returnPoint||player;
+  return {version:19.3,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
    vehicles:parked.map(o=>pick(o,vehicleKeys)),current:parked.indexOf(vehicle),life:pick(life,keep),
    done:[...completion],route:waypoint?.id,workCount,earned,publicFines,inspectionCount,gigIndex,guidedWork,phase,light,release,caseIndex,
    stalls:allStalls.filter(s=>s.checked||s.gone).map(s=>pick(s,['id','checked','gone','vacated','waitNotice'])),
@@ -125,7 +125,7 @@ const v16=(()=>{
  function valid(d){
   const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.a)&&p.x>=minX&&p.x<=maxX&&p.z>=minZ&&p.z<=maxZ;
   const arr=Array.isArray;
-  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2||d?.version===18.3||d?.version===18.4||d?.version===19||d?.version===19.1||d?.version===19.2)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
+  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2||d?.version===18.3||d?.version===18.4||d?.version===19||d?.version===19.1||d?.version===19.2||d?.version===19.3)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
    [d.date,d.money,d.rep,d.time,d.energy,d.workCount,d.earned,d.publicFines,d.inspectionCount,d.release,d.life?.water,d.life?.hunger,d.life?.trash,d.life?.boost,d.life?.alcohol].every(Number.isFinite)&&
    Number.isInteger(d.gigIndex)&&!!gigs[d.gigIndex]&&Number.isInteger(d.caseIndex)&&!!cases[d.caseIndex]&&[0,1,2,3].includes(d.phase)&&
    arr(d.vehicles)&&d.vehicles.length>=initialParked.length&&d.vehicles.length<=3000&&(d.role!=='municipal'||d.vehicles.some(v=>v?.type==='jcb'))&&
@@ -179,15 +179,15 @@ const v16=(()=>{
  }
  function download(){
   let d=safe()?snapshot():read();if(!valid(d))return toast('Save on the street before exporting');
-  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V19.2-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V19.3-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  }
  function upload(){
   let el=document.createElement('input');el.type='file';el.accept='.json';
   el.onchange=async()=>{try{
    const f=el.files[0];if(!f||f.size>2000000)throw Error();
    const d=JSON.parse(await f.text());if(!valid(d))throw Error();
-   if(confirm('Replace this run with the selected V16 through V19.2 backup?')){restore(d);save(true)}
-  }catch{alert('Choose a valid Pune V16 through V19.2 backup file.')}}
+   if(confirm('Replace this run with the selected V16 through V19.3 backup?')){restore(d);save(true)}
+  }catch{alert('Choose a valid Pune V16 through V19.3 backup file.')}}
   el.click()
  }
  function offline(){downloads19()}
@@ -205,8 +205,8 @@ const v16=(()=>{
    }catch{}
   }
  }
- if(d&&d.version!==19.2){
-  const upgraded={...migrate181(d),version:19.2};
+ if(d&&d.version!==19.3){
+  const upgraded={...migrate181(d),version:19.3};
   if(valid(upgraded)){
    d=upgraded;
    try{if(!localStorage.getItem(slot)||read())localStorage.setItem(slot,JSON.stringify(d))}catch{}

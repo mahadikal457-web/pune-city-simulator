@@ -38,7 +38,7 @@ function guide(){
   t-=l;travelled+=l;if(travelled>60)break
  }
 }
-function setPoint(p){regionalBusPlan=null;waypoint=p;recalcPath();$('bigMap').classList.add('hidden');toast(p?'Route set · '+p.name:(target()?'Following active task':'Route cleared'));updateHUD()}
+function setPoint(p){plannedRail=null;regionalBusPlan=null;waypoint=p;recalcPath();$('bigMap').classList.add('hidden');toast(p?'Route set · '+p.name:(target()?'Following active task':'Route cleared'));updateHUD()}
 function drawMap(c){
  let large=c.id==='mapLarge';
  if(large){
@@ -73,19 +73,25 @@ function drawMap(c){
  }
  if(navPoints.length){let arr=navPoints.map(p=>[p.x,p.z]);line(arr,'#69491a',4);line(arr,'#ffcb54',large?2.5:8)}
  let dest=target();const sorted=places.filter(p=>(p.kind!=="municipal"||large&&zoom>=1.8)&&canInteract(p)&&(!large||filter182(p))&&(!p.id.startsWith("biz-")||p===dest||dist(player,p)<(large?43:18))).sort((a,b)=>Number(b===dest)-Number(a===dest)||Number(a.kind==='metro')-Number(b.kind==='metro')||dist(player,a)-dist(player,b));
+ const wide=large&&zoom<.48;
+ if(wide)sorted.sort((a,b)=>Number(b.kind==='region')-Number(a.kind==='region'));
  for(let p of sorted){
+  if(wide&&!$('category182').value&&p!==dest&&p.kind!=='region'&&!['wada','temple','mall','airport','fc'].includes(p.id))continue;
   let x=X(p.x),y=Z(p.z);if(x<0||x>w||y<0||y>h)continue;
-  const station=p.kind==='metro',highlight=p===dest,cl=highlight?'#ffd063':station?(p.station.lines.includes('pink')?'#ff79ab':p.station.lines.includes('aqua')?'#50d8dd':'#cbabff'):p.kind==='food'?'#ff9563':'#d1e6b2';
+  const station=p.kind==='metro',highlight=p===dest,cl=highlight?'#ffd063':p.kind==='region'?['#fba053','#8fdb95','#68d9ff','#acb8ff','#acb8ff','#ef9d76','#b9d372'][p.region]:station?(p.station.lines.includes('pink')?'#ff79ab':p.station.lines.includes('aqua')?'#50d8dd':'#cbabff'):p.kind==='food'?'#ff9563':'#d1e6b2';
   if(!large&&!highlight){
    if(Math.hypot(x-w/2,y-h/2)<32||p.kind==='municipal'||p.kind==='police')continue;
    if(pts.some(a=>Math.hypot(x-a.x,y-a.y)<37))continue;
   }
   dot(x,y,highlight?13:large?8:11,'#12282d');dot(x,y,highlight?10:large?6:8,cl);
+  if(large&&p.kind==='region'){
+   dot(x,y,11,'#142c38');dot(x,y,9,cl);g.fillStyle='#132734';g.font='bold 13px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(['▲','▲','≈','▥','▥','⚙','◆'][p.region],x,y)
+  }
   if(station){g.font='900 9px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#153939';g.fillText('M',x,y+.5)}
   let str=station?p.station.name.split(' /')[0]:p.name;
   let rect=(large||highlight)&&label(str,x,y,highlight?'#ffda82':'#f1f5ef',large?17:15);pts.push({x,y,rect,p})
  }
- if(large)for(const r of roads){let p=roadPoint(r,r.length*.47);label(r.name.split(' / ')[0],X(p.x),Z(p.z),'#b9caca',14,500)}
+ if(large&&!wide)for(const r of roads){let p=roadPoint(r,r.length*.47);label(r.name.split(' / ')[0],X(p.x),Z(p.z),'#b9caca',14,500)}
  let x=X(player.x),y=Z(player.z);
  g.save();g.translate(x,y);g.rotate(-player.a);if(!large){g.scale(1.65,1.65);let l=g.createLinearGradient(0,0,0,-67);l.addColorStop(0,'#70fbeab3');l.addColorStop(1,'#70fbea00');g.fillStyle=l;g.beginPath();g.moveTo(0,0);g.lineTo(-48,-65);g.lineTo(48,-65);g.fill()}g.beginPath();g.moveTo(0,-14);g.lineTo(10,10);g.lineTo(0,6);g.lineTo(-10,10);g.closePath();g.strokeStyle='#142a36';g.lineWidth=4;g.stroke();g.fillStyle='#fff';g.fill();g.restore();
  if(large){g.font='600 14px system-ui';g.fillStyle='#fff';g.textAlign='left';g.fillText('N ↑',18,24);g.fillText('Game distances · schematic',17,h-16)}
@@ -108,7 +114,7 @@ function drawRail(c){
 function selectMap(c,e){
  if(dragged){dragged=false;return}
  let r=c.getBoundingClientRect(),s=Math.min(r.width/c.width,r.height/c.height),x=(e.clientX-r.left-r.width/2)/s+c.width/2,y=(e.clientY-r.top-r.height/2)/s+c.height/2;
- const f=c.clickPts?.find(t=>Math.hypot(t.x-x,t.y-y)<11)||c.clickPts?.find(t=>t.rect&&x>=t.rect[0]&&x<t.rect[0]+t.rect[2]&&Math.abs(y-t.rect[1])<14);
+ const f=c.clickPts?.slice().sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).find(t=>Math.hypot(t.x-x,t.y-y)<(t.p.kind==='region'?18:11))||c.clickPts?.find(t=>t.rect&&x>=t.rect[0]&&x<t.rect[0]+t.rect[2]&&Math.abs(y-t.rect[1])<14);
  if(f)place182(f.p);else if(c.id==='map')showMap()
 }
 let selectedRail='pink';
@@ -151,12 +157,17 @@ function showMap(network=false){
  let b=$('bigMap');if(!b.classList.contains('hidden')&&network===fullMap){b.classList.add('hidden');return}
  $('category182').value='';$('category182').hidden=network;fullMap=network;b.classList.remove('hidden');keysReset();mapX=player.x;mapZ=player.z;zoom=1;$('placeSearch').value='';refreshRoutes()
 }
+function allPune(){
+ const c=$('mapLarge');mapX=-212;mapZ=-146;
+ zoom=Math.min(910/2450,(c.height-58)/2070)/1.72;drawMap(c)
+}
 function initMap(){
+ $('allPune').onclick=allPune;
  let c=$('mapLarge');
  $('placeSearch').oninput=refreshRoutes;
  $('resetRoute').onclick=()=>setPoint(null);
  $('locate').onclick=()=>{mapX=player.x;mapZ=player.z;zoom=1;drawMap(c)};
- function changeScale(f){zoom=clamp(zoom*f,.2,3.5);drawMap(c)}
+ function changeScale(f){zoom=clamp(zoom*f,.065,3.5);drawMap(c)}
  $('zoomIn').onclick=()=>changeScale(1.4);$('zoomOut').onclick=()=>changeScale(1/1.4);
  c.onwheel=e=>{if(fullMap)return;e.preventDefault();changeScale(e.deltaY<0?1.18:1/1.18)};
  c.onpointerdown=e=>{dragged=false;if(fullMap)return;c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,mapX,mapZ]};

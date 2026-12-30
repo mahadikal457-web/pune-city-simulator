@@ -46,7 +46,13 @@ function initArt(){
   g.font='bold 80px Arial';g.fillStyle='#ffbe4d';g.fillText(second,256,367,427);grain(.08,5000)
  });
  panel(14,()=>{rect(0,0,512,512,'#9f4224');for(let i=0;i<16;i++){let q=g.createLinearGradient(i*32,0,i*32+32,0);q.addColorStop(0,'#712e21');q.addColorStop(.5,'#db7748');q.addColorStop(1,'#934332');rect(i*32,0,32,512,q)}for(let y=0;y<512;y+=64)rect(0,y,512,3,'#703320');grain(.2)});
- panel(15,()=>{rect(0,0,512,512,'#8a7a4e');grain(.52,85000)});
+ panel(15,()=>{rect(0,0,512,512,'#8a7a4e');grain(.52,85000);
+  g.textAlign='center';g.textBaseline='middle';g.font='bold 19px Arial';
+  [...regionSites.map(p=>p.name),'PUNE  •  STREET EXIT','CHAI   •   चहा','RECEPTION','TRAIL  •  DONJE','PMPML   •   BUS'].forEach((name,i)=>{
+   let x=3+i%2*252,y=3+Math.floor(i/2)*24;
+   rect(x,y,252,24,i===28?'#893c21':'#103b43');g.fillStyle='#fff6d5';g.fillText(name,x+126,y+12,230)
+  })
+ });
  panel(14,()=>printSigns(g));panel(13,()=>paintBoards(g));upload();
  let img=new Image;
  img.onload=()=>{
@@ -161,7 +167,7 @@ function streetVehicle(v){
  let {B,pt,loft}=model(x,z,a),gold='ffb20e',dark='191e2a',glass=soft?'415c70':[6.18,.27,.36],metal='c4ced0';
  function wheel(u,h,w,r,th){
   let count=near?(cap>1500?24:14):7;
-  if(near&&!soft){let center=pt(u,0,w);contactShadow(center[0],center[2],a,.3,.48,.72)}
+  if(near&&!soft&&!room?.wild19){let center=pt(u,0,w);contactShadow(center[0],center[2],a,.3,.48,.72)}
   const disc=(pos,r)=>Array.from({length:count},(_,k)=>{let t=2*Math.PI*k/count+(v.roll||0);return pt(pos,h+r*Math.sin(t),w+r*Math.cos(t))});
   let l=disc(u-th,r),q=disc(u+th,r);
   for(let i=0;i<count;i++){let j=(i+1)%count;quad(l[i],l[j],q[j],q[i],color(i>count/2?'11151c':'252932'))}

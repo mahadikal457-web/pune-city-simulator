@@ -48,3 +48,29 @@
  .compact #bigMap.network .route-list{max-height:none}
  .compact #bigMap.network #placeSearch{width:100%;min-width:0}
 }
+
+/* Places keeps the close control reachable and scrolls only the postcard grid. */
+#workDialog.atlas .dialog{position:relative;width:min(880px,96vw)!important;height:min(720px,94dvh)!important;max-height:96dvh!important;display:grid!important;grid-template-rows:auto auto minmax(0,1fr);gap:10px;padding:18px!important;overflow:hidden!important;background:#102631fa}
+#workDialog.atlas #workTitle{font-size:24px;margin:0!important;color:#ffda8a;line-height:38px;text-align:left}
+#workDialog.atlas #workClose{position:absolute;top:14px;right:18px;margin:0!important;width:auto;min-width:70px}
+#workDialog.atlas #workText{margin:0!important;overflow:visible;min-width:0;max-height:none;display:block;white-space:normal}
+#workDialog.atlas input{position:absolute;top:15px;left:126px;width:calc(100% - 244px);height:41px;border-radius:12px;background:#233f4c;color:#fff;border:1px solid #63828d;font:16px system-ui;padding:0 10px;box-sizing:border-box}
+#workDialog.atlas input::placeholder{color:#c7d9dc}
+#workDialog.atlas #workText span{display:flex;overflow-x:auto;gap:6px;max-width:100%;padding:3px 0;scrollbar-width:thin;touch-action:pan-x}
+#workDialog.atlas #workText button{white-space:nowrap;flex:none;min-height:41px;border-radius:22px;padding:7px 15px;color:#deefed;background:#1e404b;border:1px solid #497079;font:600 14px system-ui}
+#workDialog.atlas #workText button[aria-pressed=true]{background:#f9cb75;color:#102631}
+#workDialog.atlas #workActions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;min-height:0;max-height:none!important;overflow:auto!important;gap:12px;margin:0!important;padding:0 3px 8px 0;scrollbar-width:thin;touch-action:pan-y;grid-auto-rows:max-content}
+#workDialog.atlas article{position:relative;display:flex;min-width:0}
+#workDialog.atlas article button:first-child{padding:0 0 12px;display:block;width:100%;height:auto;text-align:left;overflow:hidden;background:#1b3944;border:1px solid #41606a;border-radius:16px;color:#fff;white-space:normal}
+#workDialog.atlas article button:first-child:hover{border-color:#ffcc6a;background:#254953}
+#workDialog.atlas article svg{display:block;width:100%;height:clamp(65px,14vh,112px);margin-bottom:9px}
+#workDialog.atlas article strong,#workDialog.atlas article small{display:block;padding:1px 12px;font:700 16px/1.25 system-ui;overflow-wrap:anywhere}
+#workDialog.atlas article small{font-size:13px;font-weight:500;color:#a3e3d8}
+#workDialog.atlas article button+button{position:absolute;top:6px;right:6px;color:#ffcd69;border-radius:50%;width:42px;height:42px;background:#0e263ce6;border:1px solid #ffffff55;padding:0;font-size:24px}
+@media(max-width:620px){#workDialog.atlas #workActions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px}#workDialog.atlas article strong{font-size:14px}#workDialog.atlas input{left:90px;width:calc(100% - 198px)}#workDialog.atlas #workTitle{font-size:18px}}
+@media(max-height:490px),(max-width:440px){#workDialog.atlas .dialog{padding:9px!important;gap:4px}#workDialog.atlas #workClose,#workDialog.atlas input{top:7px}#workDialog.atlas #workClose{right:9px}#workDialog.atlas article svg{height:58px;margin-bottom:4px}}
+#workDialog.atlas .dialog{max-width:96vw!important}
+#workDialog.phone18 #workClose{background:#f7ca6e!important;color:#102935!important}
+#workDialog.atlas #workText span{scrollbar-color:#4e8188 transparent}
+#workDialog.atlas #workActions{scrollbar-color:#4e8188 transparent}
+@media(max-width:365px){#workDialog.atlas input{left:79px;width:calc(100% - 169px);padding:0 5px}#workDialog.atlas article small{font-size:12px}}

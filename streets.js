@@ -30,7 +30,7 @@ function vergePoint(x,z,r,clear=()=>true){
 }
 function buildRoads(){
  plane(-200,-140,3300,2850,'ae9664',-.06);
- for(let x=-415;x<365;x+=19)for(let z=-247;z<238;z+=19)surface([x,-.052,z],[x+19,-.052,z],[x+19,-.052,z+19],[x,-.052,z+19],15,1.17);
+ for(let x=-415;x<365;x+=19)for(let z=-247;z<238;z+=19)surface([x,-.052,z],[x+19,-.052,z],[x+19,-.052,z+19],[x,-.052,z+19],15,1.17,0,.8,1,.18);
  for(const river of GEO.rivers)for(let i=1;i<river.length;i++){let [ax,az]=river[i-1],[bx,bz]=river[i];strip(ax,az,bx,bz,24,-.025,'638c92');strip(ax,az,bx,bz,30,-.04,'839a7a')}
  // Sidewalk band first, then asphalt and painted details; junctions have rounded corners.
  for(const s of roadSegments){let w=s.r.width,sw=s.r.walk;strip(s.ax,s.az,s.bx,s.bz,w+sw*2,.012,'aa9a86');for(let p of [[s.ax,s.az],[s.bx,s.bz]])junction(...p,w+sw*2,.013,'aa9a86');}
@@ -134,6 +134,10 @@ function skyline(eye){
 }
 
 // Street-side gateways share their addresses with navigation and bus arrivals.
+function routeBoard(index,x,y,z,a,width,height){
+ const {pt}=model(x,z,a),r=width*.5;
+ surface(pt(-r,y,0),pt(r,y,0),pt(r,y+height,0),pt(-r,y+height,0),15,1.07,(index%2*252+1)/505,(Math.floor(index/2)*24+1)/505,250/505,22/505)
+}
 function regionalFronts(){
  for(const site of regionSites){
   const s=nearestStreet(site.x,site.z),bus=busStops[site.bus];
@@ -154,7 +158,10 @@ function regionalFronts(){
    insertBlock({x:q[0],z:q[2],w:.4,d:.5,a:site.a})
   }
   B(0,2.98,0,4.8,.88,.68,tone);B(0,3.87,0,5,.14,.91,'ffbb53');
-  B(0,3.16,0,.17,.52,.76,'fff9dd');B(0,3.48,0,.46,.17,.76,'fff9dd');
+  for(let d of [-1,1]){
+   const q=pt(0,3.13,d*.36);
+   routeBoard(regionSites.indexOf(site),q[0],q[1],q[2],site.a+(d<0?Math.PI:0),4.5,.55)
+  }
   junction(site.x,site.z,3,.065,'daa559');junction(site.x,site.z,2.74,.069,tone)
  }
  for(const r of roads)if(r.landscape){
@@ -164,7 +171,15 @@ function regionalFronts(){
    if(['green','valley'].includes(r.landscape)){
     tree(x,z,1.25);tree(x+5,z-4,.9);
     if(r.landscape==='valley'&&side===1)junction(x,z,28,-.024,'488898');
-    else pyramid(x,-.08,z,26,6+t%12,26,'618051',7);
+    else {
+     let rim=(j,u)=>[x+Math.sin(j)*12*u,(1-u*u)*(7+2*Math.sin(j*3+t))-.1,z+Math.cos(j)*12*u];
+     for(let j=0;j<16;j++){
+      const a=j*Math.PI/8,b=(j+1)*Math.PI/8;
+      quad(rim(a,1),rim(b,1),rim(b,.62),rim(a,.62),color('597649'));
+      quad(rim(a,.62),rim(b,.62),rim(b,.22),rim(a,.22),color('69834e'));
+      tri(rim(a,.22),rim(b,.22),[x,7,z],color('769057'))
+     }
+    }
     continue
    }
    const office=r.landscape==='campus',h=office?15+(t*7%19):8;

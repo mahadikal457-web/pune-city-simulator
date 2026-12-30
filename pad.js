@@ -69,7 +69,7 @@ function setupPad(){
   const main=opts.filter(([label])=>rank(label)<10);
   const other=opts.filter(([label])=>rank(label)===10);
   workPanel('Pune · '+roles[role].name,'₹'+money+' · Energy '+Math.round(energy)+'% · Reputation '+rep,[
-   ['Continue story',continue184],['Explore Pune',explore182],...(walkingView()?[['Reset camera',centerView]]:[]),['Regions & offline',regions19],...main,
+   ['Continue story',continue184],['Places',placesGuide],['Activities',explore182],...(walkingView()?[['Reset camera',centerView]]:[]),['Storage · Offline play',downloads19],...main,
    ['More options',()=>app18('More options','City, sound and game controls',other,optionsMenu)]
   ])
  }
