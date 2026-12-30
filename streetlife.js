@@ -16,13 +16,17 @@ function assignService(fleet){
 }
 function routine(p,dt){
  if(!p.r.routine)return;
+ if(p.alertUntil>life.clock){p.speed=1.86;return}
  let h=time%1440/60,k=h<6||h>21?'bus':h<10?['metro','bus','campus','shop'][p.id%4]:h<14?'food':h<17?'park':h<19?'metro':'shop';
+ if(weather==='Rain'&&p.id%3)k='shop';
+ else if(p.id%7===0)k=h<12?'campus':h<18?'food':'bus';
+ else if(p.id%5===0)k=h<10?'bus':h<16?'shop':'park';
  if(p.routine!==k||p.routeRoad!==p.r){
   p.routine=k;p.routeRoad=p.r;p.goal=p.r.routine[k]??p.r.routine.visit;
   if(p.goal!=null&&Math.abs(p.goal-p.p)>3)p.dir=Math.sign(p.goal-p.p);
-  p.dwell=0;p.speed=(.92+(p.id%5)*.116)*(k==='metro'?1.23:1)
+  p.dwell=0;p.speed=(.92+(p.id%5)*.116)*(k==='metro'?1.23:1)*(weather==='Rain'?1.17:1)
  }
- if(!p.dwell&&Math.abs(p.goal-p.p)<2&&!p.escape){p.wait=2+p.id%4;p.dwell=1}
+ if(!p.dwell&&Math.abs(p.goal-p.p)<2&&!p.escape){p.wait=(k==='food'?7:k==='park'?10:k==='bus'?4:2)+p.id%4;p.dwell=1}
 }
 function serviceTick(){
  nearestAmbulance=500;

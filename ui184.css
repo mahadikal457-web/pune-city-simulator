@@ -74,3 +74,65 @@
 #workDialog.atlas #workText span{scrollbar-color:#4e8188 transparent}
 #workDialog.atlas #workActions{scrollbar-color:#4e8188 transparent}
 @media(max-width:365px){#workDialog.atlas input{left:79px;width:calc(100% - 169px);padding:0 5px}#workDialog.atlas article small{font-size:12px}}
+#workDialog.chapterCard .dialog{border:1px solid #639d98;background:linear-gradient(150deg,#174449,#102331 68%);box-shadow:0 18px 70px #05141988}
+#workDialog.chapterCard #workText{white-space:pre-line;overflow:auto;line-height:1.45;color:#eef4ee}
+.tinStamp{display:flex;align-items:center;gap:14px;padding-bottom:8px;margin-bottom:10px;color:#ffd28c;font-size:13px;font-weight:800;letter-spacing:.09em;border-bottom:1px solid #87aaa86b}
+.tinStamp svg{flex-shrink:0}
+#workDialog.chapterCard #workActions>button:first-child{grid-column:1/-1;color:#142736;background:#ffcf77}
+@media(max-height:540px){.tinStamp{margin:0 0 5px;padding-bottom:4px}.tinStamp svg{height:25px;width:26px}#workDialog.chapterCard .dialog{max-height:96dvh}#workDialog.chapterCard #workText{max-height:31dvh}}
+.lunchArt{position:relative;aspect-ratio:330/144;width:min(100%,326px,35vh);margin:6px auto 0;user-select:none}
+.lunchArt svg{width:100%;height:100%;display:block}
+.latch,.tinLid{position:absolute;touch-action:none;cursor:pointer}
+.latch{width:16%;height:34%;transform:translate(-50%,-50%);top:68%;display:grid;place-items:center}
+.latch:after{content:"";width:45%;height:63%;border:2px solid #81511e;background:linear-gradient(#f7dd9c,#dfa341 64%,#a46a2d);border-radius:6px;box-shadow:inset 0 -6px #6a451755,0 2px 4px #1d313497}
+.latch.left{left:27.3%}.latch.right{left:72.7%}.tinLid{left:36%;top:7%;width:28%;height:57%}
+#workDialog:has(.lunchArt) #workText{overflow:auto;text-align:center;max-height:43dvh}
+#workDialog:has(.lunchArt) #workActions>button:nth-child(3){grid-column:1/-1}
+@media(max-height:420px){#workDialog:has(.lunchArt) #workActions{grid-template-columns:1fr 1fr 1fr}#workDialog:has(.lunchArt) #workActions>button:nth-child(3){grid-column:auto}}
+#pilot{position:fixed;z-index:32;bottom:106px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+#pilot>div{display:flex;gap:4px;align-items:center;background:#102530e8;padding:4px;border:1px solid #aed5cd55;border-radius:24px;pointer-events:auto}
+#pilot button{height:44px;min-width:44px;padding:6px 11px;border:0;border-radius:24px;background:#295057;color:white;font:700 14px system-ui;white-space:nowrap;touch-action:manipulation}
+#pilot #gearRead{background:none;color:#fff1c9;font-variant-numeric:tabular-nums}
+#pilot button.lit{color:#102936;background:#ffb64d}
+#pilot #rearGlass{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;width:170px;height:42px;border-radius:10px;border:3px solid #14242e;inset:auto auto 60px 50%;pointer-events:none}
+#pilot [hidden],#pilot[hidden]{display:none!important}
+#workDialog.quantityBoard #workActions{display:grid;grid-template-columns:minmax(0,2fr) minmax(80px,1fr)}
+#workDialog.quantityBoard #workActions button:last-child{grid-column:1/-1;background:#efb451;color:#112630}
+#workDialog.stylist #workText{min-height:102px}
+.lookPreview{float:left;margin:0 15px 6px 0;display:grid;place-items:center;min-width:80px;border-radius:16px;background:linear-gradient(165deg,#96d3c6,#f5c57d)}
+body.largePrint #workDialog :is(button,#workText),body.largePrint #goal182{font-size:18px!important;line-height:1.32}
+body.largePrint #workDialog .dialog{width:min(670px,96vw);max-height:94dvh;overflow:auto}
+#workDialog:not(.atlas) #workActions button:disabled{opacity:.67}
+@media(max-width:950px),(max-height:530px){
+ #pilot{top:calc(env(safe-area-inset-top) + 110px);bottom:auto}
+ #pilot #rearGlass{position:static;transform:none;height:31px;width:131px}
+ #pilot button{padding:4px 8px;min-width:41px;height:41px;font-size:12px}
+ #pilot>div{gap:1px;padding:2px}
+ .driving #guide182{display:none!important}
+}
+@media(max-height:490px){
+ #pilot{top:calc(env(safe-area-inset-top) + 62px)}
+ #pilot #rearGlass{position:absolute;top:47px;left:50%;transform:translateX(-50%)}
+ #pilot button{min-width:38px;height:38px}
+}
+body.driving:not(.compact) #gauge12{height:auto;top:94px;bottom:auto}
+body.driving:not(.compact) #pilot{left:22px;bottom:auto;top:138px;transform:none}
+body:has(#workDialog:not(.hidden)) #pilot{display:none!important}
+body.driving:not(.compact) #pilot #rearGlass{display:block;margin:0 auto;position:static;transform:none;width:176px;height:42px;margin-bottom:3px}
+#workDialog.tawa #workActions{display:grid;grid-template-columns:1fr 1fr}
+#workDialog.tawa #workActions button:first-child{grid-column:1/-1;background:#ffca72;color:#132838}
+#workDialog.tawa #workText{max-height:44dvh;overflow:auto}
+.hotplate{display:flex;flex-direction:column;align-items:center;gap:10px;padding:9px 0}
+.skillet{position:relative;width:min(133px,22dvh);aspect-ratio:1.3;box-shadow:0 7px 0 #a1572c,0 11px 12px #dc882660;border:5px solid #8495a0;border-radius:100%;background:radial-gradient(#42525d,#18222c);display:grid;place-items:center}
+.skillet:after{content:"";position:absolute;left:90%;width:49%;height:13px;background:#be8255;border-radius:0 7px 7px 0;transform:rotate(-20deg);transform-origin:left}
+.batter{border-radius:70%;width:75%;height:75%;background:repeating-radial-gradient(ellipse,#fff6c5 12%,#eacd79 19%,#ffefad 24%);opacity:.34}
+[data-stage="1"] .batter{opacity:1}
+[data-stage="2"] .batter{opacity:1;background:repeating-radial-gradient(ellipse,#d69246 7%,#ffd782 14%,#efa84f 20%)}
+.heatScale{position:relative;width:90%;height:15px;background:linear-gradient(90deg,#436984,#fcba5c,#a63532);border-radius:12px;margin-top:9px}
+.heatScale span{position:absolute;inset-block:-3px;background:#269662;border-radius:6px;border:2px solid #a5ffca}
+.heatScale i{position:absolute;inset-block:-6px;width:5px;border-radius:6px;background:#fff;box-shadow:0 0 5px #132227}
+.hotplate output{font-size:14px}
+#workActions .ticketArt{display:flex;gap:3px;grid-column:1/-1;justify-content:center;width:min(100%,425px,95dvh);margin:6px auto}
+#workActions .ticketArt svg{display:block;width:100%;pointer-events:none}
+#workActions .ticketArt button{border:2px dashed #bd9147;border-radius:5px;padding:0;background:#fff0c9;min-width:0;flex:1;height:auto;touch-action:manipulation}
+#workActions .ticketArt button[aria-pressed=true]{border:3px solid #39cab0;transform:translateY(-5px)}

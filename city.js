@@ -8,6 +8,7 @@ function insertBlock(b){
   let k=i+4096*j;if(!blocks.has(k))blocks.set(k,[]);blocks.get(k).push(b)
  }
 }
+insertBlock({x:-191.35,z:-43,w:1.08,d:2.61});
 function obstacle(x,z,r=.33,height=0){
  for(const b of blocks.get(cell(x,z))||[]){
   if(b.site?.gone||b.low&&height>b.low)continue;
@@ -175,7 +176,7 @@ function drawCrowd15(inView){
   visible.length=12
  }
  for(const o of visible){
-  if(o.live){human(o.x,o.z,o.a,o.c,o.walk?o.stride:0,o.id);continue}
+  if(o.live){if(weather==='Rain'&&o.id%3&&dist(o,player)<20)umbrella(o,['b9553a','357c86','3d5386'][o.id%3]);human(o.x,o.z,o.a,o.c,o.walk?o.stride:0,o.id);continue}
   let t=life.clock*.74+o.id;
   person(o.x,o.z,o.a+.18*Math.sin(t),'968c65',0,false,o.id,o.snack?{item:o.snack,bite:(t/3)%1}:null)
  }

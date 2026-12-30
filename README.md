@@ -1,12 +1,42 @@
-# Pune City Simulator V19.3
+# Pune City Simulator V21
 
 **Getting started** extract the entire ZIP into a fresh folder. Open index.html in a browser that can run local JavaScript files. Keep the files together. If your phone blocks local files, access the game over HTTPS. On the hosted game, Settings → Storage · Offline play → Download Pune_Offline.html builds a portable copy on demand. The ZIP contains only the modular edition.
 
-**Hosted game** open index.html and check the V19.3 title. For offline use, go to Settings → Storage · Offline play → Save whole game offline. Wait for the confirmation, then reopen that address in the same browser. A web host must serve the files with their correct content types. Publish all files together.
+**Hosted game** open index.html and check the V21 title. For offline use, go to Settings → Storage · Offline play → Save whole game offline. Wait for the confirmation, then reopen that address in the same browser. A web host must serve the files with their correct content types. Publish all files together.
 
 **Save first** before switching copies, devices, paths or browsers. Export your existing checkpoint and import it at the new title screen. Leave your old copy intact until you have checked the new save.
 
-## Getting around V19.3
+## Try V21
+
+If you have a V20 checkpoint on the same site, choose Continue. Back up your progress before starting another character. On a new save, Life Mode opens the original mystery in Flat 18. You can pause either story for free roam. Use a Citizen mode to play the following activities.
+
+- **Phone → Last bus.** Listen to Meera’s message. Meet her outside Ruby Hall. Work through the 12 scenes by visiting people on foot, reading ticket punches, comparing fares and deciding whose story to make public. If the bus trip is your objective, take a PMPML ride and open the ticket sleeve at the destination. Select two pieces to swap. Closing the puzzle keeps the clue. You can return via Continue story. Unfinished swaps reset. The final decision changes life after the story. Use Last bus again to replay.
+- **Phone → People.** Visit the five residents at different times. If the person is out, follow their current location. Talk and share chai to unlock favours. When a resident stands by a shop, look for Use nearby place in the conversation.
+- **Phone → My life → Breakfast round.** Take a hot order at the flat, manage the heat, match the side dish, then meet your customer. Manual heat controls are available. A late delivery still earns the base fare.
+- **Phone → My life → Career portfolio.** Pick a trade and practise, then take a paid shift. Try accounts from the writing desk or catering from the kitchen. Specialise at three signed shifts and supervise at six. The four skill tracks have five levels each.
+- **Phone → My life → Household or Money & debt.** Check rent, utilities and payments. Install upgrades, stock the kitchen or finance the flat. Keep savings in the bank for automatic loan payments. Game prices are fictional.
+- **Phone → Garage.** Go to a showroom to buy a vehicle outright or finance it. In your own vehicle tap the speed readout to start precision parking. Drive at least 30 m and stop straight in the marked bay. The first success each game day earns ₹65. Use N for the horn and the square bracket keys for indicators or use the dashboard controls. The rear display shows nearby traffic schematically.
+- **Phone → My life → Interface & guidance.** Try larger text, fewer labels and gentle steering. Appearance, the seven-day commuter pass and home upgrades are also under My life.
+
+## Tiffin No. 18
+
+Start Life Mode in Flat 18. The first call is from Neha Patil. Her father signed for his lunch at 06:12 this morning. He died six months ago.
+
+- Walk with the stick or WASD. Use the action prompt or F to interact. Walk to the bed and the kitchen. Fasten each brass catch by dragging it up or using its button, then tap the lid twice.
+- Use Phone → Continue story to see the notebook, find the next person or pause the mystery. Existing Citizen saves can start here. Starting a new game can overwrite a previous checkpoint. Export it first.
+- Find Sagar at the FC Road carts and Neha near Goodluck Chowk. If you leave a conversation early, use the highlighted prompt again. Voice playback depends on the browser's available speech voices. Captions stay readable with voice off.
+- At the office you can take a guest pass or apply for a paid position. Use the individual destination card for your interview and shifts. The full regional route has its own separate activities.
+- For the dam photograph, stand by the brass sight. Use Left or Right until the boat comes into focus. The story records the sighting in the game. The Phone camera is available for separate image downloads.
+- Choose an ending at the counter, then visit Neha again. Daily deliveries follow the game clock. Use an exported backup from before the decision to explore another ending.
+- Jobs → City stories opens the original 25 chapters. Starting one pauses an unfinished mystery. The original jobs and role modes remain available.
+
+## Work and ownership
+
+Open Phone → IT career or approach the desk in the flat. Apply to RouteWorks in Hinjewadi I or Mula Systems in Magarpatta. Enter reception, meet the interviewer and sign your appointment. Clock in, walk through the lobby to the screen, complete the assignment and report to the lead. Three reviews of 85 or higher earn a promotion, up to team lead. The last 12 payslips stay available. A signed offer replaces your old job. Resignation forfeits unfinished work.
+
+Buy a vehicle on foot at a workshop. Phone → Garage shows your registration, odometer, fuel or battery and condition. You can locate it, request delivery to a clear street, buy repair cover or sell a purchased vehicle. Exit before selling. Loaned vehicles and older saves without a purchase price have no resale quote. Rental vehicles return when you get out. Duty vehicles remain tied to their assignments.
+
+## Getting around V21
 
 - Choose Places in the lower bar. Search for a name, browse Popular or Nearby, or swipe the category strip. Tap a star to save a destination. Regions lists all 27 street entrances. Map → Regions fits the whole network. All Pune zooms out manually.
 - On a regional card choose the free shuttle, set a walking or driving route, book a quoted auto or go to a PMPML shelter. Where available, choose Metro to mark the nearest station and suggest a ticket destination at the counter. For a transfer, alight at District Court and use Change line. Normal fares and queues apply. Keep following the route after you leave the train.
@@ -51,7 +81,7 @@ The road network is continuous to the gates. Scenic outings use their own terrai
 
 For a full office route, start at its first stop. Later stops also offer a standalone shift. Remember the number issued at reception, enter the lobby, work through the exceptions at the computer and report to the team lead. Three shifts earn Associate and six earn Lead. Check messages for pay history. A completed regional circuit earns ₹180 on first completion and ₹45 on repeats, plus XP. Office wages are separate.
 
-V19.3 uses pune.save. Route badges, wildlife stamps, staff ID status, shift count and earnings persist. Leaving, switching or reloading ends the current outing. A save made on a route resumes on the city street. Browser storage is local.
+V21 uses pune.save. Route badges, wildlife stamps, staff ID status, shift count and earnings persist. Leaving, switching or reloading ends the current outing. A save made on a route resumes on the city street. Browser storage is local.
 
 ## Installation notes
 

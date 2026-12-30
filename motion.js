@@ -60,7 +60,7 @@ function labelStreet(m,close){
   const landmark=['region','visit','airport','mall'].includes(p.kind);
   const limit=goal?130:hook?46:landmark?(small?55:80):p.kind==='metro'?(small?40:60):
    transit?(small?30:42):food?(small?24:42):shop?(small?16:25):stall?(small?13:21):16;
-  if(range>limit)continue;
+  if(range>limit||citizenLife().quiet&&!goal&&range>12)continue;
   if(dark&&range<29&&(food||goal&&role==='citizen'&&activeTask()?.[0]===p.id))warmMarker(p,goal||hook);
   if(goal)junction(p.x,p.z,goal?1.36:.89,.102,goal?'ffc84b':p.kind==='bus'?'72dcbf':'ffae58');
   if(goal){

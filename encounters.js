@@ -129,3 +129,128 @@ function guardArms(r,look,pose,root,w,shoulder,front){
   r.limb(look.shirt,cap,elbow,.068,.054);r.limb(look.skin,elbow,fist,.055,.037);r.oval(look.skin,...fist,.065,.074,.086)
  }
 }
+
+// Recurring residents keep a daily itinerary. A story appointment takes precedence
+// over the normal meeting place, so a commute never strands the player.
+const neighbours=[
+ ['Asha','Bus driver','cc674a',['area-swargate','area-pune','area-swargate'],'I keep a spare ₹10 ticket in my cap. My first day on the job, I got the change wrong at every stop.','You remember the blue scarf? She got the job. She waves at my bus every morning.'],
+ ['Neha','Reporter','28757d',['goodluck','wada','park'],'Baba used to call Deccan the living room of Pune. Half his passengers bumped into somebody they knew here.','The editor wanted a picture of the tin. I sent a picture of the people around it.'],
+ ['Sagar','Cook','bc5932',['mandaiMarket','streetFood','goodluck'],'Kanda poha before the college rush. After eleven everyone wants extra tarri.','I saved the corner seat. Sit down before the chai goes cold.'],
+ ['Meera','Night nurse','625199',['area-ruby','park','area-ruby'],'I can tell how late it is by which shops are still pulling down their shutters.','My little boy calls your number the bus helpline. He asks every day if you have eaten.'],
+ ['Kabir','Student','315381',['area-garware','area-anand','fc'],'My mother still calls when I cross Lakdi Pul. I moved here three years ago.','I got the internship. First pay is going straight to Aai. Second pay is for a second-hand bike.']
+];
+let residents=[],residentClock=-1;
+function peopleReset(){residents=[];residentClock=-1}
+function refreshFriends(force=false){
+ if(!playing||!life.sim||role!=='citizen')return;
+ const c=citizenLife(),period=time%1440<660?0:time%1440<1020?1:2,cast=hasCast()?castTarget():null,
+  key=[period,c.night,c.plan,c.orderActive,c.deliveryNo,cast?.z].join('/');
+ if(key===residentClock&&!force)return;
+ residentClock=key;
+ const spots=[];
+ residents=neighbours.map(([name,job,shirt,schedule],i)=>{
+  const delivery=c.orderActive&&breakfastOrders[c.deliveryNo%4][1]===i;
+  let mission=nextNight(),site=get(mission&&mission[1]===i?mission[2]:schedule[delivery?c.address:period])||get('fc');
+  const atCounter=cast&&i===(cast.z>0?1:2)&&mission?.[1]!==i;
+  if(atCounter)site=get(i===1?'goodluck':'streetFood');
+  const n=nearestStreet(site.x,site.z);
+  const side=(site.x-n.px)*n.nx+(site.z-n.pz)*n.nz<0?-1:1;
+  let q;
+  for(let k of [2,-2,4,-4,0,7,-7,10,-10]){
+   let a=roadPoint(n.r,clamp(n.start+n.along+k,.1,n.r.length-.1),side*(n.r.width/2+1.72));
+   if(!obstacle(a.x,a.z,.46)&&pavementGap(a.x,a.z)>.48&&spots.every(p=>dist(p,a)>3.4)){q=a;break}
+  }
+  q=atCounter?cast:q||findSpace(site,true)||site;
+  spots.push(q);
+  return {x:q.x,z:q.z,homeX:q.x,homeZ:q.z,atCounter,dx:n.dx,dz:n.dz,shirt,i,site,name:name+' · '+site.name,kind:'friend',a:Math.atan2(q.x-n.px,q.z-n.pz),stride:0}
+ })
+ if(waypoint?.kind==='friend'&&residents[waypoint.i])waypoint=residents[waypoint.i]
+}
+function stepFriends(dt){
+ refreshFriends();
+ for(const p of residents){
+  const d=dist(p,player);if(d>52)continue;
+  if(p.atCounter||d<3.7){p.a=Math.atan2(p.x-player.x,p.z-player.z);p.moving=false;continue}
+  const t=weather==='Rain'?.28:1.55*Math.sin(.38*life.clock+p.i*3);
+  let u=p.homeX+p.dx*t-p.x,w=p.homeZ+p.dz*t-p.z;
+  const travel=Math.hypot(u,w),step=Math.min(dt*.82,travel),x=p.x+u*step/(travel||1),z=p.z+w*step/(travel||1);
+  p.moving=travel>.035&&pavementGap(x,z)>.43&&footClear(x,z,null);
+  if(p.moving){p.x=x;p.z=z;p.stride+=step;p.a=Math.atan2(-u,-w)}
+ }
+}
+function meetLocal(){
+ if(role!=='citizen'||room||ride||vehicle||metro||life.sitting||life.meal||!life.sim)return;
+ refreshFriends();const p=residents.filter(p=>dist(p,player)<2.65).sort((a,b)=>dist(a,player)-dist(b,player))[0];
+ return p
+}
+function drawNeighbours(){
+ if(role!=='citizen')return;
+ refreshFriends();
+ for(let p of residents){
+  if(p.atCounter||dist(p,player)>49)continue;
+  const target=waypoint?.kind==='friend'&&waypoint.i===p.i;
+  if(target||nextNight()?.[1]===p.i||citizenLife().orderActive&&breakfastOrders[citizenLife().deliveryNo%4][1]===p.i){junction(p.x,p.z,.74,.123,'e59e3f');pyramid(p.x,2.7+.09*Math.sin(life.clock*3),p.z,.37,-.41,.37,'ffcd71',6)}
+  person(p.x,p.z,p.a,p.shirt,p.moving?p.stride:0,false,[4,2,3,6,5][p.i]);
+  if(weather==='Rain')umbrella(p,p.shirt)
+ }
+}
+function umbrella(p,tone){
+ const y=2.01;
+ box(p.x+.19,1.11,p.z,.022,.99,.022,'33394a');
+ for(let i=0;i<8;i++){
+  const end=k=>[p.x+.62*Math.cos(k*.785398),y,p.z+.62*Math.sin(k*.785398)];
+  tri(end(i),[p.x,y+.25,p.z],end(i+1),color(i%2?tone:'e2b063'))
+ }
+}
+function friendsDesk(){
+ refreshFriends();let c=citizenLife();
+ app18('Your people','Visit on foot. Morning, midday and evening meeting places change. An appointment holds the location. A new conversation each day builds trust.',[
+ ...residents.map((p,i)=>[neighbours[i][0]+'   '+c.trust[i]+'/5  ·  '+p.site.name,()=>profileFriend(i)]),['The last bus home',nightDesk]],lifeDesk)
+}
+function profileFriend(i){
+ refreshFriends();let p=residents[i],c=citizenLife(),a=neighbours[i];
+ if(!p)return toast('Available in Citizen mode');
+ app18(a[0]+'   /   '+a[1],p.site.name+' · '+(c.trust[i]>=3?'Close friend':c.trust[i]?'Acquaintance':'Introduce yourself')+'\n'+['Ask about transport','Ask about photography','Ask for a cooking lesson','Ask about night shifts','Ask about work'][i],[
+ ['Meet on foot',()=>goFriend(i)],['Auto to '+p.site.name,()=>book182(p.site)]],friendsDesk)
+}
+function goFriend(i){
+ refreshFriends();let p=residents[i];if(!p)return;
+ if(!room&&!vehicle&&!metro&&!ride&&dist(p,player)<2.65)return talkFriend(i);
+ leave182(()=>{setPoint(p);if(!vehicle)face19(p)})
+}
+function trustLocal(i,n=1){let c=citizenLife();c.trust[i]=clamp(c.trust[i]+n,0,5)}
+function talkFriend(i){
+ let a=neighbours[i],s=sim18(),c=citizenLife(),day=s.day+1;
+ const mission=nextNight();
+ const order=c.orderActive&&breakfastOrders[c.deliveryNo%4][1]===i;
+ if(waypoint?.kind==='friend'&&waypoint.i===i)waypoint=null;
+ let fresh=c.met[i]!==day;
+ if(fresh){c.met[i]=day;trustLocal(i);trainSkill(1)}
+ const reward=['7-day pass discount · ₹25','Practice an interview','Learn to season poha','Rest together · +15 energy','Study at the library'];
+ const small=['Which stop is yours?','Any news?','What’s cooking?','How was the night?','How’s college?'];
+ const updates=[
+  ['The first bus out of Swargate smells of newspaper and wet umbrellas. I love that trip.', 'I let a schoolboy call out the stops today. He knew every one in Marathi and English.'],
+  ['The printer in the peth has kept every issue since 1986. He gave me an afternoon and a magnifying glass.', 'I found Baba in a crowd at the old bus stand. A stranger gave me the negative.'],
+  ['The Mandai vendor saved me her last bunch of coriander. I owe her breakfast tomorrow.', 'You can tell it’s exam week on FC Road. Twice the chai, half the jokes.'],
+  ['The security guard at Ruby Hall drew me a map of all the tea stalls open after two.', 'My son kept a seat for me at his school play. I got there for the curtain call.'],
+  ['The library was full by eight. I revised on the steps with three other people.', 'I helped a couple find the interchange at District Court today. I’m finally a local.']
+ ];
+ const variation=(day-1+i)%3;
+ const line=c.trust[i]===1||!variation||c.trust[i]===3?a[c.trust[i]>=3?5:4]:updates[i][variation-1];
+ chat183(a[0]+'   /   '+a[1],line,[
+ ...(mission?.[1]===i?[[mission[0],nightScene]]:[]),...(order?[[ 'Hand over breakfast',()=>handLunch(i)]]:[]),
+ ...(c.trust[i]<3&&c.gifts[i]!==day?[['Share cutting chai · ₹12',()=>pay18(12,()=>{c.gifts[i]=day;time+=12;trustLocal(i);life.water=Math.min(100,life.water+12);talkFriend(i)})]]:[]),
+ ...(c.trust[i]>=3&&c.requests[i]!==day?[[reward[i],()=>{
+  if(i===0&&(hasCityPass()||money<65))return toast(hasCityPass()?'Your pass is active':'You need ₹65');
+  c.requests[i]=day;time+=25;
+  if(i===0){money-=65;c.pass=s.day+7}
+  if(i===1)trainSkill(2,2);
+  if(i===2){trainSkill(3);c.pantry+=2}
+  if(i===3)energy=Math.min(100,energy+15);
+  if(i===4){trainSkill(2);gain182(15)}
+  toast('Time with '+a[0]+' · '+reward[i]);v16.store()
+ }]]:[]),
+ [small[i],()=>chat183(a[0],['Take the bus once. Listen to the conductor call out the stops before you try driving a whole shift.','The story I’m chasing is about the passengers who never get counted.','If the onions brown, you waited too long. A squeeze of lime at the end, always.','I traded the morning shift so another nurse could take her daughter to school.','I proofread route boards for Asha on Sundays. English on one side, Marathi on the other.'][i],[['See you soon',()=>{}]],i%4)],
+ ...(!nearCast()&&(nearPlace()||homeDoor182()||actionNear())?[['Use nearby place',()=>interact(true)]]:[]),
+ ['Keep walking',()=>{}]],i%4)
+}

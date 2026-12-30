@@ -23,6 +23,7 @@ function enterHall(p){
  document.body.classList.add('inside');setFloor(p.kind==='mall'?0:2);toast(p.name+' · Use for directory')
 }
 function hallNear(){
+ if(room.hub==='home')return room.units.filter(o=>dist(o,player)<1.93).sort((a,b)=>dist(a,player)-dist(b,player))[0];
  if(room.hub)return room.units.find(o=>dist(o,player)<2.25);
  if(room.floor!==2&&player.z<-10&&Math.abs(player.x)<3.6)return {kind:15,name:'Lift · '+(room.floor?'Ground floor':'First floor')};
  return room.units.find(o=>dist(player,o)<4.65)

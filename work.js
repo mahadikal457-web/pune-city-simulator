@@ -69,7 +69,7 @@ function shiftPay(amt,msg){
  if(role==='citizen')life.carryBag=false;if(role==='citizen')gigIndex=(gigIndex+1)%gigs.length;lesson182(7);gain182(25);guidedWork=false;nextWork();toast(msg+' · +₹'+amt);updateHUD();
 }
 function workPanel(title,desc,buttons){
- $('workDialog').classList.remove('atlas','board182','chat183');
+ $('workDialog').classList.remove('atlas','tawa','stylist','quantityBoard','chapterCard','board182','chat183');
  $('workDialog').classList.remove('phone18','grid18');keysReset();$('workTitle').textContent=title;$('workText').textContent=desc;let row=$('workActions');row.replaceChildren();row.scrollTop=0;$('workDialog').querySelector('.dialog').scrollTop=0;
  for(const [name,fn] of buttons){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('workDialog').classList.add('hidden');fn();keysReset();updateHUD()};row.append(b)}
  $('workDialog').classList.remove('hidden');
@@ -150,7 +150,7 @@ function buy(p){if(p.kind==='region')return travel19(p.region,p.stop);if(venue17
  if(waypoint===p)waypoint=null;
  toast(p.action+' · Done');updateHUD()
 }
-function interact(){if(servicing||room?.treatment||ride)return;
+function interact(skipLocal=false){if(servicing||room?.treatment||ride)return;
  if(deal||!playing||paused())return;
  if(life.meal||life.height)return;
  if(room?.heritage)return visitAction();
@@ -158,7 +158,8 @@ function interact(){if(servicing||room?.treatment||ride)return;
  if(room)return room.kind==='club'?(player.x>4?buyFood(room):clubActions()):businessMenu();
  if(life.sitting)return sitStreet();
  if(metro){metroInteract();return}
- if(near18())return act18();if(role==='citizen'&&activeTask()&&dist(player,get(activeTask()[0]))<9)return takeTask(get(activeTask()[0]));if(homeDoor182())return door182();let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
+ if(nearCast())return streetScene();if(near18())return act18();
+ const local=skipLocal===true?null:meetLocal();if(local)return talkFriend(local.i);if(role==='citizen'&&activeTask()&&dist(player,get(activeTask()[0]))<9)return takeTask(get(activeTask()[0]));if(homeDoor182())return door182();let p=nearPlace();if(!p){if(actionNear())return useLifeAction();toast('Move closer to a marker');return}
  if(p.id==='auto'&&role==='citizen')return auto17();
  if(p.kind==='region')return travel19(p.region,p.stop);
  if(p.kind==='metro'){enterMetro(p.station);return}

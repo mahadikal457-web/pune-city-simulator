@@ -43,7 +43,7 @@ function deskRail183(){
  let change=()=>{
   const n=+qty.value,dir=+field.value>GEO.lines[m.line].ids.indexOf(m.station.id)?1:2;
   $('metroPlatformText').textContent='Where are you going? How many tickets? · Platform '+dir+' · Wallet ₹'+money;
-  $('metroBoard').textContent='Pay ₹'+10*n+' · Collect';
+  $('metroBoard').textContent='Pay ₹'+10*(n-Number(hasCityPass()))+' · Collect';
   $('pass17').textContent=life.city.rides?'Use card · '+life.city.rides+' left':'Buy 5 rides · ₹40'
  };
  field.onchange=qty.onchange=change;change();
@@ -55,8 +55,9 @@ function deskRail183(){
    if(money<40){$('metroPlatformText').textContent='You need ₹40 for a five-ride card.';return}
    money-=40;life.city.rides=5;change();return
   }
-  if(card?life.city.rides<n:money<n*10){$('metroPlatformText').textContent=card?'Not enough rides. Pay cash or reduce quantity.':'Insufficient funds · Wallet ₹'+money;return}
-  if(card)life.city.rides-=n;else money-=n*10;
+  const fares=n-Number(hasCityPass());
+  if(card?life.city.rides<fares:money<fares*10){$('metroPlatformText').textContent=card?'Not enough rides. Pay cash or reduce quantity.':'Insufficient funds · Wallet ₹'+money;return}
+  if(card)life.city.rides-=fares;else money-=fares*10;if(hasCityPass())coverFare(10);
   m.ticket={n,dest,start,card};m.q183=0;m.scanned=false;
   const name=stById[l.ids[dest]].name;
   $('metroChooser').classList.add('hidden');keysReset();updateMetroHUD();

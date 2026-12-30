@@ -28,13 +28,13 @@ function busGuide(){
  const p=nearestBus();
  if(dist(p,player)<6)return timetable(p);
  let bus=traffic.filter(t=>t.type==='bus'&&t.pose&&dist(t.pose,player)<31).sort((a,b)=>dist(a.pose,player)-dist(b.pose,player))[0];
- workPanel('City bus · ₹15','Follow a route to a shelter or flag a passing bus.',[[p.area+' stop · '+Math.ceil(dist(player,p))+' m',()=>setPoint(p)],...(bus&&role!=='police'?[['Flag nearby bus',()=>hail('bus',bus)]]:[]),['All stops',()=>{showMap(false);$('placeSearch').value='· Bus';refreshRoutes()}]])
+ workPanel(busLabel(),'Follow a route to a shelter or flag a passing bus.',[[p.area+' stop · '+Math.ceil(dist(player,p))+' m',()=>setPoint(p)],...(bus&&role!=='police'?[['Flag nearby bus',()=>hail('bus',bus)]]:[]),['All stops',()=>{showMap(false);$('placeSearch').value='· Bus';refreshRoutes()}]])
 }
 function timetable(stop,service){return busList17(stop,service)}
 function direct17(stop,service){
  if(vehicle||ride||life.meal||life.height)return toast('Board on foot');
  let choices=busStops.filter(q=>q!==stop).sort((a,b)=>dist(player,a)-dist(player,b));
- workPanel('PMPML · '+(stop?.area||'Flagged bus'),'Direct service · ₹15 per trip · Wallet ₹'+money+'\nChoose your stop. Routes and fares are fictional.',choices.map(p=>[p.area+' · '+Math.ceil(dist(player,p))+' m',()=>boardBus(stop||service.pose,p,service)]))
+ workPanel('PMPML · '+(stop?.area||'Flagged bus'),busLabel()+' · Direct service · Wallet ₹'+money+'\nChoose your stop. Routes and fares are fictional.',choices.map(p=>[p.area+' · '+Math.ceil(dist(player,p))+' m',()=>boardBus(stop||service.pose,p,service)]))
 }
 // Route only the passenger service over directed road segments. Walking directions stay unchanged.
 function busRoute15(from,to,guideOnly=false){
@@ -175,14 +175,15 @@ function busBends15(run){
  }
 }
 function boardBus(from,to,service,ticket=null,transfer=false,auto=null){
- const fee=transfer?0:auto?.fare??15;
+ const covered=!transfer&&!auto&&(hasCityPass()||citizenLife().ending===1&&lateShift());
+ const fee=transfer||covered?0:auto?.fare??15;
  if(ride||money<fee)return toast('You need ₹'+fee+' to board');
  const run=auto?.run||busRoute15(from,to);
  if(!run||run.length<2)return toast('No direct bus lane · choose another stop');
  // Only take the fare when there is space to board.
  const start=pickup181(run,auto?'auto':'bus',service);
  if(start===null)return toast('Parked vehicle at pickup · Walk to a clear stop');
- if(service)retire(service);releaseRide();money-=fee;if(auto)lesson182(5);player.speed=0;keysReset();cam=0;portraitMode=false;life.sitting=null;
+ if(service)retire(service);releaseRide();money-=fee;if(covered)coverFare(15);if(auto)lesson182(5);player.speed=0;keysReset();cam=0;portraitMode=false;life.sitting=null;
  ride={type:auto?"auto":"bus",ticket,auto,r:run,dir:1,retired:0,delay:0,clock:0,mark:start,to,run,d:start,wait:transfer?1.25:ticket?.wait||1.25,speed:0,view:0};document.body.classList.add('riding');$('busHud').hidden=false;$('busView').textContent='Outside';$('busFinish').textContent=ticket?.remaining.length?'Next stop':'Skip to stop';
  $('prompt').style.display='none';resetFollow();advanceBus(0)
 }
@@ -270,12 +271,12 @@ function advanceBus(dt){
 }
 function getOff(){
  if(!ride)return;
- let dest=ride.to;dropBody(ride);ride=null;let p=findSpace(dest,true);
+ const dest=ride.to,byBus=!ride.auto;dropBody(ride);ride=null;let p=findSpace(dest,true);
  if(!p){p=findSpace({x:dest.x-Math.sin(dest.a)*2,z:dest.z-Math.cos(dest.a)*2},true)}
  Object.assign(player,p||dest,{speed:0,a:Number.isFinite(dest.a)?dest.a:0});keysReset();cam=0;resetFollow();
  if(waypoint===dest||waypoint?.kind==='bus')waypoint=null;
  if(dest.siteId)setPoint(get(dest.siteId));
- $('busHud').hidden=true;document.body.classList.remove('riding');promptClock=0;updateHUD();toast('Arrived · '+(dest.area||dest.name))
+ $('busHud').hidden=true;document.body.classList.remove('riding');promptClock=0;updateHUD();toast('Arrived · '+(dest.area||dest.name));if(byBus)busArrival()
 }
 function seatCamera(){
  const {pt}=model(player.x,player.z,player.a),eye=pt(-.48,2.12,-1.88),a=player.a+cam;

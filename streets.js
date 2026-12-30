@@ -190,3 +190,25 @@ function regionalFronts(){
   }
  }
 }
+
+// A permanent counter on the FC Road pavement. Extra diners arrive for the last scene.
+function drawCorner(eye){
+ if(Math.abs(eye[0]+190)>48||Math.abs(eye[2])>110)return;
+ const v=venture(),n=v.step,b=box;
+ if(Math.abs(eye[2]+43)<44){
+  const x=-191.35,z=-43;
+  b(x,.12,z,1.03,.79,2.55,'2b6764');b(x,.91,z,1.19,.09,2.63,'d09e6c');
+  for(let side of [-1,1])b(x-.44,1,z+side*1.23,.07,1.37,.07,'70402a');
+  for(let k=-4;k<=4;k++)b(x,2.35,z+k*.33,1.86,.12,.33,k%2?'df683b':'fff0bf');
+  for(let k=-2;k<=2;k++)for(let j=0;j<(n>=8?3:2);j++)b(x+.15,1+j*.14,z+k*.47,.3,.13,.29,j%2?'8eacb0':'dfebe5');
+  b(x-.22,1,z+.44,.29,.45,.36,'c47b31');
+  person(-190.48,-42.7,-1.45,'bc5932',0,false,3);
+  if(v.on&&n===8){person(-190,-44.9,-1.9,'366ba1',0,false,2);person(-190,-41,0,'277460',0,false,4)}
+  if(v.ending===3)for(let j=0;j<4;j++)b(x+.53,.32,z+j*.5-.8,.06,.43,.37,'e5aa49')
+ }
+ if(hasCast()){
+  const p=castTarget();
+  if(p.z>0&&Math.abs(eye[2]-58)<45){person(p.x-.46,p.z,Math.PI*.85,'28757d',0,false,2);b(p.x-.48,.83,p.z-.29,.34,.3,.24,'be8548')}
+  if(dist(player,p)<65){junction(p.x,p.z,1.07,.15,'f9bc55');pyramid(p.x,3.1+.12*Math.sin(life.clock*3),p.z,.57,-.65,.57,'ffc448',6)}
+ }
+}

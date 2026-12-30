@@ -36,6 +36,7 @@ async function travel19(i,j=0){
  Object.assign(player,{x:path19(64*j-9),z:9-64*j,a:0,speed:0});build19();face19(mark19());updateHUD();discoverGate(site);render(0)
 }
 function mark19(){
+ const special=onsite();if(special)return special;
  let {k,i,j,phase,names}=room,t=64*j,job=k==='work',photo=i===1||i===2;
  let name=job?['Reception','Workstation','Team lead'][phase]:photo?'Bird survey':i===0?['Base camp','Fill flask','Trail guide','Gate keeper','Memorial','Summit'][j]:j===0?'Load crates':j===names.length-1?'Unload':'Check manifest';
  return {x:job?[5,17,11][phase]:photo?3:1,z:-t+(job?[0,-3,4][phase]:0),name}
@@ -43,25 +44,26 @@ function mark19(){
 function aim19(){
  let r=room,m=mark19(),t=-r.j*64;
  if(r.k==='work'&&r.exiting&&player.x>8.1)return {x:6,z:t+64,name:'Exit lobby'};
- if(r.phase===1&&player.x<7.6&&Math.abs(player.z-t)>1.8)return {x:7.4,z:t+1,name:'Lobby'};
+ if((atCompany()?venture().stage:r.phase)===1&&player.x<7.6&&Math.abs(player.z-t)>1.8)return {x:7.4,z:t+1,name:'Lobby'};
  return m
 }
 function hint19(){
- if(room.finished)return 'Route complete · Open guide';
+ if(room.finished&&!onsite())return 'Route complete · Open guide';
  let m=aim19(),a=Math.atan2(player.x-m.x,player.z-m.z)-player.a;
- return (dist(mark19(),player)<3.5?'Use':Math.abs(Math.sin(a))<.18&&Math.cos(a)>0?'↑':Math.sin(a)>0?'←':'→')+' · '+m.name+' · '+Math.round(dist(m,player))+' m'
+ return (dist(mark19(),player)<(onsite()?2.15:3.5)?'Use':Math.abs(Math.sin(a))<.18&&Math.cos(a)>0?'↑':Math.sin(a)>0?'←':'→')+' · '+m.name+' · '+Math.round(dist(m,player))+' m'
 }
 function face19(p){player.a=Math.atan2(player.x-p.x,player.z-p.z);cam=walkView.tilt=0}
 function guide19(){
  let r=room;if(!r?.wild19)return regions19();
  let n=r.names,s=sim18(),pos=clamp(Math.round(-player.z/64),0,n.length-1);
  app18(r.district,(r.finished?'Completed in '+Math.round(r.seconds)+' s':hint19())+'\n'+n.map((a,j)=>(pos===j?'● ':'')+(r.j===j?'› ':'')+a).join(' / ')+'\n'+(r.i===0?'Water '+r.water+'/3 · Stay on the ochre trail':r.k==='work'?rank19()+' · '+s.shifts19+' shifts':r.bag.join(' · ')),[
+ ...(followingStory()?[['Story notebook',journal]]:[]),...(r.k==='work'?[['Employment',careerDesk]]:[]),
  ...(!r.finished?[['Face objective',()=>face19(aim19())]]:[]),
  ...(r.i!==0?[[r.cycle?'Dismount':'Borrow cycle',()=>{if(!r.cycle&&r.k==='work'&&player.x>7)return toast('Walk outside to the avenue');r.cycle=!r.cycle}]]:[]),
  ['Restart route',()=>travel19(r.i)],['Places',placesGuide],['Return to Pune',exitClub]],null)
 }
 function step19(dt){
- stepLife(dt);let r=room,{turn,forward}=controls();
+ stepLife(dt);room.atDesk=false;let r=room,{turn,forward}=controls();
  settleView(dt,forward);
  for(let v of r.shuttles){
   const dir=v.a?1:-1;
@@ -92,7 +94,7 @@ function step19(dt){
  if(forward)energy=Math.max(5,energy-dt*(.025+Math.max(0,slope)*.17));
  if((toastTimer-=dt)<=0)$('toast').style.opacity=0;
  if((promptClock-=dt)>0)return;promptClock=.1;
- let p=$('prompt'),m=mark19(),near=dist(player,m)<3.5&&!r.finished;
+ let p=$('prompt'),m=mark19(),near=dist(player,m)<(onsite()?2.15:3.5)&&(!r.finished||onsite());
  p.style.display='block';p.onclick=action19;p.textContent=(compact()?'':'F · ')+(near?m.name:nearAmenity()?.name||'Route guide');
  r.name=r.names[clamp(Math.round(-player.z/64),0,r.names.length-1)]
 }
@@ -128,7 +130,7 @@ function office19(){
  chat183('Rohan · Team lead','Which badge should I credit for this shift?', [code+7,code,code-7].sort(()=>Math.random()-.5).map(n=>['Badge '+n,()=>{
   if(n!==code)return toast('Check your badge number · '+code);
   let pay=75+Math.min(3,Math.floor(s.shifts19/3))*25;
-  s.shifts19++;money+=pay;gain182(25);log18(r.names[r.j]+' · '+rank19()+' +₹'+pay);
+  creditShift();money+=pay;gain182(25);log18(r.names[r.j]+' · '+rank19()+' +₹'+pay);
   r.phase=0;r.exiting=!r.partial;
   if(!r.partial){next19();if(r.finished)return}else r.finished=true;
   app18('Shift recorded',rank19()+' · '+s.shifts19+' shifts · ₹'+pay,[[r.finished?'Route guide':'Next campus',()=>{if(!r.finished)face19(aim19());else guide19()}]],null)
@@ -136,6 +138,10 @@ function office19(){
 }
 function action19(){
  let r=room;if(!r?.wild19)return;
+ if(onsite()){
+  if(dist(player,mark19())>=2.15)return guide19();
+  r.cycle=false;return atCompany()?officeAction():damAction()
+ }
  if(r.finished||dist(player,mark19())>=3.5){const p=nearAmenity();return p?useAmenity(p):guide19()}
  r.cycle=false;
  if(r.k==='work')return office19();

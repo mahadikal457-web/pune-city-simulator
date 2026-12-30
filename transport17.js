@@ -6,12 +6,13 @@ const lines17=[
  ['604',[9,34,35,36,37]],['605',[15,38,39,40,23]],['606',[16,41,42,43,44]],
  ['607',[16,21,25,22,28]]
 ];
+function busLabel(){return hasCityPass()||citizenLife().ending===1&&lateShift()?'PMPML · Fare covered':'PMPML · ₹15'}
 function busList17(stop,service){
  if(!stop)return direct17(null,service);
  let actions=[];
  if(regionalBusPlan?.from===stop){
   const to=regionalBusPlan.to;
-  actions.push(['Express → '+to.area+' · ₹15',()=>{boardBus(stop,to);if(ride)regionalBusPlan=null}])
+  actions.push(['Express → '+to.area+' · '+busLabel(),()=>{boardBus(stop,to);if(ride)regionalBusPlan=null}])
  }
  for(let [num,ids] of lines17){
   let i=ids.indexOf(busStops.indexOf(stop));if(i<0)continue;
@@ -22,12 +23,12 @@ function busList17(stop,service){
   }
  }
  actions.push(['Express · All destinations',()=>direct17(stop)]);
- workPanel('PMPML · '+stop.area,'Choose a numbered service to ride through intermediate stops. Express goes directly to your stop. Game fare ₹15.',actions)
+ workPanel('PMPML · '+stop.area,'Choose a numbered service to ride through intermediate stops. Express goes directly to your stop. '+busLabel(),actions)
 }
 function clock17(m){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0')}
 function conductor17(from,num,route){
  const next=Math.ceil(time/10)*10;
- workPanel('Route '+num+' · Conductor','पुढचा थांबा · '+route[0].area+'\nTimetable · express boarding · '+clock17(next)+' · ₹15 for the whole trip. Choose where to get off.',route.map((p,i)=>[(i+1)+' · '+p.area,()=>{
+ workPanel('Route '+num+' · Conductor','पुढचा थांबा · '+route[0].area+'\nTimetable · express boarding · '+clock17(next)+(hasCityPass()||citizenLife().ending===1&&lateShift()?' · Fare covered.':' · ₹15 for the whole trip.')+' Choose where to get off.',route.map((p,i)=>[(i+1)+' · '+p.area,()=>{
   let ticket={num,remaining:route.slice(1,i+1),final:p,people:4,wait:Math.min(1.5,Math.max(.6,(next-time)/1.25))};
   boardBus(from,route[0],null,ticket)
  }]))

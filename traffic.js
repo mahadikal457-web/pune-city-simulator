@@ -161,6 +161,7 @@ function stepOne(t,dt){
  }
  let target=stop||waiting?0:Math.min(line*2.5,t.r.market?6.5:Infinity,t.speed*(t.r.busy>.75?.92:1));
  // Look ahead before the hard contact test. A stopped driver holds their place.
+ if(target>0&&t.heardHorn>life.clock&&line>4&&!waiting&&t.type!=='bus')desired+=clamp(-.29* Math.sign(t.lane||1),-.3,.3);
  if(target>0){
   const reach=Math.min(8,1.35+.46*t.speedNow);
   let front={...here,x:here.x-here.s*reach*.5,z:here.z-here.c*reach*.5,l:here.l+reach*.5};
@@ -262,10 +263,11 @@ function impact(q,step){
 }
 function movePlayer(dt,turn){
  if(vehicle){
+  if(citizenLife().assist)turn*=.82+.18*Math.abs(turn)*Math.max(0,1-Math.abs(player.speed)/16);
   v16.steer+=(turn-v16.steer)*(1-Math.exp(-dt*(turn?14:21)));
   turn=v16.steer*v16.settings.steering*(player.speed<-.15?-1:1)/(1+Math.abs(player.speed)*.018)
  }else v16.steer=0;
- let rotation=-turn*dt*(vehicle?1.86:2.5)*(vehicle?Math.min(1,Math.abs(player.speed)/2+.25):1);
+ let rotation=-turn*dt*(vehicle?roadSpec(vehicle)[3]*(weather==='Rain'?.92:1):2.5)*(vehicle?Math.min(1,Math.abs(player.speed)/2+.25):1);
  let n=Math.max(1,Math.ceil((Math.abs(player.speed*dt)+Math.abs(rotation)*4)/.22));
  let step=player.speed*dt/n;
  for(let i=0;i<n;i++){
@@ -318,11 +320,15 @@ function hail(kind='',pick=null){
 function stopPrompt(){
  let d=dist(player,requested.pose),ready=requested.speedNow<.1;
  if(!ready)return 'Stopping '+requested.type+'…';
- return d<=7?(role==='police'?'E · Check documents':requested.type==='bus'?'E · Board bus':'E · Drive stopped '+requested.type):'Walk to '+requested.type+' · '+Math.round(d)+' m'
+ return d<=7?(role==='police'?'E · Check documents':requested.type==='bus'?'E · Board bus':role==='citizen'?(requested.type==='auto'?'E · Metered auto':'E · Rent '+requested.type):'E · Drive stopped '+requested.type):'Walk to '+requested.type+' · '+Math.round(d)+' m'
 }
 function collectRide(){
  if(requested.speedNow>.1||dist(player,requested.pose)>7){toast(stopPrompt());return}
  const t=requested,q=t.pose;if(t.type==='bus')return timetable(null,t);
+ if(role==='citizen'){
+  releaseRide();if(t.type==='auto')return auto17();
+  return rentCar({type:t.type,variant:t.variant,c:q.c},true)
+ }
  let v={type:t.type,variant:t.variant,x:q.x,z:q.z,a:q.a,c:q.c,damage:q.damage||0,damageEnd:q.damageEnd};
  dropBody(t);traffic.splice(traffic.indexOf(t),1);parked.push(v);placeBody(v);
  let side=(Math.sin(q.a)*q.z-Math.cos(q.a)*q.x)>0?-1:1;
@@ -346,7 +352,10 @@ function leaveVehicle(){
   if(footClear(p.x,p.z,null,true)){q=p;break}
  }
  if(!q){toast('No room to exit · Move to the kerb');return}
- vehicle=null;cam=0;driverView=false;Object.assign(player,q,{speed:0});keysReset();toast('Parked · E to get back in')
+ vehicle=null;cam=0;driverView=false;Object.assign(player,q,{speed:0});keysReset();
+ if(v.rented){let temporary=v.rented===2;delete v.rented;if(temporary)removeCar(v);toast('Rental returned');return}
+ if(ownsCar(v))life.city.parking=parked.indexOf(v);
+ toast('Parked · E to get back in')
 }
 function rideMarker(m){
  let tag=$('flag');

@@ -9,7 +9,7 @@ let room=null,quality='Auto',cap=1000,musicOn=true;
 function resetLife(){
  if(room?.heritage)finishVisit();
  room=null;document.body.classList.remove('inside');cityAudio.reset();walkPhase=0;strideBlend=0;
- Object.assign(life,{sim:new18(),city:fresh17(),cut:false,landing:0,momentum:0,clock:0,boost:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
+ Object.assign(life,{lastHorn:0,sim:new18(),city:fresh17(),cut:false,landing:0,momentum:0,clock:0,boost:0,case:false,hunger:84,water:82,bag:[],trash:0,meal:null,sitting:null,height:0,vy:0,dance:false,shopBag:0,phone:false,carryBag:false,goods:[],alcohol:0});
  $('lifeAction').hidden=true;
 }
 function isDrink(k){return ['chai','lime','juice','mastani','wine','vodka','beer','coffee'].includes(k)}

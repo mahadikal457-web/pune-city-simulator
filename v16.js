@@ -54,7 +54,10 @@ const v16=(()=>{
    if(reversing<.26)goal=0
   }else if(forward>=0)reversing=0;
   const brake=forward*speed<0;
-  const rate=brake?25:!forward?9:vehicle.type==='jcb'?6:vehicle.type==='scooter'?12:10;
+  const spec=roadSpec(vehicle),grip=weather==='Rain'?.76:1;
+  const rate=brake?spec[2]*grip:!forward?5.7:spec[1]*(1-.36*Math.min(1,Math.abs(speed)/(max||1)))*grip;
+  vehicle.braking=brake;
+  vehicle.bob=Math.sin((vehicle.odometer||0)*1.1)*Math.min(.021,Math.abs(speed)*.0016)*(vehicle.variant==='luxury'?.4:1);
   if(brake)goal=0;
   player.speed+=clamp(goal-speed,-rate*dt,rate*dt)
  }
@@ -111,12 +114,12 @@ const v16=(()=>{
   toast('No clear road nearby. Try again after traffic moves.')
  }
  const keep=['cut','case','hunger','water','bag','trash','carryBag','goods','boost','alcohol'];
- const vehicleKeys=['type','x','z','a','c','damage','damageEnd','fuel','capacity','dirt','electric','duty18','variant'];
+ const vehicleKeys=['type','x','z','a','c','damage','damageEnd','fuel','capacity','dirt','electric','duty18','variant','plate','price','odometer','rented','insured','serviceAt','serviceDue','emi','balance','nextDue','coverEnd','milesSince','paintJob'];
  const pick=(o,list)=>Object.fromEntries(list.filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]));
  function safe(){return !room?.exchange&&!room?.demo183&&playing&&!ride&&!metro&&!deal&&!servicing&&!room?.treatment&&!room?.preparing&&!room?.served&&!life.meal&&!life.height&&!removal&&!duel}
  function snapshot(){
   let spot=room?.wild19?gateExit(localGate()):room?.parent?.returnPoint||room?.returnPoint||player;
-  return {version:19.3,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
+  return {version:21,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
    vehicles:parked.map(o=>pick(o,vehicleKeys)),current:parked.indexOf(vehicle),life:pick(life,keep),
    done:[...completion],route:waypoint?.id,workCount,earned,publicFines,inspectionCount,gigIndex,guidedWork,phase,light,release,caseIndex,
    stalls:allStalls.filter(s=>s.checked||s.gone).map(s=>pick(s,['id','checked','gone','vacated','waitNotice'])),
@@ -125,7 +128,7 @@ const v16=(()=>{
  function valid(d){
   const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.a)&&p.x>=minX&&p.x<=maxX&&p.z>=minZ&&p.z<=maxZ;
   const arr=Array.isArray;
-  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2||d?.version===18.3||d?.version===18.4||d?.version===19||d?.version===19.1||d?.version===19.2||d?.version===19.3)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
+  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2||d?.version===18.3||d?.version===18.4||d?.version===19||d?.version===19.1||d?.version===19.2||d?.version===19.3||d?.version===20||d?.version===21)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
    [d.date,d.money,d.rep,d.time,d.energy,d.workCount,d.earned,d.publicFines,d.inspectionCount,d.release,d.life?.water,d.life?.hunger,d.life?.trash,d.life?.boost,d.life?.alcohol].every(Number.isFinite)&&
    Number.isInteger(d.gigIndex)&&!!gigs[d.gigIndex]&&Number.isInteger(d.caseIndex)&&!!cases[d.caseIndex]&&[0,1,2,3].includes(d.phase)&&
    arr(d.vehicles)&&d.vehicles.length>=initialParked.length&&d.vehicles.length<=3000&&(d.role!=='municipal'||d.vehicles.some(v=>v?.type==='jcb'))&&
@@ -163,13 +166,15 @@ const v16=(()=>{
   document.querySelector('input[name=avatar][value='+d.avatar+']').checked=true;
   $('spawnAt').value='default';start(d.role);
   money=d.money;rep=d.rep;time=d.time;energy=d.energy;weather=d.weather==='Rain'?'Rain':'Clear';spring=d.spring===1?1:0;
-  Object.assign(life,pick(d.life,keep));life.sim=new18(d.sim);life.city=fresh17(d.city);if(life.city.parcel)life.shopBag=90;completion.clear();for(let id of d.done)completion.add(id);
+  Object.assign(life,pick(d.life,keep));life.sim=new18(d.sim);peopleReset();syncAccess();life.city=fresh17(d.city);if(life.city.parcel)life.shopBag=90;completion.clear();for(let id of d.done)completion.add(id);
   workCount=d.workCount;earned=d.earned;publicFines=d.publicFines;inspectionCount=d.inspectionCount;
   gigIndex=d.gigIndex;guidedWork=!!d.guidedWork;nextWork();phase=d.phase;light=d.light;release=d.release;caseIndex=d.caseIndex;
   for(let s of d.stalls){let o=allStalls.find(a=>a.id===s.id);if(o)Object.assign(o,pick(s,['checked','gone','vacated','waitNotice']))}
   for(let [key,care,value] of d.areas)if(districts.has(key))Object.assign(districts.get(key),{care,value});
   waypoint=get(d.route)||null;
   parked.splice(0,parked.length,...d.vehicles.map(v=>pick(v,vehicleKeys)));
+  life.city.garage=[...new Set(life.city.garage.filter(i=>Number.isInteger(i)&&!!parked[i]))];
+  for(const i of life.city.garage)if(!parked[i].plate)registerCar(parked[i],0);
   clearSavedParking();
   vehicle=parked[d.current]||null;
   player={...pick(vehicle||d.player,['x','z','a']),speed:0};
@@ -179,15 +184,15 @@ const v16=(()=>{
  }
  function download(){
   let d=safe()?snapshot():read();if(!valid(d))return toast('Save on the street before exporting');
-  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V19.3-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V21-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  }
  function upload(){
   let el=document.createElement('input');el.type='file';el.accept='.json';
   el.onchange=async()=>{try{
    const f=el.files[0];if(!f||f.size>2000000)throw Error();
    const d=JSON.parse(await f.text());if(!valid(d))throw Error();
-   if(confirm('Replace this run with the selected V16 through V19.3 backup?')){restore(d);save(true)}
-  }catch{alert('Choose a valid Pune V16 through V19.3 backup file.')}}
+   if(confirm('Replace this run with the selected V16 through V21 backup?')){restore(d);save(true)}
+  }catch{alert('Choose a valid Pune V16 through V21 backup file.')}}
   el.click()
  }
  function offline(){downloads19()}
@@ -205,8 +210,8 @@ const v16=(()=>{
    }catch{}
   }
  }
- if(d&&d.version!==19.3){
-  const upgraded={...migrate181(d),version:19.3};
+ if(d&&d.version!==21){
+  const upgraded={...migrate181(d),version:21};
   if(valid(upgraded)){
    d=upgraded;
    try{if(!localStorage.getItem(slot)||read())localStorage.setItem(slot,JSON.stringify(d))}catch{}

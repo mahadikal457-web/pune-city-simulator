@@ -41,6 +41,8 @@ function resetTouch(){
  $('knob').style.transform='';life.stick=null;life.drag=null
 }
 function setupPad(){
+ $('hornBtn').onclick=motorHorn;$('lampLeft').onclick=()=>setBlinker(-1);$('lampRight').onclick=()=>setBlinker(1);
+ $('gearRead').onclick=()=>vehicle17();
  $('punch12').onclick=()=>strike('punch');$('kick12').onclick=()=>strike('kick');
  $('camera9').onclick=cameraMode;
  const small=compact();cap=small?790:1200;

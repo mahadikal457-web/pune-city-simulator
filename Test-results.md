@@ -1,3 +1,63 @@
+# V21 release checks
+
+The targets below are design goals. These checks cover functionality and visible layout. Subjective ratings need player feedback.
+
+## Method
+
+Chrome preview with software rendering. Temporary browser tests used isolated storage and the game’s own actions and dialogs. Long scenarios used direct placement at objectives, simulated time and some skipped rendering. This tests logic separately from walking an entire route. The story bus ride used the arrival action. Separate transport checks advanced the traffic simulation. The ZIP and hosted build exclude the test controls.
+
+| Department | Target | V21 evidence and scope |
+| --- | ---: | --- |
+| Storyline | 9 | All three outcomes in each of Tiffin No. 18 and The Last Bus Home reached their final story states. Reopened the ticket after closing the puzzle and rebuilt the drawing. |
+| Character progression | 9 | Four skill tracks, shift records, XP and friendship values. A V20-format test checkpoint retained career value 2 and ₹734 as V21. |
+| Career system | 9 | Cleared all 14 practice exercises. Two paid home shifts recorded separately. IT checks covered four shifts, promotion, transfer and resignation. The other trades use shared contract structures. |
+| Gameplay interactivity | 9 | Cooked on manual heat, chose a side and delivered to Kabir. Wallet went from ₹500 to ₹665. Bus conductor contract reached passenger boarding. Full driver shift still needs playtesting. |
+| Pune authenticity | 9 | Tested encounters around Ruby Hall, FC Road, Mandai and the station. Checked 27 map markers and entry points. Geography, schedules and fares are compressed for play. |
+| Vehicle ownership | 9 | Bought and financed vehicles and checked repayments. Hatchback balance fell to ₹308 after seven days and cleared by day 13 of the simulation. |
+| Driving | 8.5 | A 57° heading error returned Align. While moving, the game requested braking. A straight stop paid once. Braking from 16 m/s for 0.25 s left 11.50 m/s dry and 12.58 m/s wet. |
+| NPC intelligence | 8 | Checked five residents across three day periods and Asha’s discounted pass. Other pedestrians use rules for movement, weather and reactions. |
+| Main city graphics | 8.5 | Added neighbourhood shop and facade details. Checked city rendering and workshop controls in the browser. No measured device frame rate. |
+| Regional graphics | 8.5 | Added shore, basalt, vegetation and work district details. All seven sequences reached completion in scripted checks. Terrain stays stylised. |
+| Public transport | 9 | Simulated bus to Hinjewadi Phase I and autos to Sinhagad and the dam. Checked Aqua to Pink via District Court. A commuter pass covered ₹15 on a bus and one of two metro passengers. |
+| Home and property | 9 | Exercised two workstations at home and signed a housing loan. Outstanding principal reached ₹900 on day 7 and ₹600 on day 13. |
+| Economy | 9 | Tested ₹500 fixed savings, maturity, loan charges and ₹49 of utilities over seven days. Long-run balance needs playtesting. |
+| Character customization | 8.5 | Checked an evening outfit, silver hair, glasses and cap. |
+| Mobile accessibility | 9 | Tested 390 × 740 and 740 × 340 browser layouts. Menu ends at y=103 and dashboard starts at 110 in portrait. Landscape values are 57 and 62. No physical Android or iOS test. |
+| Sound and atmosphere | 9 | Added ambient and transit cues. Browser speech depends on available voices. No listening test on phone speakers. |
+| Replayability | 9 | Reached and saved three night-service outcomes. Replay keeps finances and relationships and replaces the route benefit. Long-term engagement remains unmeasured. |
+
+## Packaging
+
+Chrome confirmed offline installation of the city and seven regions in the clean preview. A cold restart with the network disconnected remains unverified. The modular ZIP has 82 entries. Its 75 runtime files match the deployment archive byte for byte. The offline builder produces a self-contained page on demand. It is excluded from the ZIP to avoid carrying the same assets twice.
+
+## Historical checks from earlier releases
+
+# Pune City Simulator V20 verification
+
+## Browser checks
+
+Tested in a managed Chrome preview using software graphics. The functional tests used an isolated save key, temporarily positioned the player at objectives and skipped rendering during repeated runs. The apartment walk was tested separately through simulated movement. Test controls and the isolated save key were removed for the release.
+
+| Check | Observed result |
+| --- | --- |
+| Life Mode | Walked from spawn to the bed and on to the stove. After a correction the bed menu stayed closed on the second leg. |
+| Cooking | Completed the recipe and both catches. A separate pointer test dragged both catches and reached the two-tap instruction. |
+| Mystery | Completed guest, Hinjewadi and Magarpatta paths, with a different final decision in each. All reached memory 10, completed a daily handoff and preserved the ending on serialisation. |
+| Career | Four paid shifts, four payslips and ₹755 in regular shift earnings in a fresh run. Promoted once, switched employers and resigned. |
+| Garage | Bought a hatchback, recorded travel, parked, purchased cover and sold it. Tested rental return, motorcycle delivery and plate recovery on reload. |
+| Saves | V20 checkpoint recovered the correct investigation step, employer, work stage, vehicle plate and wallet after reload. A simulated V19.3 checkpoint upgraded to V20 and restored ₹734 and five combined career shifts. |
+| Region gates | All 27 entrance and exit checks passed. Seven full regional activity sequences completed. All generated regional mesh coordinates were finite. |
+| Transport | Bus to Hinjewadi I and autos to Donje and Khadakwasla completed in simulation. Checked Aqua to Pink selection at District Court and a Hinjewadi exit with a 39 game-metre walk remaining. |
+| Collision samples | Lobby entrance open, wall and desk blocked, fort gate open, tower blocked, lake bank blocked. |
+| Phone layout | Checked the intro in a 390 × 740 browser frame and measured a 44 px primary action in a 740 × 340 frame. Small screens can scroll. |
+| Offline | Clean preview reported that the city and all seven regions were saved through Settings. The release script also checks the cache list, modular archive and portable HTML build. |
+
+## Limits
+
+These checks do not measure performance on a physical phone or laptop GPU. Network-disconnected restarts, every possible old save, every assignment, every route through traffic and all combinations of decisions were not exhaustively tested. The city is a compressed, stylised interpretation. Travel to the regional entrances is connected by street. Entering the destinations loads individual scenes.
+
+## Earlier release history
+
 # Pune City Simulator V19.3 verification
 
 Checked the browser preview with temporary test controls. All test controls were removed before the final cache check and packaging. The V19.2 notes below describe earlier testing only.

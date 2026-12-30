@@ -16,6 +16,7 @@ const latin12={0:'Sahyadri Books',2:'Rangoli Sarees',4:'Puneri Chaha',6:'Tulshi 
 function storefront(x,z,a,d,idx,district,w){
  const name=boards[idx],kind=food12[idx]?'restaurant':'shop',books=idx===0||idx===22;
  let {pt,B}=model(x,z,a),f=d/2;
+ localFacade(B,f,w,district,idx);
  B(0,.08,f+.26,1.41,2.19,.08,'172b33');B(0,.19,f+.31,1.19,1.94,.05,soft?'47666c':[6.26,.34,.36]);
  B(.45,.84,f+.37,.046,.5,.06,'ffcd7a');B(0,.062,f+.48,1.5,.046,.64,'835237');
  B(0,2.24,f+.35,1.36,.06,.32,[2,.9,.6]);
@@ -215,4 +216,32 @@ function marketCounters(){
   }
  }
 
+}
+
+// Neighbourhood frontage is anchored to the facade plane, outside the usable footpath.
+function localFacade(B,f,w,district,idx){
+ if(w<7)return;
+ const old=/Peth|Mandai|Old City|Kasba/.test(district),camp=/Camp|Station/.test(district),student=/Shivajinagar|Deccan/.test(district);
+ if(!old&&!camp&&!student)return;
+ const trim=old?'6a3926':camp?'fff1cf':'32626b',tile=old?'a7482d':camp?'28473e':'af5938';
+ const width=Math.min(w-1,10);
+ if(old){
+  B(0,3.46,f+.4,width,.26,1.02,trim);B(0,5.58,f+.43,width+.36,.18,1.42,tile);
+  for(let k=-3;k<=3;k++)B(k*(width-.45)/6,3.69,f+.67,.117,1.96,.11,trim);
+  for(let k=0;k<3;k++)B(0,3.71+k*.27,f+.73,width,.087,.083,'965b37')
+ }else if(camp){
+  for(let k of [-1,1]){
+   const x=k*(width/2-.48);
+   B(x,.13,f+.19,.44,3.72,.44,trim);B(x,3.6,f+.19,.77,.4,.66,trim);B(x,.11,f+.19,.76,.45,.73,'7b7a71');
+   for(let j=0;j<2;j++)B(k*(width*.24+.48*j),4.2,f+.28,.44,1.32,.06,tile)
+  }
+  B(0,3.93,f+.34,width,.18,1.14,trim)
+ }else{
+  for(let k=-4;k<=4;k++){let u=width/9;B(k*u,3.32,f+.62,u,.16,1.18,k%2?tile:'ffe6bb');B(k*u,3.13,f+1.15,u,.22,.09,k%2?tile:'ffe6bb')}
+ }
+ for(let side of [-1,1]){
+  const x=side*(width*.27);
+  B(x,1.04,f+.35,1.15,.19,.39,'b66444');
+  for(let j=-1;j<=1;j++)B(x+j*.33,1.23,f+.36,.27,.23+.15*((idx+j)%2),.22,j?'466030':'69873b')
+ }
 }

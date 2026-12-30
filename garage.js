@@ -55,6 +55,11 @@ function serviceSpawn(s){
 function vehicleTick(dt){
  if(!vehicle||vehicle.type==='jcb'||vehicle.variant==='cycle')return;
  let v=tank(vehicle),travel=Math.abs(player.speed)*dt;
+ v.odometer=(v.odometer||0)+travel;
+ if(ownsCar(v)){
+  if(Math.floor(v.odometer/450)>Math.floor((v.odometer-travel)/450))trainSkill(0);
+  if(dueService(v))v.damage=Math.min(1,(v.damage||0)+travel*.000017)
+ }
  v.fuel=Math.max(0,v.fuel-travel*v.capacity/(v.electric?4800:v.type==='scooter'?8300:v.type==='auto'?6600:5700));
  v.dirt=Math.min(1,v.dirt+travel*(weather==='Rain'?.001:.00038));
  if(!v.fuel)player.speed=clamp(player.speed,-2,2)
@@ -147,4 +152,142 @@ function drawBays(){
    a.oval('23262c',x+side*.17,.15,z+.12,.093,.08,.148)
   }
  }
+}
+
+function ownsCar(v){return life.city.garage.includes(parked.indexOf(v))}
+function registerCar(v,price){
+ v.price=price;v.plate='MH 12 PN '+String(1800+(++venture().serial)).padStart(4,'0');v.odometer=v.odometer||0
+}
+function removeCar(v){
+ const i=parked.indexOf(v);if(i<initialParked.length||i<0||v===vehicle)return false;
+ const c=life.city,l=citizenLife();
+ if(l.parkCar===i+1)l.parkingDrill=l.parkCar=0;else if(l.parkCar>i+1)l.parkCar--;
+ dropBody(v);parked.splice(i,1);
+ c.garage=c.garage.filter(k=>k!==i).map(k=>k>i?k-1:k);
+ c.parking=c.parking===i?-1:c.parking>i?c.parking-1:c.parking;
+ if(waypoint?.kind==='vehicle')setPoint(null);
+ return true
+}
+function deliverCar(v){
+ const n=nearestStreet(player.x,player.z);
+ for(let k of [5,-5,9,-9,14,-14,20,-20])for(let offset of [-2,2]){
+  const q={...v,x:n.px+n.dx*k+n.nx*offset,z:n.pz+n.dz*k+n.nz*offset,a:Math.atan2(-n.dx,-n.dz)},h=hull(q);
+  if(contact(h,v,.2)||hitsCrowd(h)||[-1,0,1].some(t=>obstacle(q.x+h.s*t*h.l,q.z+h.c*t*h.l,h.w)))continue;
+  let clear;try{vehicle=v;clear=driveClear(q)}finally{vehicle=null}
+  if(!clear)continue;
+  Object.assign(v,q);placeBody(v);return true
+ }
+ toast('Road occupied · Try a quieter kerb');return false
+}
+function rentCar(v,drop=false){
+ if(v.duty18||v.type==='bus'||v.type==='jcb')return toast('Reserved for duty');
+ const cost=v.variant==='cycle'?0:v.type==='scooter'?15:35;
+ app18('Pune rental · '+(v.variant||v.type),'₹'+cost+' for one continuous drive. Return by getting out. Owned vehicles stay where you park them.',[
+ ['Rent · ₹'+cost,()=>{
+  if(vehicle||room||money<cost)return toast('Need ₹'+cost+' on the street');
+  if(drop){if(!deliverCar(v))return;parked.push(v)}
+  v.rented=drop?2:1;tank(v);v.fuel=Math.max(v.fuel,v.capacity*.4);money-=cost;driveFromKerb(v)
+ }],['View owned vehicles',garage18]],null)
+}
+function carKeys(v){
+ if(!ownsCar(v))return garage18();
+ const i=parked.indexOf(v);tank(v);
+ const resale=Math.floor((v.price||0)*Math.max(.22,.74-(v.damage||0)*.46-Math.min(.2,(v.odometer||0)/150000)));
+ const info=(v.variant||v.type)+'   /   '+((v.odometer||0)/1000).toFixed(2)+' km\n'+Math.round(100*v.fuel/v.capacity)+'% '+(v.electric?'charge':'fuel')+'   •   '+Math.round(100*(1-(v.damage||0)))+'% condition\n'+(v.insured?'Repair cover active':'Standard workshop rates')+(v.serviceAt!=null?' · Last repair '+(v.serviceAt/1000).toFixed(2)+' km':'');
+ const pick=()=>setPoint({...v,kind:'vehicle',name:v.plate,action:'Enter vehicle'});
+ app18(v.plate||'My vehicle',info+(v.balance?'\nLoan ₹'+v.balance+' · Debit day '+(v.nextDue+1):'')+(dueService(v)?'\nService due · Drive into a workshop.':''),[
+ ...(v.balance?[['Pay next instalment · ₹'+v.emi,()=>pay18(v.emi,()=>{v.balance-=v.emi;v.nextDue+=3;v16.store();carKeys(v)})]]:[]),
+ ...(vehicle===v?[['Parking & service',vehicle17]]:[
+ ['Locate on street',()=>leave182(pick)],
+ ['Bring to me · ₹25',()=>{if(!street18()||vehicle||life.sitting||life.meal)return toast('Stand on foot on the street');if(money<25)return toast('Need ₹25');if(deliverCar(v)){money-=25;life.city.parking=i;pick();v16.store()}}]]),
+ ...(!v.insured?[['Buy repair cover · 14 days ₹90',()=>pay18(90,()=>{v.insured=true;v.coverEnd=sim18().day+14;v16.store();carKeys(v)})]]:[]),
+ ...(resale&&!v.balance&&vehicle!==v?[['Sell for ₹'+resale,()=>app18('Transfer ownership','This car and its keys will leave your garage permanently.',[['Confirm sale · ₹'+resale,()=>{if(removeCar(v)){money+=resale;log18(v.plate+' sold · ₹'+resale);v16.store();garage18()}}]],()=>carKeys(v))]]:[])
+ ],garage18)
+}
+
+// Top speed, acceleration, dry braking and yaw at low speed.
+const roadSpecs={
+ cycle:[7,3,7,2.2],scooter:[20,8,16,2.14],motorcycle:[30,12,21,2.18],
+ auto:[20,7,17,1.84],hatchback:[28,9,21,1.82],sedan:[33,10,22,1.65],jeep:[29,8,18,1.57],
+ suv:[31,8,19,1.51],luxury:[37,12,24,1.64],bus:[22,5,15,1.26],jcb:[14,5,12,1.15],car:[32,10,21,1.76]
+};
+function roadSpec(v){return roadSpecs[v.variant]||roadSpecs[v.type]||roadSpecs.car}
+function dueService(v){return (v.odometer||0)-(v.serviceAt||0)>=6000}
+function carFinance(){
+ const available=[['Electric scooter',350,'scooter'],['Auto',650,'auto'],['Motorcycle',450,'scooter','motorcycle'],['Hatchback',800,'car','hatchback'],['Sedan',950,'car','sedan'],['Jeep',1200,'car','jeep'],['SUV',1500,'car','suv'],['Luxury saloon',2600,'car','luxury']];
+ app18('Finance desk','Four instalments from savings, one every three days. Clear your existing vehicle loan first. Select a vehicle for the full price.',available.map(([name,price,type,variant])=>{
+  const down=Math.ceil(price*.3),emi=Math.ceil((price-down)*1.1/4);
+  return [name+' · ₹'+down+' down',()=>app18(name,'Cash ₹'+price+'   /   Financed ₹'+(down+4*emi)+'\n₹'+down+' today and four instalments of ₹'+emi+'. Unpaid instalments stay due. You can sell after final payment.',[
+   ['Confirm finance',()=>{
+    if(life.city.garage.some(i=>parked[i]?.balance))return toast('Clear the existing vehicle loan first');
+    if(money<down||vehicle||!street18())return toast('Check wallet and stand on foot');
+    let bay=closest17(bays);
+    if(dist(bay,player)>15)return setPoint(bay);
+    const v={type,variant,x:bay.x,z:bay.z,a:bay.a,c:'315678',electric:type==='scooter'&&!variant,emi,balance:4*emi,nextDue:sim18().day+3};
+    if(contact(hull(v),v)||hitsCrowd(hull(v)))return toast('Wait for a clear bay');
+    registerCar(v,price);tank(v);v.fuel=v.capacity;v.dirt=0;money-=down;
+    parked.push(v);placeBody(v);life.city.parking=parked.length-1;life.city.garage.push(parked.length-1);driveFromKerb(v);log18(v.plate+' · Loan ₹'+v.balance);v16.store()
+   }]],carFinance)]
+ }),garage18)
+}
+function motorHorn(){
+ if(!vehicle||paused()||life.clock<(life.lastHorn||0))return;
+ life.lastHorn=life.clock+.8;cityAudio.honk(vehicle.type);
+ for(let t of traffic)if(t.pose&&dist(player,t.pose)<14){
+  let x=t.pose.x-player.x,z=t.pose.z-player.z;
+  if(x*Math.sin(player.a)+z*Math.cos(player.a)<0&&Math.cos(player.a-t.pose.a)>.55)t.heardHorn=life.clock+1.5
+ }
+ for(let p of people)if(p.live&&dist(player,p)<9){p.wait=0;p.roadCheck=0;p.alertUntil=life.clock+1.5}
+}
+function dashPilot(){
+ const el=$('pilot');if(!el)return;
+ el.hidden=!vehicle||!!ride||scenic||!!servicing||paused();if(el.hidden)return;
+ const v=vehicle,km=Math.round(Math.abs(player.speed)*3.6);
+ $('gearRead').textContent=parkingStatus()||(player.speed<-.1?'R':km<1?'P':'D')+'  '+km+' km/h'+(weather==='Rain'?' · Wet':'')+(dueService(v)?' · Service':'');
+ $('lampLeft').classList.toggle('lit',v.signal===-1);$('lampRight').classList.toggle('lit',v.signal===1);
+ const back=$('rearGlass');back.hidden=!driverView;if(!driverView)return;
+ const ctx=back.getContext('2d'),s=Math.sin(player.a),c=Math.cos(player.a);
+ ctx.fillStyle='#89a9ad';ctx.fillRect(0,0,200,50);ctx.fillStyle='#414d57';ctx.beginPath();ctx.moveTo(70,10);ctx.lineTo(130,10);ctx.lineTo(200,50);ctx.lineTo(0,50);ctx.fill();
+ ctx.fillStyle='#e4d79e';ctx.fillRect(99,12,2,37);
+ let vehicles=[];
+ for(const t of [...traffic,...parked]){
+  let p=t.pose||t;if(p===vehicle)continue;
+  let x=p.x-player.x,z=p.z-player.z,d=x*s+z*c,u=x*c-z*s;
+  if(d>1&&d<35&&Math.abs(u)<8)vehicles.push({p,d,u})
+ }
+ for(let {p,d,u} of vehicles.sort((a,b)=>b.d-a.d)){
+  let w=(p.type==='scooter'?80:185)/(d+4),x=100-u*178/(d+4),y=12+134/(d+4);
+  ctx.fillStyle='#172b39';ctx.fillRect(x-.41*w,y-w*.73,.82*w,w*.39);
+  ctx.fillStyle='#'+(p.c||'d29035');ctx.fillRect(x-w*.5,y-.43*w,w,.45*w);
+  ctx.fillStyle='#ffe6ad';for(let a of [-.39,.25])ctx.fillRect(x+a*w,y-.29*w,.15*w,.1*w)
+ }
+}
+function setBlinker(i){
+ if(!vehicle)return;
+ vehicle.blink=vehicle.blink===i?0:i;vehicle.blinkEnd=life.clock+6;vehicle.signal=vehicle.blink
+}
+
+// Oriented parking challenge. Both the car's heading and its actual centre count.
+function startParking(){
+ if(!vehicle||!ownsCar(vehicle))return toast('Drive one of your own vehicles first');
+ const c=citizenLife();
+ if(c.parkingDrill&&bays[c.parkingDrill-1]&&parked[c.parkCar-1]===vehicle){setPoint(bays[c.parkingDrill-1]);return}
+ const choices=bays.filter(p=>dist(player,p)>38);
+ if(!choices.length)return;
+ const p=choices[c.parkingRuns%choices.length];
+ c.parkingDrill=bays.indexOf(p)+1;c.parkDistance=Math.floor(vehicle.odometer||0);
+ c.parkCar=parked.indexOf(vehicle)+1;setPoint(p);toast('Use the gold bay. Stop straight between the lines.')
+}
+function parkingStatus(){
+ const c=citizenLife(),p=bays[c.parkingDrill-1];
+ if(!p||!vehicle||parked[c.parkCar-1]!==vehicle)return '';
+ const d=dist(player,p),angle=Math.round(Math.acos(clamp(Math.abs(Math.cos(vehicle.a-p.a)),0,1))*180/Math.PI);
+ if(!Number.isFinite(angle+d+player.speed)||d>13)return '';
+ const lateral=Math.abs((player.x-p.x)*Math.cos(p.a)-(player.z-p.z)*Math.sin(p.a));
+ if(d>2.4||lateral>.83||angle>15)return 'Align · '+d.toFixed(1)+' m · '+angle+'°';
+ if(Math.abs(player.speed)>.35)return 'Brake to finish';
+ if((vehicle.odometer||0)-c.parkDistance<30)return 'Drive 30 m to qualify';
+ c.parkingDrill=0;c.parkingRuns++;trainSkill(0,2);gain182(15);
+ const bonus=c.lastPark!==sim18().day+1?65:0;c.lastPark=sim18().day+1;money+=bonus;waypoint=null;
+ log18('Precision parking · '+p.name+' · ₹'+bonus);toast('Parked straight · +15 XP'+(bonus?' · ₹65':''));v16.store();return 'Parked'
 }

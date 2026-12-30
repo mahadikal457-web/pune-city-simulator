@@ -109,10 +109,13 @@ function charge17(){
 }
 function vehicle17(){
  if(!vehicle)return;
- const v=vehicle,fee=Math.ceil((v.damage||0)*180),near=dist(closest17(bays),player)<14;
+ const v=vehicle,fee=Math.ceil((v.damage||0)*(v.insured?65:180)),near=dist(closest17(bays),player)<14;
  const a=[['Park here & mark location',()=>{if(Math.abs(player.speed)>2)return toast('Stop first');leaveVehicle();if(!vehicle){life.city.parking=parked.indexOf(v);toast('Parking saved in City guide')}}]];
+ if(ownsCar(v))a.push([citizenLife().parkingDrill?'Resume parking challenge':'Precision parking · ₹65 daily',startParking]);
+ if(citizenLife().parkingDrill)a.push(['Cancel parking challenge',()=>{citizenLife().parkingDrill=0;setPoint(null)}]);
  if(near&&v.type!=='jcb'){
-  if(fee)a.push(['Repair · ₹'+fee,()=>{if(money<fee)return toast('Insufficient funds');v.damage=v.damageEnd=0;money-=fee;time+=10;toast('Vehicle repaired')}]);
+  a.push(['Routine service · ₹40',()=>pay18(40,()=>{v.serviceAt=v.odometer||0;time+=20;toast('Next service in 6 km')})]);
+  if(fee)a.push(['Repair · ₹'+fee,()=>{if(money<fee)return toast('Insufficient funds');v.damage=v.damageEnd=0;v.serviceAt=v.odometer||0;money-=fee;time+=10;toast('Vehicle repaired')}]);
   if(v.type!=='auto')for(let [n,color] of [['Saffron','ec873c'],['Teal','137477'],['Blue','364c97']])a.push([n+' paint · ₹50',()=>{if(money<50)return toast('Need ₹50');v.c=color;money-=50;toast('Paint applied')}]);
   if(v.electric)a.push(['Charge battery',charge17])
  }else a.push(['Nearest workshop',()=>setPoint(closest17(bays))]);
@@ -125,8 +128,8 @@ function showroom17(){
   if(vehicle||dist(bay,player)>15)return toast('Visit the workshop on foot');
   let v={type,variant,x:bay.x,z:bay.z,a:bay.a,c:variant==='luxury'?'202737':variant==='jeep'?'526448':'257e83',electric:type==='scooter'&&!variant};
   if(contact(hull(v),v)||hitsCrowd(hull(v)))return toast('Bay occupied · Use another bay');
-  tank(v);v.fuel=v.capacity;v.dirt=0;parked.push(v);placeBody(v);money-=cost;life.city.parking=parked.length-1;life.city.garage.push(parked.length-1);vehicle=v;Object.assign(player,{x:v.x,z:v.z,a:v.a,speed:0});waypoint=null;toast(name+' purchased')
- }]))
+  registerCar(v,cost);tank(v);v.fuel=v.capacity;v.dirt=0;parked.push(v);placeBody(v);money-=cost;life.city.parking=parked.length-1;life.city.garage.push(parked.length-1);vehicle=v;Object.assign(player,{x:v.x,z:v.z,a:v.a,speed:0});waypoint=null;log18(name+' · '+v.plate+' −₹'+cost);v16.store();toast(name+' · '+v.plate)
+ }]).concat([['Buy with instalments',carFinance]]))
 }
 function photo17(){
  const c=life.city,spots=['Dilli Darwaza','Hazari Karanje','Nagarkhana gallery'];
