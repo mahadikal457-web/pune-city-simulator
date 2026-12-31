@@ -21,8 +21,12 @@ function routine(p,dt){
  if(weather==='Rain'&&p.id%3)k='shop';
  else if(p.id%7===0)k=h<12?'campus':h<18?'food':'bus';
  else if(p.id%5===0)k=h<10?'bus':h<16?'shop':'park';
- if(p.routine!==k||p.routeRoad!==p.r){
+ const windowIndex=Math.floor((time+3*p.id)/48);
+ if(windowIndex%3===1&&p.id%3!==0&&weather!=='Rain')k=['food','bus','shop','park'][p.id%4];
+ if(p.routine!==k||p.routeRoad!==p.r||p.visitWindow!==windowIndex){
+  p.visitWindow=windowIndex;
   p.routine=k;p.routeRoad=p.r;p.goal=p.r.routine[k]??p.r.routine.visit;
+  if(p.goal!=null)p.goal=clamp(p.goal+(p.id%5-2)*1.31,.7,p.r.length-.7);
   if(p.goal!=null&&Math.abs(p.goal-p.p)>3)p.dir=Math.sign(p.goal-p.p);
   p.dwell=0;p.speed=(.92+(p.id%5)*.116)*(k==='metro'?1.23:1)*(weather==='Rain'?1.17:1)
  }

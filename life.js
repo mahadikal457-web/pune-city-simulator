@@ -106,6 +106,9 @@ function useLifeAction(){
 }
 function poseForPlayer(){
  if(life.meal)return life.meal;
+ if(room?.local&&room.typing)return {typing:true};
+ if(room?.local&&room.motion)return {reach:Math.sin(Math.PI*room.motion.t/room.motion.duration),item:room.motion.item};
+ const parcel=roundCarry();if(parcel)return {item:parcel};
  if(room?.held)return {item:'book',pick:(room.pick||0)/.85};
  if(life.dance)return {dance:true};
  if(life.sitting)return {rest:true};
@@ -126,12 +129,17 @@ function poseArms(r,look,pose,root,w,shoulder,front,id){
  if(k==='bag'){y=root-.116;z=-.08;x=.318}
  let grip=[x,y,z];
  const cup=isDrink(k);
+ const load=['parcel','tray','produce','folder'].includes(k);
+ if(load){x=0;y=root+.17;z=-.37-(pose.reach||0)*.18}
  for(let s of [-1,1]){
   let cap=[s*w,shoulder,front],elbow=[s*.284,root+.19,-.104],hand=[s*.255,root-.118,-.085];
   if(dance){
    const h=Math.sin(beat*.5+s*1.5+id),raised=(id%3===0||s===1&&id%2===1);
    elbow=[s*(.375+.045*h),shoulder+(raised?.017:-.19)+.066*h,-.093];
    hand=raised?[s*(.287+.098*h),elbow[1]+.246+.025*h,-.176]:[s*(.214+.081*h),elbow[1]+.13*h,-.302]
+  }
+  else if(load||pose.reach||pose.typing){
+   elbow=[s*.23,root+.19,-.13];hand=[s*.184,load?y:root+.26+.025*Math.sin(life.clock*16+s),load?z:-.39-(pose.reach||0)*.17]
   }
   else if(pose.jump){elbow=[s*.36,root+.36,.08];hand=[s*.53,root+.48,-.14]}
   else if(k==='burger')hand=[s*.098,y,z];
@@ -142,6 +150,15 @@ function poseArms(r,look,pose,root,w,shoulder,front,id){
   oval(shirt,...cap,.079,.082,.087);limb(shirt,cap,elbow,.077,.052);limb(skin,elbow,hand,.054,.034);oval(skin,...hand,.046,.05,.054);
  }
  if(!k)return;
+ if(load){
+  const base=k==='folder'?'246477':k==='tray'?'9ebac1':k==='produce'?'a46736':'ca7b38';
+  const h=k==='tray'?.024:k==='folder'?.049:.21;
+  form(base,[[y-.031,0,z,.22,.168],[y+h,0,z,.22,.17]],8);
+  form(k==='folder'?'fff5cf':'e5c78b',[[y+h,0,z,.216,.168],[y+h+.02,0,z,.219,.167]],8);
+  if(k==='parcel')for(let s of [-1,1])limb('7b3424',[s*.12,y+h,z],[0,y+h+.11,z],.012,.012);
+  if(k==='tray'||k==='produce')for(let j=-1;j<2;j++)oval(['d96737','f2bb4b','739539'][j+1],j*.1,y+h+.045,z,.068,.05,.066);
+  return
+ }
  let a=.105*amount;
  if(['burger','vada','pizza','sandwich'].includes(k)){
   snack15(r,k,x,y,z-.02,amount);

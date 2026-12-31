@@ -1,3 +1,33 @@
+# V22 release checks
+
+The table records what was exercised. The requested ratings remain design targets. Player satisfaction, story appeal and sustained frame rates require independent testing on actual devices.
+
+## How these checks ran
+
+A temporary Chrome test panel called the game's own movement, dialogue, economy, saving and travel code under an isolated storage key. Indoor paths used the normal movement update and collision checks. Other scenarios placed the character at selected locations, advanced the clock or skipped intermediate rendering. Regional and story tests sometimes set the current stop directly. The travel runs below advanced traffic simulation. The test panel and test key were removed before packaging.
+
+| Area | Result |
+| --- | --- |
+| Interior access | Reached 7 canteen stations, 4 in Mandai, 4 in the office and 4 in the residential lobby. |
+| Counter shift | Took a table order, prepared vada pav, served the customer and cashed out. After leaving ₹35 the wallet held ₹630. Ordering and eating misal reduced it to ₹565. |
+| Three other shifts | In a separate run, delivery, produce and accounts work paid ₹695 in total. Two pantry portions appeared. The ₹480 partnership credited ₹48 to savings on the next day. |
+| Couriers | Completed handoffs at Kalyani Nagar, Ruby Hall and Swargate. Road routes were generated for all three. Only the Kalyani Nagar delivery was ridden from pickup in the auto simulation. |
+| Error handling | Wrong seal and wrong flat kept the parcel with the player. Reloading a checkpoint inside the society restored the parcel, the bell stage, two corrections and ₹412. The office rejected a wrong payable and paid out in the corrected run. |
+| Household story | Checked both dinner choices and the keepsake. For the longer-term effects, simulated qualifying job completions. Two market shifts yielded four meals. The count and letter survived a save round trip. Three courier shifts credited ₹60. |
+| Earlier stories and work | All three outcomes in each of the two earlier stories, 14 practice exercises, four payroll shifts, a promotion, a job change, a breakfast handoff and a parking challenge completed in scripted checks. |
+| Mobility | Bus to Hinjewadi Phase I and autos to Donje and Khadakwasla finished. Checked the Aqua to Pink interchange selection and the Hinjewadi destination on exit. Checked commuter pass fare, braking in dry and wet conditions, a ₹17 partial fill, full tank and wash. |
+| Terrain and routes | All 27 gate checks and seven regional task chains completed. Selected campus walls, a fort opening and the lakeshore returned the expected passable or blocked state. |
+| Layout and graphics | Inspected canteen and market views using Chrome's software fallback. Measured the guide, action, stick and menu positions in 390 × 740 and 740 × 340 browser frames. The actual handset GPU, thermal behaviour, multi-touch and speech voices remain unverified. |
+| Save upgrade | A synthetic V21 checkpoint retained ₹734 and career progress 2 after moving to version 22. Older formats retain their loading paths. They were not each replayed in this release. |
+| Distribution | The clean preview confirmed saving the city and all seven regions offline. A cold network-disconnected restart remains untested. The 82-file ZIP includes a builder for a portable HTML file. No second copy of the game is bundled. |
+
+## Scope
+
+This release uses the existing geography. The new jobs have written variations, repeatable mechanics and a shared story. Other occupations retain their existing interactions. Character routines and conversations are scripted. One residential interior layout is reused with different colours and locations. Street scale, fares, job pay and travel times are fictional. A generated market crowd loop and synthesized work effects supplement the existing audio. Dialogue and stop announcements depend on installed browser voices.
+
+---
+
+
 # V21 release checks
 
 The targets below are design goals. These checks cover functionality and visible layout. Subjective ratings need player feedback.

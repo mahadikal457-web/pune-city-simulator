@@ -7,7 +7,7 @@ function enterHub17(p,kind){
  let plane=kind==='plane';
  Object.assign(player,{x:0,z:plane?8:12,a:0,speed:0});
  room.units=plane?[{x:0,z:-6,name:'Seat 3A'}]:[{x:-5,z:5,name:'Ticket counter'},{x:5,z:5,name:'Luggage desk'},{x:0,z:-9,name:kind==='rail'?'Platform 1':'Departure bay'}];
- if(kind!=='home'&&kind!=='scene')toast(plane?'Walk down the aisle to row 3':'Tickets on the left · Luggage on the right')
+ if(kind!=='home'&&kind!=='scene'&&kind!=='local')toast(plane?'Walk down the aisle to row 3':'Tickets on the left · Luggage on the right')
 }
 function hub17(){
  let r=room,u=hallNear(),rail=r.hub==='rail',plane=r.hub==='plane',t=r.ticket;

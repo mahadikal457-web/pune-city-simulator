@@ -136,3 +136,34 @@ body.driving:not(.compact) #pilot #rearGlass{display:block;margin:0 auto;positio
 #workActions .ticketArt svg{display:block;width:100%;pointer-events:none}
 #workActions .ticketArt button{border:2px dashed #bd9147;border-radius:5px;padding:0;background:#fff0c9;min-width:0;flex:1;height:auto;touch-action:manipulation}
 #workActions .ticketArt button[aria-pressed=true]{border:3px solid #39cab0;transform:translateY(-5px)}
+#start .roles .mode182.lived{grid-column:1/-1;min-height:61px;background:linear-gradient(115deg,#ffd577,#ffbc55);color:#142c35;padding:10px 16px;border:1px solid #ffe6ad}
+#start .mode182.lived :is(svg,span){color:#163c42}
+#start .mode182.lived b{font-size:19px}
+#start .mode182.lived span{font-size:14px}
+.flameDial{color:#7ee5ce;font-size:clamp(17px,4.5vw,24px);letter-spacing:.2em;padding:10px 0}
+body.localVisit #guide182{display:flex!important;pointer-events:auto}
+body.localVisit #goal182{background:#112d36eb;color:#ffe1a6;max-width:min(72vw,495px);white-space:normal;line-height:1.24;height:auto}
+body.localVisit #prompt{max-width:min(65vw,340px);white-space:normal;line-height:1.18;height:auto}
+body.localVisit:has(#workDialog:not(.hidden)) #guide182,body.localVisit:has(#bigMap:not(.hidden)) #guide182{display:none!important}
+@media(max-width:950px),(max-height:530px){
+ body.compact.localVisit #guide182{position:fixed;top:calc(env(safe-area-inset-top) + 112px);bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92vw}
+ body.compact.localVisit #goal182{font-size:14px;max-width:90vw;padding:8px 12px}
+ body.compact.localVisit #prompt{font-size:14px;min-height:44px;max-width:min(72vw,285px)}
+}
+@media(max-height:500px){
+ body.compact.localVisit #guide182{top:calc(env(safe-area-inset-top) + 61px)}
+ body.compact.localVisit #goal182{max-width:53vw}
+ body.compact.localVisit #prompt{max-width:35vw}
+ #start .roles .mode182.lived{min-height:44px;grid-template-columns:30px auto 1fr}
+ #start .mode182.lived span{grid-column:auto}
+}
+
+@media(min-width:940px){
+ body.localVisit:not(.compact) #guide182{left:22px;right:auto;top:104px;transform:none}
+ body.localVisit:not(.compact) #goal182{max-width:29vw}
+}
+
+#pumpControl{display:flex;position:fixed;z-index:21;bottom:calc(6% + 65px);left:50%;transform:translateX(-50%);gap:8px;width:max-content;max-width:94vw}
+#pumpControl button{background:#183342;color:#fff4d9;border:1px solid #ffdc94;font-weight:bold;border-radius:16px;min-height:52px;touch-action:none;user-select:none;padding:8px 15px}
+#pumpControl button:first-child{background:#ffce65;color:#172f3b}
+#pumpControl button:active{filter:brightness(.8)}

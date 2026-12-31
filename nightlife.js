@@ -29,6 +29,8 @@ function enterClub(c){
  document.body.classList.add('inside');keysReset();cityAudio.sync();toast(c.name+' · Walk to the bar on the right')
 }
 function exitClub(){
+ if(room?.local&&(room.motion||room.dining||life.meal))return toast('Finish at the table first');
+ if(room?.local){stop183();document.body.classList.remove('localVisit')}
  if(room?.exchange)return toast('Finish the exchange first');
  if(room?.scene183==='temple'&&sim18().shoes183&&!room.entering183){
   room.returning=true;room.pin=room.units[0];room.last=null;return toast(hint183())

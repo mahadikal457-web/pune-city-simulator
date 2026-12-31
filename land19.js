@@ -73,7 +73,21 @@ function fort19(t,y){
   room.blocks.push({x,z:-t,w:8.4,d:8.4});
   block19(s*16,y-2,-t,14,8,3,'604837')
  }
- box(0,y+4.4,-t,6,2.1,3,'7e5d43');for(let x=-2;x<=2;x++)box(x,y+6.5,-t,.64,.75,2,'775642');
+ // Recessed voussoirs over a full-height pedestrian opening.
+ const arch=(a,r,d)=>[Math.cos(a)*r,y+2.68+Math.sin(a)*r,-t+d];
+ for(let j=0;j<17;j++){
+  let a=Math.PI*j/17,b=Math.PI*(j+.98)/17,r=j===8?2.5:2.26;
+  const c=color(['675951','726358','524c46','625954','807368'][j%5]);
+  for(const front of [-1,1]){
+   const z=front*(j===8?1.73:1.59);
+   quad(arch(a,1.61,z),arch(b,1.61,z),arch(b,r,z),arch(a,r,z),c);
+   const upper=k=>[Math.cos(k)*r,y+5.02,-t+front*1.46];
+   quad(arch(a,r,z),arch(b,r,z),upper(b),upper(a),color('504b48'))
+  }
+  quad(arch(a,1.61,1.61),arch(b,1.61,1.61),arch(b,1.61,-1.61),arch(a,1.61,-1.61),color('4d4541'))
+ }
+ for(let s of [-1,1])for(let k=0;k<6;k++)box(s*1.97,y-.09+k*.46,-t,.71,.437,3.19,k%2?'5e5149':'74665b');
+ box(0,y+4.89,-t,6,1.61,3,'5e5048');for(let x=-2;x<=2;x++)box(x,y+6.5,-t,.64,.75,2,'775642');
  box(-5,y+7,-t,.08,4,.08,'392f27');tri([-5,y+11,-t],[-5,y+9.5,-t],[-2,y+10,-t],color('ff7515'))
 }
 function nearAmenity(){
@@ -127,6 +141,11 @@ function build19(){
   }
   if(wet19(t+1)){
    let y=(i===2?0:land.levels[2])-1.15;
+   if(soft)for(let j=0;j<5;j++){
+    const a=8+j*8+3.5*Math.sin(t*3.745+j*.76),v=-t+.57*Math.cos(t+j*4);
+    const length=1.2+.77*Math.sin(t+j*.65);
+    tri([a,y+.024,v],[a+length,y+.024,v-.036],[a+.22,y+.026,v-.13],color(j%2?'77afb2':'337888'))
+   }
    const span=soft?7:105;
    for(let u=-1;u<104;u+=span)quad([u,y,-t],[u+span,y,-t],[u+span,y,-t-2],[u,y,-t-2],soft?color('448f99'):[3,0,0])
   }
@@ -312,6 +331,12 @@ function sahyadri(end,city,rand){
      for(let s=0;s<5;s++)quad(mix(prev,s/5),mix(pts,s/5),mix(pts,(s+1)/5),mix(prev,(s+1)/5),tint)
     }
    }
+   if(prev&&layer===1&&!city&&h>middle+8){
+    for(let k=1;k<=3;k++){
+     const at=(line,u)=>line[2].map((v,i)=>v+(line[3][i]-v)*u);
+     quad(at(prev,k*.23),at(pts,k*.23),at(pts,k*.23+.055),at(prev,k*.23+.055),color('413e3b'))
+    }
+   }
    prev=pts
   }
  }
@@ -320,6 +345,14 @@ function groveTree(x,y,z,h,rand){
  const a=rand()*Math.PI,w=h*(.67+rand()*.39),gain=.76+rand()*.26;
  for(let j=0;j<2;j++)wall(x,y-.22,z,a+j*Math.PI/2,w,h,3,gain);
  if(h<3||Math.abs(x)>24)return;
+ if(Math.abs(x)<15){
+  box(x,y-.22,z,.19,h*.42,.2,'514233');
+  for(let side of [-1,1]){
+   const tip=[x+side*.146*h,y+h*.53,z+side*.071*h];
+   tri([x-.13,y+h*.2,z],[x+.13,y+h*.22,z],tip,color('4b4035'));
+   tri([x,y+h*.22,z-.14],[x,y+h*.18,z+.14],tip,color('584735'))
+  }
+ }
  // Low, textured contact shadows follow the actual triangular walking surface.
  let pt=(u,v)=>[u,ground19(u,-v)+.025,v];
  const d=w*.38;

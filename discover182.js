@@ -101,11 +101,16 @@ function context182(pr,p,v){
  else if(p&&!guidedWork){
   label=({temple:'Enter temple',wada:'Enter fort · ₹20',airport:'Airport terminal',mall:'Enter mall'})[p.id]||({region:vehicle?'Park to enter':p.action,restaurant:'Order food',food:'Order food',shop:'Browse products',metro:'Metro tickets',bus:'View bus routes',fuel:vehicle?'Refuel / charge':'Vehicle showroom',wash:vehicle?'Wash vehicle':'Vehicle showroom'})[p.kind]
  }else if(!p&&!vehicle&&v&&dist(player,v)<5){label=(role==='citizen'&&!ownsCar(v)&&!v.duty18?'Rent ':'Enter ')+(v.variant||v.type);fn=enter}
- if(!meetLocal()&&!nearCast()&&p&&['area-garware','area-anand'].includes(p.id))label=p.id==='area-garware'?'College office':'Enter library';if(!label)return false;
+ if(!meetLocal()&&!nearCast()&&p&&['area-garware','area-anand'].includes(p.id))label=p.id==='area-garware'?'College office':'Enter library';if(roundDoor()){label='Enter · '+roundAddress(roundDoor())[0];fn=interact}if(!label)return false;
  pr.style.display='block';pr.textContent=(compact()?'':fn===enter?'E · ':'F · ')+label;pr.onclick=fn;return true
 }
 function launch182(b){
  let mode=b.dataset.mode,s=sim18();
+ if(mode==='living'){
+  s.tutorial=false;s.active=-1;waypoint=null;
+  const p=get('streetFood');Object.assign(player,findSpace(p,true)||p,{a:0,speed:0});
+  enterLocal('cafe');return
+ }
  if(mode==='life'){s.tutorial=false;s.active=-1;s.step=0;s.venture.on=true}
  if($('spawnAt').value==='city17-fc'){waypoint=null;enterHome18()}
  if(mode==='career')app18('Choose your working day','Apply for a regular IT position or pick a city assignment.',[['IT career · Apply now',careerDesk],['Practice & contracts',tradeDesk],['City professions',()=>list18(1)]],null);
@@ -124,6 +129,8 @@ function install182(){
   root.append(b)
  };
  const police=root.querySelector('[data-role=police]'),municipal=root.querySelector('[data-role=municipal]');
+ card('living','Living Pune','One more plate · A shift on FC Road','Jobs');
+ root.lastElementChild.classList.add('lived');
  card('life','Life Mode','Tiffin No. 18 · A Pune mystery','Home');
  card('free','Free Roam','Choose where to start','Explore',citizen);
  card('career','Career Mode','City shifts, IT & home jobs','Jobs');
@@ -142,7 +149,7 @@ function install182(){
   let b=document.createElement('button');b.id='quick'+n;b.innerHTML=icon182(n)+'<span>'+n+'</span>';b.onclick=f;nav.append(b);if(n==='More')b.querySelector('span').textContent='Hide'
  }
  $('skip182').onclick=skip182;
- $('goal182').onclick=()=>room?.wild19?guide19():nextNight()?nightDesk():followingStory()?journal():current18()?brief18():sim18().tutorial?tutorial182():levels182();
+ $('goal182').onclick=()=>roundFocus()?roundDesk():room?.wild19?guide19():nextNight()?nightDesk():followingStory()?journal():current18()?brief18():sim18().tutorial?tutorial182():levels182();
  for(const name of ['All places',...Object.keys(groups182)])$('category182').add(new Option(name,name==='All places'?'':name));
  $('category182').onchange=()=>{refreshRoutes();if($('category182').value==='Regions')allPune()};
  $('roleBtn').addEventListener('click',()=>document.body.classList.remove('live182'));
@@ -151,7 +158,7 @@ function install182(){
 }
 function settings182(){app18('Settings','Graphics, sound and touch controls',[['Storage · Offline play',downloads19],...(playing?[['Interface & guidance',accessDesk]]:[]),['Display & controls',v16.options],['Sound & music',cityAudio.options]],null)}
 function help182(){app18('How to play','Life Mode starts inside your flat. Walk up to furniture to use it. Outside, tap a nearby action or press F. Enter or leave vehicles with E.\n\nWalk with the stick or WASD. Swipe to look around. Pinch or scroll to zoom. Use Reset camera in Menu or press 0. While driving, slide left or right to steer and use Gas or Brake. Jobs opens every mission. Use Explore for activities and Travel for rides.',[['Touch & graphics',v16.options],['Sound',cityAudio.options]],null)}
-function hud182(){
+function hud182(){document.body.classList.toggle('localVisit',!!room?.local);
  if(!playing||!$('dock182'))return;document.body.classList.toggle('scene183',!!room?.scene183);
  const s=sim18(),j=current18(),l=level182();
  document.body.classList.add('live182');
@@ -165,6 +172,17 @@ function hud182(){
   name=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(a*4/Math.PI)%8+8)%8]+' '+Math.round(navDistance)+' m · '+(j&&goal18()===waypoint?j.name:waypoint.name)
  }
  if(nextNight()&&!room&&!waypoint&&!j)name='☾ '+nextNight()[0];else if(followingStory()&&!room?.wild19&&(!waypoint||room?.hub==="home")&&!j)name='18  /  '+storySteps[s.venture.step][1];
+ if(roundFocus()){
+  name=roundHint();
+  if(room?.local&&!room.dining&&!room.motion){
+   const aim=room.units.find(u=>u.tag===localGoal());
+   if(aim&&aim!==localNear()){
+    const angle=Math.atan2(player.x-aim.x,player.z-aim.z)-player.a;
+    name=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(angle*4/Math.PI)%8+8)%8]+' '+Math.ceil(dist(player,aim))+' m · '+name
+   }
+  }
+  if(!room&&waypoint&&navPoints.length>1)name=Math.round(navDistance)+' m · '+name;
+ }
  if(room?.wild19){goal.textContent=(room.finished?'':(room.name===room.names[room.j]?'':'Next · ')+room.names[room.j]+' · ')+hint19();$('skip182').hidden=true;return}goal.textContent=(s.tutorial&&!j?(s.lessons.length+1)+'/8':'Lv '+l)+'   '+name;
  const mini=$('mini182');
  if(compact()&&!room&&!metro&&!ride&&!paused()&&!mini.hidden&&performance.now()-(mini.at||0)>550){
@@ -250,7 +268,7 @@ function explore182(){if(room?.wild19)return guide19();
 function jobs18(){
  const s=sim18(),nearby=book18.findIndex((j,i)=>j.g===3&&!s.done.includes(i)&&dist(origin182(),get(j.path[0]))<25);
  app18('Jobs & missions',s.done.length+'/150 complete · '+rank18()+' · Salary every 3 career shifts',[
- ['Continue story',continue184],['The last bus home',nightDesk],['My life · Skills & bills',lifeDesk],['Breakfast round · Cook & deliver',breakfastDesk],['Work · Practice & contracts',tradeDesk],['IT career · Office & payroll',careerDesk],['City stories · 25 chapters',classicStory],['Regional jobs & trails',regions19],...(current18()?.g>0?[['Resume · '+current18().name,brief18]]:[]),
+ ['Continue story',continue184],['Living Pune · One more plate',roundDesk],['The last bus home',nightDesk],['My life · Skills & bills',lifeDesk],['Breakfast round · Cook & deliver',breakfastDesk],['Work · Practice & contracts',tradeDesk],['IT career · Office & payroll',careerDesk],['City stories · 25 chapters',classicStory],['Regional jobs & trails',regions19],...(current18()?.g>0?[['Resume · '+current18().name,brief18]]:[]),
  ...(nearby>=0?[['Nearby · '+book18[nearby].name,()=>preview182(nearby)]]:[]),
  ...sections18.map((n,g)=>[n+' · '+s.done.filter(i=>book18[i].g===g).length+'/'+book18.filter(j=>j.g===g).length,()=>list18(g)]).slice(1),
  ['Repeatable dispatch · ₹'+contract18(150,s.seed).pay,()=>preview182(150)],

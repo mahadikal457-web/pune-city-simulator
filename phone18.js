@@ -5,6 +5,7 @@ function new18(d={}){
  else if(typeof s[k]==='boolean')s[k]=d?.[k]===true;
  else if(Number.isSafeInteger(d?.[k])&&d[k]>=0&&d[k]<1e9)s[k]=d[k];
  s.cityLife=cityRecord(d?.cityLife);
+ s.round=restoreRound(d?.round);
  s.venture=restoreVenture(d?.venture);
  if(!d?.venture)s.career+=s.shifts19;
  s.done=[...new Set(s.done)];if(s.active===-1)s.step=0;if(s.active>150||s.done.includes(s.active))s.active=-1;
@@ -16,6 +17,7 @@ function log18(t){let s=sim18();s.mail.unshift('Day '+(s.day+1)+' · '+clock17(t
 function daily18(){
  let s=sim18(),d=Math.floor(time/1440);if(!s||d<=s.day)return;
  let days=d-s.day;s.day=d;
+ settleRound(s,days);
  s.rent+=days*(s.flat?12:35);settleHousehold(s,days);
  let sold=s.shop?Math.min(days,s.stock):0;s.stock-=sold;s.till+=sold*125;
  log18('Housing due ₹'+s.rent+(sold?' · Café sales ₹'+sold*125:''))
@@ -28,7 +30,7 @@ function phone18(){
  if(!playing||ride||deal||servicing)return;lesson182(3);
  daily18();let s=sim18(),j=current18();
  const apps=[['▶','Continue story',continue184],
- ['◈','My life',lifeDesk],['☏','People',friendsDesk],['☾','Last bus',nightDesk],['▤','IT career',careerDesk],['⛰','Places',placesGuide],['📍','Maps',()=>map182('')],['💼','Missions',jobs18],['💬',s.inviteRead?'Messages':'Messages •',inboxPune],
+ ['◉','Living Pune',roundDesk],['◈','My life',lifeDesk],['☏','People',friendsDesk],['☾','Last bus',nightDesk],['▤','IT career',careerDesk],['⛰','Places',placesGuide],['📍','Maps',()=>map182('')],['💼','Missions',jobs18],['💬',s.inviteRead?'Messages':'Messages •',inboxPune],
  ['🏦','Bank & UPI',bank18],['🏠','Home',property18],['📷','Camera',camera18],
  ['🛵','Garage',garage18],['🍲','Food',food18],['🚇','Transport',travel182],
  ['🌤️','Weather',()=>app18(weather+' · '+clock17(time),'Pune · '+(time%1440>=1200||time%1440<360?'Night':'Daylight')+'\n'+(weather==='Rain'?'Rain on the streets · Allow extra braking distance.':'Clear skies · Good for the photo trail.'),[['Weather & light',skyMenu]])],
@@ -111,7 +113,7 @@ function skillRank(i){return Math.min(5,Math.floor(citizenLife().skills[i]/4))}
 function lifeDesk(){
  const c=citizenLife(),s=sim18();
  app18(lead183()+'  /  Day '+(s.day+1),'₹'+money+' cash    ₹'+s.bank+' saved    '+rep+' reputation\n'+skillNames.map((n,i)=>n+'   '+('●'.repeat(skillRank(i))+'○'.repeat(5-skillRank(i)))+'   '+(skillRank(i)===5?'Master':c.skills[i]%4+'/4')).join('\n')+'\nDrive routes, help neighbours, solve reports and run the counter. Each level earns XP and raises related contract pay.',[
- ['Continue story',continue184],['The last bus home',nightDesk],['Friends & plans',friendsDesk],['Breakfast round',breakfastDesk],['Career portfolio',tradeDesk],['Household',houseDesk],['Money & debt',budgetDesk],['Commuter pass',passDesk],['Garage',garage18],['Appearance',wardrobeDesk],['Interface & guidance',accessDesk]],phone18)
+ ['Continue story',continue184],['The last bus home',nightDesk],['Friends & plans',friendsDesk],['Breakfast round',breakfastDesk],['One more plate',roundDesk],['Career portfolio',tradeDesk],['Household',houseDesk],['Money & debt',budgetDesk],['Commuter pass',passDesk],['Garage',garage18],['Appearance',wardrobeDesk],['Interface & guidance',accessDesk]],phone18)
 }
 function settleHousehold(s,days){
  const c=s.cityLife;

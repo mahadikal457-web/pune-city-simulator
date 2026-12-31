@@ -119,7 +119,7 @@ const cityAudio=(()=>{
    return
   }
   if(!engine)engine=buildMotor();
-  let m=engine,type=ride?"bus":vehicle.type,bike=type==='scooter',auto=type==='auto',speed=Math.abs(player.speed);
+  let m=engine,type=ride?.type||vehicle.type,bike=type==='scooter',auto=type==='auto',speed=Math.abs(player.speed);
   const push=touchInput.gas||keys.w||keys.arrowup,gear=bike?0:Math.min(4,Math.floor(speed/6.8));
   const rpm=(vehicle?.electric?131:vehicle?.variant==='motorcycle'?98:bike?78:auto?59:type==='jcb'?32:46)+speed*(bike?5:4.3)-gear*17+(push?19:0);
   if(!m.idle&&clips.idle){
@@ -200,12 +200,40 @@ const cityAudio=(()=>{
   if(nearestAmbulance<60)slide(siren.o.frequency,715+237*Math.sin(life.clock*5.6),.04);
   if(life.clock>loopTime&&workNoise>.02){loopTime=life.clock+.18+Math.random()*.31;thump(211,.16*workNoise,.18);sample('crash',.17,.13,1.7,.22*workNoise)}
  }
+ let crowdBed;
+ function localSound(){
+  let level=0;
+  if(active&&prefs.effects&&!metro){
+   if(room?.local==='market')level=.52;
+   else if(!room)level=.34*clamp(1-dist(player,get('mandaiMarket'))/36,0,1);
+  }
+  if(level&&!crowdBed){
+   loadClip('mandai');if(!clips.mandai)return;
+   const src=ctx.createBufferSource(),volume=gain(fx);
+   src.buffer=clips.mandai;src.loop=true;src.connect(volume);src.start();crowdBed={src,volume}
+  }
+  if(!crowdBed)return;
+  slide(crowdBed.volume.gain,Math.round(level*40)/40,.19);
+  if(!level){const old=crowdBed;crowdBed=null;old.src.onended=()=>old.volume.disconnect();old.src.stop(ctx.currentTime+1)}
+ }
+ function handling(item){
+  if(!active||!ctx||!prefs.effects||block)return;
+  const pan=item==='tray',t=ctx.currentTime;
+  const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=gain(fx);
+  src.buffer=air();f.type='bandpass';f.frequency.value=pan?4100:item==='produce'?860:2050;
+  src.connect(f);f.connect(g);g.gain.linearRampToValueAtTime(pan?.066:.04,t+.065);
+  g.gain.exponentialRampToValueAtTime(.0001,t+(pan?.7:.38));src.start();src.onended=()=>g.disconnect();
+  if(pan)for(let hz of [1340,3180]){
+   const o=ctx.createOscillator(),e=gain(fx,.032);
+   o.frequency.value=hz;o.connect(e);o.start();e.gain.exponentialRampToValueAtTime(.0001,t+.19);o.stop(t+.2);o.onended=()=>e.disconnect()
+  }else thump(item==='produce'?165:270,.05,.19)
+ }
  function sync(){
   if(!ctx||block)return;
   active=playing&&!document.hidden;
   slide(out.gain,active?.82:0,.028);
   slide(fx.gain,active&&!paused()?prefs.effects:0,.045);
-  streetSound();surroundings();motor(!!(active&&(vehicle||ride)&&!paused()&&prefs.effects));
+  streetSound();surroundings();localSound();motor(!!(active&&(vehicle||ride)&&!paused()&&prefs.effects));
   let name='',level=0;
   if(active&&musicOn&&prefs.music){
    if(room?.kind==='club'){name=room.theme%2?'pulse':'dance';level=name==='dance'?.63:.54}
@@ -239,5 +267,5 @@ const cityAudio=(()=>{
    o.connect(g);o.start();o.stop(t+4*d);o.onended=()=>g.disconnect()
   }
  }
- return {honk,bell14,hit,ring,clubClock,sync,reset,options,toggleMusic,foot,jump,land,crash,walking,unlock}
+ return {handling,honk,bell14,hit,ring,clubClock,sync,reset,options,toggleMusic,foot,jump,land,crash,walking,unlock}
 })();

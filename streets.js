@@ -202,6 +202,16 @@ function drawCorner(eye){
   for(let k=-4;k<=4;k++)b(x,2.35,z+k*.33,1.86,.12,.33,k%2?'df683b':'fff0bf');
   for(let k=-2;k<=2;k++)for(let j=0;j<(n>=8?3:2);j++)b(x+.15,1+j*.14,z+k*.47,.3,.13,.29,j%2?'8eacb0':'dfebe5');
   b(x-.22,1,z+.44,.29,.45,.36,'c47b31');
+  for(let k=-4;k<=4;k++){
+   const h=2.24-.24*Math.cos(k*.33);
+   b(x+.73,h,z+k*.28,.12,.14,.13,k%2?'ffb43c':'bd4124');
+   b(x+.73,h+.12,z+k*.28,.02,2.39-h,.02,'72472c')
+  }
+  for(let j=0;j<3;j++){
+   const steam=(life.clock*.6+.33*j)%1;
+   pyramid(x-.22+Math.sin(steam*5)*.04,1.46+steam*.52,z+.44,.064-.042*steam,.082,.05,'fff0d2',5)
+  }
+  if(roundData()?.partner)for(let j=0;j<Math.min(6,roundData().share);j++)b(x+.53,.36,z-1+j*.36,.026,.25,.2,'ffcb5a');
   person(-190.48,-42.7,-1.45,'bc5932',0,false,3);
   if(v.on&&n===8){person(-190,-44.9,-1.9,'366ba1',0,false,2);person(-190,-41,0,'277460',0,false,4)}
   if(v.ending===3)for(let j=0;j<4;j++)b(x+.53,.32,z+j*.5-.8,.06,.43,.37,'e5aa49')

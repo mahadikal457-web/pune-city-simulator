@@ -235,6 +235,14 @@ function busYield15(t,here){
 function advanceBus(dt){
  const r=ride,L=r.run.length;if(r.dwell)return dwell17(r,dt);
  r.p=r.d;r.reason='';r.blocker=null;r.waitFor=null;r.red=false;r.clock+=dt;priority181(r);
+ if(!r.auto&&!r.called&&L-r.d<62&&r.clock>1){
+  r.called=true;
+  if(life.city.voice&&window.speechSynthesis&&window.SpeechSynthesisUtterance){
+   const i=life.city.lang||0;
+   const u=new SpeechSynthesisUtterance(['Next stop, ','पुढील थांबा, ','अगला पड़ाव, '][i]+(r.to.area||r.to.name));
+   u.lang=['en-IN','mr-IN','hi-IN'][i];u.volume=.63;speechSynthesis.speak(u)
+  }
+ }
  const line=redApproach(r);
  let space=Math.min(L-r.d,line),pace=0;
  if(space<L-r.d)r.reason='signal';

@@ -53,7 +53,7 @@ function initArt(){
    rect(x,y,252,24,i===28?'#893c21':'#103b43');g.fillStyle='#fff6d5';g.fillText(name,x+126,y+12,230)
   })
  });
- panel(14,()=>printSigns(g));panel(13,()=>paintBoards(g));upload();
+ panel(15,()=>{g.textAlign="center";g.textBaseline="middle";paintedNames(g)});panel(14,()=>printSigns(g));panel(13,()=>paintBoards(g));upload();
  let img=new Image;
  img.onload=()=>{
   for(let n=0;n<4;n++)panel(n,()=>g.drawImage(img,n%2?632:3,n>1?607:3,n%2?617:621,n>1?644:399,0,0,512,512));
@@ -306,4 +306,18 @@ function metroCoach(x,z,a,blue,end){
   if(end)B(side*1.28,10.3,end*4.41,.35,.19,.08,'ffefb3')
  }
  if(end)B(0,10.8,end*4.42,3.24,1.25,.06,'263040')
+}
+
+// Share the remaining lower rows of the transport atlas with neighbourhood signage.
+function paintedNames(g){
+ const legends=['सागर  •  SAGAR   /   FC ROAD','महात्मा फुले मंडई','DECCAN   /   ACCOUNTS','दुसरा मजला    •    2F','कांदा   ONIONS','TOMATOES','लिंबू   LIMES','BILLING','TAKEAWAY','MISAL   •   CHAI','FLAT 201','FLAT 202','FLAT 203','FILE ROOM','PRINT','ENTRY','TABLE 1','TABLE 2','TABLE 3','WINDOW'];
+ for(let i=0;i<legends.length;i++){
+  let x=3+i%4*126,y=388+Math.floor(i/4)*24;
+  g.fillStyle=['#803026','#165349','#243651','#714531'][i%4];g.fillRect(x,y,126,24);
+  g.fillStyle='#fff0bc';g.font='bold 15px sans-serif';g.fillText(legends[i],x+63,y+12,118)
+ }
+}
+function localSign(n,x,y,z,w,a=0){
+ const dx=Math.cos(a)*w/2,dz=-Math.sin(a)*w/2,h=w*.19;
+ surface([x-dx,y,z-dz],[x+dx,y,z+dz],[x+dx,y+h,z+dz],[x-dx,y+h,z-dz],15,1,(n%4*126+1)/505,(386+Math.floor(n/4)*24)/505,124/505,22/505)
 }

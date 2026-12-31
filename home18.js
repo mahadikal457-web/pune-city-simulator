@@ -18,7 +18,8 @@ function homeMenu18(guide=false){
  if(room.id==='fc'&&followingStory()&&i===s.venture.step&&i>=0&&i<=1)return i===0?findTin():cookTin();
  if(i===0){lesson182(0);if(room.id==='fc'){s.bed184=true;flat184()}}
  if(i===0)return app18('Rest','Energy '+Math.round(energy)+'% · '+clock17(time)+'\nHousing charges accrue at midnight.',[2,8].map(h=>['Sleep '+h+' hours',()=>{lesson182(0);time+=60*h;energy=Math.min(100,energy+13*h);life.hunger=Math.max(0,life.hunger-h*2);daily18();toast('Awake · '+clock17(time))}]),property18);
- if(i===1)return app18('Kitchen','Cook a meal now · Fullness '+Math.round(life.hunger)+'%', [['Poha',15,35],['Varan bhaat',25,60],['Masala chai',8,6]].map(([n,c,h])=>[n+' · ₹'+c,()=>pay18(c,()=>{time+=12;life.hunger=Math.min(100,life.hunger+h);life.water=Math.min(100,life.water+(c===8?32:5));s.food++;lesson182(2);if(s.active===1&&room.id==='fc')return advance18();toast(n+' · Served')})]).concat([['Breakfast round · Cook and deliver',breakfastDesk],['Paid shift · Catering',()=>deskWork(13)]],s.cityLife.pantry?[['Pantry meal · '+s.cityLife.pantry+' left',()=>{s.cityLife.pantry--;s.food++;life.hunger=Math.min(100,life.hunger+(s.cityLife.home&8?70:45));if(s.active===1&&room.id==='fc')advance18();else toast('Lunch served')}]]:[],s.cityLife.home&2?[['Brew coffee · ₹5',()=>pay18(5,()=>{energy=Math.min(100,energy+18);time+=8})]]:[]),property18);
+ if(i===4&&s.round.supper)return dinnerStory();
+ if(i===1)return app18('Kitchen','Cook a meal now · Fullness '+Math.round(life.hunger)+'%', [['Poha',15,35],['Varan bhaat',25,60],['Masala chai',8,6]].map(([n,c,h])=>[n+' · ₹'+c,()=>pay18(c,()=>{time+=12;life.hunger=Math.min(100,life.hunger+h);life.water=Math.min(100,life.water+(c===8?32:5));s.food++;lesson182(2);if(s.active===1&&room.id==='fc')return advance18();toast(n+' · Served')})]).concat(s.round.helped&&!s.round.promise?[[s.round.supper?'Join Meera by the window':'Cook for Meera',cookForTwo]]:[],[['Breakfast round · Cook and deliver',breakfastDesk],['Paid shift · Catering',()=>deskWork(13)]],s.cityLife.pantry?[['Pantry meal · '+s.cityLife.pantry+' left',()=>{s.cityLife.pantry--;s.food++;life.hunger=Math.min(100,life.hunger+(s.cityLife.home&8?70:45));if(s.active===1&&room.id==='fc')advance18();else toast('Lunch served')}]]:[],s.cityLife.home&2?[['Brew coffee · ₹5',()=>pay18(5,()=>{energy=Math.min(100,energy+18);time+=8})]]:[]),property18);
  if(i===2)return app18('Wardrobe','Choose a shirt or wear your purchases. Outfits show on the Citizen.',[['Teal','177c76'],['Saffron','db8d39'],['Indigo','42428a']].map(([n,c])=>[n,()=>{life.city.shirt=c;lesson182(1);if(s.active===0&&room.id==='fc'){if(s.bed184)return advance18();flat184()}}]).concat([['Full wardrobe & appearance',wardrobeDesk]],life.goods.length?[['My purchases',items17]]:[]),property18);
  if(i===3)return app18('Writing desk','FC Road  /  '+clock17(time)+'\nYour laptop, bank passbook and the keys bowl.',[['Continue story',continue184],['Paid shift · Accounts',()=>deskWork(12)],['My life & skills',lifeDesk],['Household',houseDesk],['Job applications & payslips',careerDesk],['Vehicle keys',garage18],['Banking',bank18],['Messages',inboxPune]],null);
  if(i===4)return windowSeat();
@@ -88,6 +89,7 @@ function wardrobeDesk(){
  app18('My wardrobe','Mix individual pieces or start with a complete outfit. Changes follow you outdoors. Uniforms, helmets and temple rules still apply.',[
  ['Save & wear',apply],['Full outfits',()=>app18('Outfits','Shirt, trousers and shoes',outfitSets.map(([n,shirt,pants,shoe],style)=>[n,()=>{Object.assign(c,{style,pants,shoe});life.city.shirt=shirt;wardrobeDesk()}]),wardrobeDesk)],
  ...styleItems.map(([name,k,values])=>[name+' · '+values[c[k]],()=>app18(name,'Select a style.',values.map((n,i)=>[(i===c[k]?'✓ ':'')+n,()=>{c[k]=i;if(k==='style')life.city.shirt=outfitSets[i][1];if(k==='cut')life.cut=i===1;wardrobeDesk()}]),wardrobeDesk)]),
+ ...(roundData()?.served?[[roundData().badge?'Remove canteen scarf':'Wear canteen scarf',()=>{const r=roundData();r.badge=r.badge?0:1;apply()}]]:[]),
  ['Look at character',()=>{if(!room&&!vehicle&&!metro){cam=Math.PI;portraitMode=true}render(.01)}]],null);
  const shirt=life.city.shirt||'19506a',skin=customSkin(c)||'b97752',hair=customHair(c)||'302621';
  let preview=document.createElement('div');preview.className='lookPreview';
@@ -96,3 +98,63 @@ function wardrobeDesk(){
 }
 function customSkin(c){return ['','d5966e','b06c4e','86472c','a55937','6e3929'][c.skin]}
 function customHair(c){return ['','151519','513325','763e2a','c0c5c1'][c.hair]}
+
+// The kitchen and window seat are separate stops. The invitation survives leaving home.
+function supperGuide(){
+ const r=roundData(),s=sim18(),home=room?.hub==='home';
+ if(!r.helped)return;
+ if(r.promise){
+  const counter=r.promise===1?'Spare meals funded · '+r.meals:'Journeys supported · '+r.meals;
+  return app18('A place at the table',counter+'\n'+(r.promise===1?'Every completed market shift stocks two more plates at Sagar’s counter.':'Asha puts aside a bus ticket for each courier shift. Your travel allowance goes into savings.'),[
+   ...(r.meals>=3&&!r.letter?[['Read the folded letter',letterHome]]:[]),
+   ...(home?[['Chai with Meera · ₹8',()=>inviteTea()]]:[])],roundDesk)
+ }
+ const task=r.supper?'Sit with Meera by the window':'Cook for two in your kitchen';
+ if(home){room.pin=room.units[r.supper?4:1];return toast(task)}
+ if(room?.local)exitClub();
+ leave182(()=>{
+  const p=get('fc');if(!vehicle&&dist(player,p)<15){enterHome18();return supperGuide()}
+  setPoint(p);app18('A place at the table','Meera has an evening off. She wants to bring you something. Meet her at Flat 18 on FC Road.\n'+task+'.',[
+   ['Follow route',()=>{}],...(!vehicle?[['Book auto',()=>book182(p)]]:[])],null)
+ })
+}
+function cookForTwo(){
+ const r=roundData(),c=citizenLife();
+ if(r.supper)return supperGuide();
+ app18('Two steel plates','Meera: “I eat standing up in the ward. Will you sit with me for ten minutes?”',[
+  ...(c.pantry>=2?[['Use two pantry portions',()=>serve(0)]]:[]),
+  ['Buy ingredients · ₹32',()=>serve(32)]],null);
+ function serve(cost){
+  if(!cost&&c.pantry<2||r.supper)return;
+  pay18(cost,()=>{
+   if(!cost)c.pantry-=2;
+   r.supper=1;time+=22;daily18();cityAudio.handling('tray');v16.store();supperGuide()
+  })
+ }
+}
+function dinnerStory(){
+ const r=roundData();
+ chat183('Meera   /   Window seat','My son packed his own lunch today. Look under the lid. That’s a bus ticket, folded into a tiny shirt. He thinks you spent your bus fare on him.',[
+ ['Unfold the ticket',()=>chat183('Meera   /   Route 18',r.decision===1?'He wants you to have his first pocket money. I told him you’d never take it.':'I told him you needed that ₹35 too. He asked why the two of you couldn’t start a club.',[
+ ['What do we call it?',()=>chat183('Meera   /   The spare chair','The spare chair. Sagar offered us two plates from every market order. Asha can get us a ticket for a family visiting the ward instead. We can only run one list.',[
+ ['Meals · two per market shift',()=>pledge(1)],['Bus tickets · ₹20 travel allowance per delivery',()=>pledge(2)],['Decide another evening',()=>{}]],3)]],3)]],3);
+ function pledge(n){
+  if(!r.supper||r.promise)return;
+  r.promise=n;r.supper=0;life.hunger=Math.min(100,life.hunger+48);time+=35;daily18();trustLocal(3);trustLocal(n===1?2:0);
+  log18('The spare chair · '+(n===1?'Two lunches at a time':'A ride to the ward'));v16.store();
+  app18('The spare chair',n===1?'Deliver two orders from Mandai. Meera will write when the third plate is served.':'Deliver three lunches. Asha will write when the third ticket is used.',[['See shift list',roundDesk]],null)
+ }
+}
+function inviteTea(){
+ const r=roundData(),s=sim18();
+ if(r.tea===s.day+1)return toast('Meera has gone to her shift. Try tomorrow.');
+ pay18(8,()=>{
+  time+=24;daily18();r.tea=s.day+1;room.guestUntil=time+30;energy=Math.min(100,energy+12);trustLocal(3);v16.store();
+  chat183('Meera   /   Masala chai',r.meals?'He found an old biscuit tin. Each time we help someone he puts a tamarind seed inside. There are '+r.meals+' in there now.':'I walked home today. I’d forgotten how the Fergusson College trees sound when the crows settle in.',[['See you tomorrow',()=>{}]],3)
+ })
+}
+function letterHome(){
+ const r=roundData();if(r.letter||r.meals<3)return;
+ chat183('An envelope from Ruby Hall',r.promise===1?'We had lunch together in the visitors’ room yesterday. My mother asked who made it. I pointed to the tin and said, “Someone who saved you a seat.”':'We used your ticket to come home. My father was being discharged. Asha stopped close to the kerb so he could manage the step.',[
+  ['Keep the ticket in Flat 18',()=>{if(r.letter)return;r.letter=1;rep+=4;gain182(60);log18('A folded ticket on your desk · The spare chair');v16.store();toast('Ticket framed · +4 reputation · +60 XP')}]],3)
+}

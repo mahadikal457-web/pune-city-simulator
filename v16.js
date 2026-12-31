@@ -59,7 +59,11 @@ const v16=(()=>{
   vehicle.braking=brake;
   vehicle.bob=Math.sin((vehicle.odometer||0)*1.1)*Math.min(.021,Math.abs(speed)*.0016)*(vehicle.variant==='luxury'?.4:1);
   if(brake)goal=0;
-  player.speed+=clamp(goal-speed,-rate*dt,rate*dt)
+  const change=clamp(goal-speed,-rate*dt,rate*dt);
+  player.speed+=change;
+  const ease=1-Math.exp(-dt*6);
+  vehicle.pitch=(vehicle.pitch||0)+(clamp(change/Math.max(dt,.001)*.009,-.13,.13)-(vehicle.pitch||0))*ease;
+  vehicle.pan=(vehicle.pan||0)+(api.steer*clamp(speed*.104,0,1.24)-(vehicle.pan||0))*ease
  }
  function camera(dt){
   if(life.drag||keys.q||keys.r)api.look=performance.now();
@@ -119,7 +123,7 @@ const v16=(()=>{
  function safe(){return !room?.exchange&&!room?.demo183&&playing&&!ride&&!metro&&!deal&&!servicing&&!room?.treatment&&!room?.preparing&&!room?.served&&!life.meal&&!life.height&&!removal&&!duel}
  function snapshot(){
   let spot=room?.wild19?gateExit(localGate()):room?.parent?.returnPoint||room?.returnPoint||player;
-  return {version:21,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
+  return {version:22,local:room?.local?{id:room.local,...pick(room.dining?.back||player,['x','z','a']),basket:room.basket}:null,atHome:room?.hub==="home"?room.id:null,sim:life.sim,city:life.city,date:Date.now(),role,avatar,money,rep,time,energy,weather,spring,player:pick(spot,['x','z','a']),
    vehicles:parked.map(o=>pick(o,vehicleKeys)),current:parked.indexOf(vehicle),life:pick(life,keep),
    done:[...completion],route:waypoint?.id,workCount,earned,publicFines,inspectionCount,gigIndex,guidedWork,phase,light,release,caseIndex,
    stalls:allStalls.filter(s=>s.checked||s.gone).map(s=>pick(s,['id','checked','gone','vacated','waitNotice'])),
@@ -128,7 +132,7 @@ const v16=(()=>{
  function valid(d){
   const pos=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Number.isFinite(p.a)&&p.x>=minX&&p.x<=maxX&&p.z>=minZ&&p.z<=maxZ;
   const arr=Array.isArray;
-  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2||d?.version===18.3||d?.version===18.4||d?.version===19||d?.version===19.1||d?.version===19.2||d?.version===19.3||d?.version===20||d?.version===21)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
+  return (d?.version===16||d?.version===17||d?.version===18||d?.version===18.1||d?.version===18.2||d?.version===18.3||d?.version===18.4||d?.version===19||d?.version===19.1||d?.version===19.2||d?.version===19.3||d?.version===20||d?.version===21||d?.version===22)&&Object.hasOwn(roles,d.role)&&pos(d.player)&&['male','female'].includes(d.avatar)&&
    [d.date,d.money,d.rep,d.time,d.energy,d.workCount,d.earned,d.publicFines,d.inspectionCount,d.release,d.life?.water,d.life?.hunger,d.life?.trash,d.life?.boost,d.life?.alcohol].every(Number.isFinite)&&
    Number.isInteger(d.gigIndex)&&!!gigs[d.gigIndex]&&Number.isInteger(d.caseIndex)&&!!cases[d.caseIndex]&&[0,1,2,3].includes(d.phase)&&
    arr(d.vehicles)&&d.vehicles.length>=initialParked.length&&d.vehicles.length<=3000&&(d.role!=='municipal'||d.vehicles.some(v=>v?.type==='jcb'))&&
@@ -180,24 +184,33 @@ const v16=(()=>{
   player={...pick(vehicle||d.player,['x','z','a']),speed:0};
   crowdCells.clear();resetFleet();resetCrowds();startStreet();
   if(!vehicle)Object.assign(player,findSpace(player,true)||{});
-  keysReset();resetFollow();if(['fc','area-kalyani'].includes(d.atHome)&&!vehicle&&dist(player,get(d.atHome))<18)enterHome18(get(d.atHome));updateHUD();toast('Welcome back · '+roles[role].name)
+  keysReset();resetFollow();if(['fc','area-kalyani'].includes(d.atHome)&&!vehicle&&dist(player,get(d.atHome))<18)enterHome18(get(d.atHome));
+  const entry=d.local;
+  if(!room&&role==='citizen'&&!vehicle&&entry&&typeof entry.id==='string'&&Object.hasOwn(localRooms,entry.id)&&dist(player,get(roundAddress(entry.id)[1]))<10){
+   enterLocal(entry.id);
+   if(room?.local&&[entry.x,entry.z,entry.a].every(Number.isFinite)&&entry.z<7.13&&localClear(entry.x,entry.z)){
+    Object.assign(player,pick(entry,['x','z','a']));
+    room.basket=room.basket.map((_,i)=>clamp(Math.floor(Number(entry.basket?.[i])||0),0,6))
+   }
+  }
+  updateHUD();toast('Welcome back · '+roles[role].name)
  }
  function download(){
   let d=safe()?snapshot():read();if(!valid(d))return toast('Save on the street before exporting');
-  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V21-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='Pune-V22-'+d.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  }
  function upload(){
   let el=document.createElement('input');el.type='file';el.accept='.json';
   el.onchange=async()=>{try{
    const f=el.files[0];if(!f||f.size>2000000)throw Error();
    const d=JSON.parse(await f.text());if(!valid(d))throw Error();
-   if(confirm('Replace this run with the selected V16 through V21 backup?')){restore(d);save(true)}
-  }catch{alert('Choose a valid Pune V16 through V21 backup file.')}}
+   if(confirm('Replace this run with the selected V16 through V22 backup?')){restore(d);save(true)}
+  }catch{alert('Choose a valid Pune V16 through V22 backup file.')}}
   el.click()
  }
  function offline(){downloads19()}
  function saves(){
-  let d=read();workPanel('Save & backup',(d?'Last save · '+new Date(d.date).toLocaleString():'No checkpoint yet')+'\nAutosaves every 20 seconds. Indoor visits resume outside. Finish travel or purchases to save again.',[
+  let d=read();workPanel('Save & backup',(d?'Last save · '+new Date(d.date).toLocaleString():'No checkpoint yet')+'\nAutosaves every 20 seconds. Flat and neighbourhood visits resume indoors. Other visits resume outside. Finish travel or purchases to save again.',[
    ...(safe()?[['Save now',()=>save(true)]]:[]),['Export '+(safe()?'current game':'last checkpoint'),download],
    ...(d?[['Load last save',()=>{if(confirm('Discard unsaved changes and load this checkpoint?'))restore(d)}]]:[]),['Import backup',upload],...('serviceWorker' in navigator&&location.protocol!=='file:'?[['Keep game offline',offline]]:[])])
  }
@@ -210,8 +223,8 @@ const v16=(()=>{
    }catch{}
   }
  }
- if(d&&d.version!==21){
-  const upgraded={...migrate181(d),version:21};
+ if(d&&d.version!==22){
+  const upgraded={...migrate181(d),version:22};
   if(valid(upgraded)){
    d=upgraded;
    try{if(!localStorage.getItem(slot)||read())localStorage.setItem(slot,JSON.stringify(d))}catch{}

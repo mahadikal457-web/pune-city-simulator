@@ -451,3 +451,160 @@ function handLunch(i){
   trustLocal(i);trainSkill(3);creditWork(3,pay);gain182(22);log18('Delivered '+row[2]+' · ₹'+pay);sim18().career++;refreshFriends(true);v16.store();toast('Paid ₹'+pay+' · '+row[0]+' remembers you')
  }]],i%4)
 }
+
+// One more plate. All durable progress is in the citizen save, including goods in transit.
+const localRooms={
+ cafe:['Sagar’s canteen','streetFood','FC Road'],market:['Produce hall','mandaiMarket','Mandai'],
+ office:['Accounts office','goodluck','Goodluck Chowk'],society:['Gulmohar Society','area-kalyani','Kalyani Nagar']
+};
+const plates=['Misal pav','Vada pav','Cutting chai'];
+const produce=['Onions','Tomatoes','Limes'];
+const roundJobs=['Table service','Lunch courier','Market buyer','Accounts clerk'];
+const roundData=()=>life.sim?.round;
+function restoreRound(data){
+ const r={job:0,step:0,serial:0,due:0,errors:0,paid:0,seat:0,items:0,served:0,decision:0,callback:0,missed:0,partner:0,share:0,stash:0,helped:0,grade:0,stars:0,loan:0,paused:0,invite:0,inviteDay:0,supper:0,promise:0,meals:0,letter:0,tea:0,badge:0,route:0,
+  shifts:[0,0,0,0],stock:[0,0,0],checks:[0,0,0,0]};
+ for(const [k,v] of Object.entries(r)){
+  const num=x=>Number.isSafeInteger(x)&&x>=0&&x<100000000?x:0;
+  r[k]=Array.isArray(v)?v.map((_,i)=>num(data?.[k]?.[i])):num(data?.[k])
+ }
+ if(r.job>4||r.step>[0,4,5,3,4][r.job])r.job=r.step=0;
+ return r
+}
+function roundFocus(){return role==='citizen'&&!!(room?.local||roundData()?.job&&!roundData().paused&&!room&&!metro)}
+function shiftRoom(r){
+ return r.job===4?'office':r.job===3&&r.step<3?'market':r.job===2&&r.step>=2?'society':'cafe'
+}
+function roundAddress(id){
+ if(id!=='society')return localRooms[id];
+ return [localRooms.society,['Ashoka staff quarters','area-ruby','Ruby Hall'],['Sahyadri Apartments','area-swargate','Swargate']][roundData()?.route]||localRooms.society
+}
+function shiftSite(r){return get(roundAddress(shiftRoom(r))[1])}
+function roundDoor(){
+ if(!roundFocus()||room||vehicle||ride||life.sitting||life.meal||life.height)return;
+ const r=roundData();if(dist(player,shiftSite(r))<10)return shiftRoom(r)
+}
+function roundCarry(){
+ if(!life.sim||role!=='citizen'||metro||ride||vehicle||room&&!room.local)return '';
+ const r=roundData();if(!r||r.paused)return '';
+ return r.job===1&&r.step===3?'tray':r.job===2&&r.step>=2?'parcel':r.job===3&&r.step>=1?'produce':r.job===4&&[1,2,4].includes(r.step)?'folder':''
+}
+function roundOrder(r){
+ const n=r.serial;
+ return {table:n%3,dish:(n+1)%3,unit:201+(n*7)%3,code:1300+(n*137+72)%8500,
+  list:[1+n%3,1+(n+1)%3,2+n%2],price:[9+n%3,12+n%4,5+n%2],
+  supplier:['Deccan Dairy','Tulsi Traders','Swargate Supply'][n%3]}
+}
+function roundHint(){
+ const r=roundData();if(!r)return '';
+ if(room?.dining)return room.dining.wait>0?'Your server is bringing the order':'Enjoy your meal';
+ if(!r.job||r.paused)return room?.local==='market'?'Pick produce, then pay at the scale':room?.local==='cafe'?'Take a seat or talk to Sagar':'Choose a shift';
+ if(!room?.local||room.local!==shiftRoom(r))return (room?'Leave for ':'Go to ')+roundAddress(shiftRoom(r))[0];
+ const o=roundOrder(r);
+ return [
+ [],['Take order · Table '+(o.table+1),'Collect '+plates[o.dish],'Finish the order at the stove','Serve table '+(o.table+1),'Collect the bill at the till'],
+ ['Meet Sagar at the till','Pack order '+o.code,'Check in · Flat '+o.unit,'Ring bell '+o.unit,'Verify the order','Hand over the parcel'],
+ ['Take a basket at the scale','Pick '+o.list.map((v,i)=>v+' '+produce[i]).join(' · '),'Weigh and pay','Give the crate to Sagar'],
+ ['Collect '+o.supplier+' file','Check it at your desk','Print the corrected bill','Take the printout','Report to your manager']
+ ][r.job][r.step]
+}
+function settleRound(s,days){
+ let r=s.round;if(!r)return;
+ if(r.partner&&r.share){
+  const units=Math.min(days,r.share),net=units*(r.partner===1?48:32);
+  r.share-=units;s.bank+=net;log18('Canteen dividend · ₹'+net)
+ }
+ if(r.callback&&r.callback<=s.day&&!r.helped){
+  r.invite=1;r.inviteDay=s.day;r.callback=0;
+  log18(r.decision===1?'Meera · Someone wants to thank you. Visit Sagar.':'Sagar · The chair beside the window is still empty.');
+  toast('New message · Check Living Pune')
+ }else if(r.invite&&s.day>r.inviteDay+2){r.invite=0;r.missed=1;log18('Sagar held the seat for three days. Ask about it at the till.')}
+}
+function roundDesk(){
+ if(room?.motion||room?.dining||life.meal||servicing)return toast('Finish the current action first');
+ if(role!=='citizen')return toast('Choose a Citizen mode for these shifts');
+ const r=roundData(),o=roundOrder(r),job=r.job;
+ const notice=r.invite?'Meera is waiting at Sagar’s counter. Meet her within three days.':r.missed?'You missed Meera. Sagar saved a note.':r.helped&&!r.partner?'Meera’s ward route · ₹35 extra per delivery':r.partner?'Canteen partner · '+r.share+' paid days of supplies left':r.decision?'Sagar will call tomorrow.':'Sagar keeps a plate for someone at the end of every shift.';
+ const menu=job?[
+  [r.paused?'Resume this shift':'Find next stop',()=>{r.paused=0;v16.store();guideRound()}],
+  ...(!r.paused?[['Pause and explore',()=>{r.paused=1;if(waypoint===shiftSite(r))setPoint(null);v16.store()}]]:[]),
+  ['Give up shift',()=>app18('Leave this shift?','Return supplies without pay. Your previous wages stay in your wallet.',[['Return the order',()=>{r.job=r.step=r.items=r.paused=0;r.serial++;r.stars=Math.max(0,r.stars-1);v16.store();roundDesk()}]],roundDesk)]
+ ]:roundJobs.map((n,i)=>[n+' · '+['₹115','₹175','₹165','₹205'][i]+' · '+licenseRank(r.shifts[i]),()=>beginRound(i+1)]);
+ const contract=job?'Shift '+(r.serial+1)+' · '+roundJobs[job-1]+'\n'+roundHint()+'\n'+(job===2?'Flat '+o.unit+' · Receipt '+o.code+'\n':'')+(time<=r.due?'Bonus before '+clock17(r.due):'Bonus window closed · Base pay protected')+' · '+r.errors+' corrections':notice;
+ app18('One more plate',contract+'\n'+r.served+' shifts   ·   ₹'+r.paid+' earned   ·   '+(r.served?(r.stars/r.served).toFixed(1)+'/5':'New starter'),[
+ ...(!job&&r.helped?[[r.meals>=3&&!r.letter?'Read the letter · Ruby Hall':r.promise?'The spare chair · '+r.meals:'Invite Meera home',r.meals>=3&&!r.letter?letterHome:supperGuide]]:[]),
+ ...menu,...(job&&!room&&!vehicle?[['Auto to '+roundAddress(shiftRoom(r))[2],()=>book182(shiftSite(r))]]:[]),
+ ['Visit the canteen',()=>guideRound('cafe')],['Buy groceries at Mandai',()=>guideRound('market')],
+ ...(r.served>=3?[['Canteen partnership',partnership]]:[]),
+ ...(room?.local?[['Step outside',exitClub]]:[])],null)
+}
+function partnership(){
+ const r=roundData();
+ if(!r.partner)return app18('A share of Sagar’s counter','Invest ₹480. Each shift or crate delivered adds a day of supplies. Take ₹48 per stocked day, or pay for a spare meal daily and receive ₹32. Paid into savings.',[1,2].map(i=>[i===1?'Take the full share':'Fund a spare meal',()=>pay18(480,()=>{r.partner=i;r.share=3;if(i===2)trustLocal(2,2);log18('Signed partnership at Sagar’s');v16.store();roundDesk()})]),roundDesk);
+ app18('Partner statement',r.share+' days stocked · ₹'+(r.partner===1?48:32)+' daily to savings. Complete a market shift for three extra days.',[['Review household ledger',budgetDesk]],roundDesk)
+}
+function guideRound(id=shiftRoom(roundData())){
+ if(metro||ride)return toast('Finish travelling first');
+ if(room?.local===id){if(roundData().job&&!roundData().paused)faceLocal();return toast(roundHint())}
+ if(room?.local){exitClub();if(room)return}
+ leave182(()=>{
+  const p=get(roundAddress(id)[1]);
+  if(!vehicle&&dist(player,p)<10)return enterLocal(id);
+  setPoint(p);if(!vehicle)face19(p);
+  app18(roundAddress(id)[0],roundAddress(id)[2]+' · '+Math.round(dist(player,p))+' m\nFollow the route on foot, take your vehicle or book an auto. On arrival use the street prompt or reopen Living Pune.',[
+   ['Follow street route',()=>{}],...(!vehicle?[['Book auto',()=>book182(p)]]:[])],null)
+ })
+}
+function beginRound(job){
+ const r=roundData();if(r.job||room?.dining||room?.motion||life.meal)return toast('Finish the current activity first');
+ if(job===2)r.route=r.shifts[1]%3;
+ r.job=job;r.step=r.errors=r.items=r.paused=0;r.stock.fill(0);r.checks.fill(0);
+ r.due=Math.floor(time+[0,100,260,310,165][job]);
+ if(job===3&&room?.local==='market')room.basket=[0,0,0];
+ v16.store();guideRound()
+}
+function roundNext(){
+ const r=roundData();r.step++;time+=4;cityAudio.ring();
+ if(room.local!==shiftRoom(r)){guideRound();v16.store();return}
+ v16.store();
+ toast(roundHint())
+}
+function finishRound(){
+ const r=roundData(),j=r.job-1;if(j<0)return;
+ const k=[3,0,3,2][j],stars=Math.max(1,5-r.errors-(time>r.due?1:0));
+ const bonus=(time<=r.due?30:0)+Math.min(60,10*r.shifts[j])+5*skillRank(k)+(r.helped&&j===1?35:0);
+ const pay=[115,175,165,205][j]+bonus+Math.max(0,20-r.errors*10);
+ r.paid+=pay;r.served++;r.shifts[j]++;r.stars+=stars;r.serial++;
+ if(r.partner)r.share+=j===2?3:1;
+ if(r.promise===1&&j===2||r.promise===2&&j===1){
+  const before=r.meals;r.meals+=j===2?2:1;
+  if(j===1)sim18().bank+=20;
+  log18(j===1?'Ticket used · ₹20 added to savings':'Two lunches served in the visitors’ room');
+  if(before<3&&r.meals>=3)log18('New letter · Open Living Pune')
+ }
+ if(r.served===1)r.badge=1;
+ r.job=r.step=r.paused=r.items=0;r.stock.fill(0);
+ money+=pay;time+=45;rep+=stars>=4?2:1;energy=Math.max(5,energy-7);daily18();sim18().career++;
+ creditWork([13,3,8,12][j],pay);gain182(32);trustLocal(j===1?3:2);
+ const receipt=roundJobs[j]+' · '+stars+'/5 · ₹'+pay+' · '+licenseRank(r.shifts[j]);
+ log18(receipt);v16.store();
+ if(!r.decision)return chat183('Sagar   /   '+receipt,'Every evening Meera comes off the bus and buys two plates. Yesterday she only bought one. She said her son had eaten. He spent ten minutes smelling the misal. Would you cover a plate? I can keep your name out of it.',[
+ ['Leave ₹35 under the saucer',()=>choosePlate(true)],['I need the money for rent',()=>choosePlate(false)]],1);
+ app18('Shift paid',receipt+'\n₹'+r.paid+' lifetime earnings · '+r.served+' shifts\n'+(r.served===3?'Sagar would like you to become a partner.':'Your next contract has a new brief.'),[['Next shift',roundDesk],['Clock out',()=>{}]],null)
+}
+function choosePlate(give){
+ const r=roundData();if(r.decision)return;
+ if(give&&money<35)return toast('You need ₹35');
+ if(give){money-=35;trustLocal(3);trustLocal(2)}
+ r.decision=give?1:2;r.callback=sim18().day+1;
+ log18(give?'A meal left under the saucer':'You kept the extra money for rent');v16.store();roundDesk()
+}
+function meetAtTill(){
+ const r=roundData(),late=r.missed;
+ if(!r.invite&&!late)return roundDesk();
+ chat183(late?'Sagar   /   A folded note':'Meera   /   Before the bus',r.decision===1?'“Aai, I know who did it.” He spotted your handwriting on the receipt. He wants you to bring our ward lunch every week.':'I heard you’re saving for rent. I kept a list of families who need a lunch courier. Can you cover the boy’s meals from the first delivery?',[
+ [r.decision===1?'Take the ward route':'Contribute ₹60 and join',()=>{
+  let cost=r.decision===1?0:60;if(money<cost)return toast('You need ₹60');
+  money-=cost;r.helped=1;r.invite=r.missed=0;trustLocal(3,late?1:2);v16.store();app18('A regular customer','Courier pay rises by ₹35. Meera has an evening off. Invite her to your flat.',[['Invite Meera home',supperGuide],['Later',()=>{}]],null)
+ }],['Maybe later',()=>{}]],3)
+}

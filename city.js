@@ -133,6 +133,13 @@ function stepPeople(delta){
    p.wait=0;road=null
   }
   p.escape=road;
+  if(vehicle&&dHero<10&&Math.abs(player.speed)>3){
+   const dx=p.x-player.x,dz=p.z-player.z,si=Math.sin(player.a),co=Math.cos(player.a);
+   if(Math.abs(dx*co-dz*si)<2.3&&-(dx*si+dz*co)*player.speed>0){
+    p.wait=0;p.speed=2.55;p.alertUntil=life.clock+.9;
+    if(!road&&margin<1.3)p.escape=road=roadEscape(p)
+   }
+  }
   if(p.wait>0&&!road&&dHero>2.5){p.wait-=dt;continue}
   if(p.p<=.5||p.p>=p.r.length-.5)p.dir=p.p<=.5?1:-1;
   let next=clamp(p.p+dt*p.speed*p.dir,.35,p.r.length-.35);
@@ -176,7 +183,12 @@ function drawCrowd15(inView){
   visible.length=12
  }
  for(const o of visible){
-  if(o.live){if(weather==='Rain'&&o.id%3&&dist(o,player)<20)umbrella(o,['b9553a','357c86','3d5386'][o.id%3]);human(o.x,o.z,o.a,o.c,o.walk?o.stride:0,o.id);continue}
+  if(o.live){if(weather==='Rain'&&o.id%3&&dist(o,player)<20)umbrella(o,['b9553a','357c86','3d5386'][o.id%3]);if(!o.walk&&o.wait>0&&o.dwell&&dist(o,player)<17&&weather!=='Rain'){
+    const item=o.routine==='food'?(o.id%2?'vada':'chai'):o.routine==='shop'?'bag':o.routine==='campus'?'book':'phone';
+    const view=dist(o,player)<4?Math.atan2(o.x-player.x,o.z-player.z):o.a;
+    person(o.x,o.z,view,o.c,0,false,o.id,{item,bite:o.routine==='food'?(life.clock*.29+o.id*.41)%1:0})
+   }else human(o.x,o.z,o.a,o.c,o.walk?o.stride:0,o.id);
+   continue}
   let t=life.clock*.74+o.id;
   person(o.x,o.z,o.a+.18*Math.sin(t),'968c65',0,false,o.id,o.snack?{item:o.snack,bite:(t/3)%1}:null)
  }

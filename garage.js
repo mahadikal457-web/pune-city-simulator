@@ -69,12 +69,20 @@ function serviceMenu(p){
  if(!vehicle||vehicle.type==='jcb')return toast('Drive a car, auto or scooter onto the marked bay');
  if(Math.abs(player.speed)>3)return toast('Brake to a stop inside the bay');
  let v=tank(vehicle),wash=p.kind==='wash',missing=v.capacity-v.fuel;
- function begin(price,litres){
+ function begin(price,litres,manual=false){
   if(price>money)return toast('Not enough money');
   let h=hull(p,v.type);if(contact(h,v)||hitsCrowd(h))return toast('Bay occupied · Wait for a clear space');
   Object.assign(v,{x:p.x,z:p.z,a:p.a,lean:0});Object.assign(player,{x:v.x,z:v.z,a:v.a,speed:0});placeBody(v);
   money-=price;keysReset();driverView=false;cam=0;resetFollow();waypoint=null;
-  servicing={p,wash,t:0,price,litres,initial:v.fuel,soil:v.dirt};
+  servicing={p,wash,t:0,price,litres,initial:v.fuel,soil:v.dirt,manual,held:false};
+  if(manual){
+   const box=document.createElement('div');box.id='pumpControl';
+   const trigger=document.createElement('button'),finish=document.createElement('button');
+   trigger.textContent='Hold to fill · Space';finish.textContent='Finish & pay';
+   trigger.onpointerdown=e=>{e.preventDefault();trigger.setPointerCapture(e.pointerId);if(servicing)servicing.held=true};
+   trigger.onpointerup=trigger.onpointercancel=trigger.onlostpointercapture=()=>{if(servicing)servicing.held=false};
+   finish.onclick=()=>finishPump();box.append(trigger,finish);document.body.append(box);
+  }
   $('scene12').textContent=wash?'Preparing wash':'Taking nozzle';document.body.classList.add('service12')
  }
  if(wash){let cost=v.type==='scooter'?45:95;return workPanel(p.name,'Foam, roller wash and rinse · ₹'+money,[['Start wash · ₹'+cost,()=>begin(cost,0)]])}
@@ -82,14 +90,25 @@ function serviceMenu(p){
  let litres=Math.min(2,missing);
  workPanel(p.name,v.fuel.toFixed(1)+' / '+v.capacity+' L · ₹12/L in game · Wallet ₹'+money,[
   ['Fill tank · ₹'+Math.ceil(missing*12),()=>begin(Math.ceil(missing*12),missing)],
+  ...(!v.electric?[['Self serve · up to ₹'+Math.min(money,Math.ceil(missing*12)),()=>money<1?toast('Need ₹1 to start'):begin(Math.min(money,Math.ceil(missing*12)),Math.min(missing,money/12),true)]]:[]),
   ...(missing>2?[['Add 2 L · ₹24',()=>begin(24,litres)]]:[])])
 }
+function finishPump(){
+ const s=servicing;if(!s?.manual)return;
+ const delivered=Math.max(0,vehicle.fuel-s.initial),cost=Math.min(s.price,Math.ceil(12*delivered-1e-7));
+ money+=s.price-cost;s.litres=delivered;s.price=cost;s.t=5.94;s.manual=false;
+ $('pumpControl')?.remove()
+}
 function tickService(dt){
- let s=servicing,t=s.t+=dt,v=vehicle;
+ let s=servicing,v=vehicle;
+ if(!s.manual||s.held)s.t+=dt;
+ else if(s.t<1.38)s.t=Math.min(1.38,s.t+dt);
+ let t=s.t;
  life.clock+=dt;stepTraffic(traffic,people,dt);
  let pct=clamp((t-1.38)/4.55,0,1);
  if(s.wash)v.dirt=s.soil*(1-pct);else v.fuel=Math.min(v.capacity,s.initial+s.litres*pct);
- let label=s.wash?(t<2.4?'Snow foam':t<5?'Brush wash':'Water rinse'):(t<1.38?'Connecting nozzle':t>5.93?'Returning nozzle':(s.litres*pct).toFixed(2)+' L · ₹'+Math.round(s.price*pct));
+ if(s.manual&&pct===1)finishPump();
+ let label=s.wash?(t<2.4?'Snow foam':t<5?'Brush wash':'Water rinse'):(t<1.38?'Connecting nozzle':t>5.93?'Returning nozzle':(s.litres*pct).toFixed(2)+' L · ₹'+Math.ceil(12*s.litres*pct-1e-7));
  $('scene12').textContent=label+'   /   '+(s.wash?Math.floor(t/7.35*100)+'%':v.fuel.toFixed(1)+' L in tank');
  if(t>=7.35){
   servicing=null;document.body.classList.remove('service12');resetFollow();

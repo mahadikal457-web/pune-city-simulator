@@ -93,7 +93,7 @@ const chapters184=[
  ['Neha','The deposit is ready. Buy Flat 18 and come home to FC Road.'],
  ['Kabir','Sagar and Neha helped me put together our album. Bring it home via Mandai and the park.']
 ];
-function continue184(){if(nextNight())return nightDesk();return role==='citizen'?journal():classicStory()}
+function continue184(){if(roundFocus())return roundDesk();if(nextNight())return nightDesk();return role==='citizen'?journal():classicStory()}
 function classicStory(){
  const s=sim18(),i=story18.findIndex((_,n)=>!s.done.includes(n));
  if(i<0)return app18('Pune is home','All 25 chapters complete.',[['Find work',jobs18]],null);

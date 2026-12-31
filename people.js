@@ -235,7 +235,7 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
  const praying=room?.heritage&&!room.fort;
  if(praying&&!stride&&z<3&&(!hero||z< -4.75&&Math.cos(a)>.7))pose={namaste:true};
  if(!room&&!metro&&duel)pose=fightPose(hero,x,z)||pose;
- const seated=hero&&(life.sitting||room?.atDesk||room?.table||room?.belt)&&!metro,dancing=pose?.dance,beat=(room?.beatTime??life.clock)*4*Math.PI+id*.13;
+ const seated=pose?.chair||hero&&(life.sitting||room?.atDesk||room?.table||room?.belt)&&!metro,dancing=pose?.dance,beat=(room?.beatTime??life.clock)*4*Math.PI+id*.13;
  if(dancing){a+=(.16+.035*(id%5))*Math.sin(beat*.5+id);x+=.096*Math.sin(beat*.5+id)}
  let d=metro?Math.abs(z-metro.walk.z):Math.hypot(player.x-x,player.z-z);
  let quality=hero||d<(cap>1500?10:cap<850?3.7:5.4)?2:d<(cap>1500?22:cap<850?9:14)?1:0;
@@ -272,6 +272,14 @@ function person(x,z,a,c,stride,hero=false,id=identity(c),pose=null){
   base-=.094*bend;tilt+=.082*bend
  }
  let {shoulder,w,front}=upperBody(r,base,0,look,id,hero,tilt);
+ if(hero&&role==='citizen'&&roundData()?.badge&&!look.club&&!room?.heritage){
+  const fabric=roundData().partner?'19877a':'c64629',neck=base+.536;
+  form(fabric,[[neck-.032,0,front,.129,.119],[neck+.026,0,front,.117,.105]]);
+  for(let side of [-1,1]){
+   limb(fabric,[.077*side,neck,front+.068],[.116*side,neck-.14,front+.145],.041,.044);
+   limb('ffcb67',[.116*side,neck-.14,front+.145],[.12*side,neck-.16,front+.146],.044,.045)
+  }
+ }
  form(pants,[[base-.104,0,.016,.154,.101],[base-.036,0,.019,.176,.121],[base+.032,0,0,.167,.113]]);
  if(quality===2&&!seated){
   form('322926',[[base-.013,0,.007,.17,.123],[base+.014,0,.007,.169,.119]]);

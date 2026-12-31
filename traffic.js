@@ -267,7 +267,7 @@ function movePlayer(dt,turn){
   v16.steer+=(turn-v16.steer)*(1-Math.exp(-dt*(turn?14:21)));
   turn=v16.steer*v16.settings.steering*(player.speed<-.15?-1:1)/(1+Math.abs(player.speed)*.018)
  }else v16.steer=0;
- let rotation=-turn*dt*(vehicle?roadSpec(vehicle)[3]*(weather==='Rain'?.92:1):2.5)*(vehicle?Math.min(1,Math.abs(player.speed)/2+.25):1);
+ let rotation=-turn*dt*(vehicle?roadSpec(vehicle)[3]*(weather==='Rain'?.92:1):2.5)*(vehicle?Math.min(1,Math.abs(player.speed)/1.34):1);
  let n=Math.max(1,Math.ceil((Math.abs(player.speed*dt)+Math.abs(rotation)*4)/.22));
  let step=player.speed*dt/n;
  for(let i=0;i<n;i++){

@@ -256,7 +256,7 @@ function openOffice(){
 function endingText(){return ['','The quiet route · free lunches','An open record · audit stipend','The night kitchen · shared sales'][venture().ending]}
 function windowSeat(){
  const v=venture();
- if(!followingStory()||v.step!==7||room.id!=='fc')return app18('The window seat','The city is '+(time%1440<420?'stirring awake.':time%1440<1080?'humming below.':'lit up beyond the glass.'),[['Watch the street · 30 min',()=>{time+=30;energy=Math.min(100,energy+4)}],['Wait for sunset',()=>{time+=(1080-time%1440+1440)%1440;daily18()}],['Notebook',continue184]],null);
+ if(!followingStory()||v.step!==7||room.id!=='fc')return app18('The window seat','The city is '+(time%1440<420?'stirring awake.':time%1440<1080?'humming below.':'lit up beyond the glass.'),[...(roundData()?.helped?[['The spare chair · Meera',supperGuide]]:[]),['Watch the street · 30 min',()=>{time+=30;energy=Math.min(100,energy+4)}],['Wait for sunset',()=>{time+=(1080-time%1440+1440)%1440;daily18()}],['Notebook',continue184]],null);
  chat183('Voicemail   /   Neha','I spent six months thinking he missed my last college show because he took an extra shift. Was it the dabba? Did he choose them over me?',[
  ['Play the rest of the tape',()=>chat183('Shirish   /   side B','Nehu, I was in the back row. Green kurta, safety pin on the sleeve. I clapped until the tin fell down the steps. That’s where the dent came from. I left before you saw me. I should have stayed.',[
  ['Send Neha the whole recording',()=>{v.trust++;chapter(8,'Shared the recording');journal()}],
